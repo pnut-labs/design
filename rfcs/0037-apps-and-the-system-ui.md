@@ -64,7 +64,9 @@ Failures).
 | **Show** | a whole screen: an id the app chooses, a template, its content, the focused item; or a sheet over the screen |
 | **Update** | changes to the screen on top: a row's title, detail, value or mark; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; progress |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
-| **Text** | a long text block in chunks, written or read back |
+| **Text** | a long text block for an Editor, written down in chunks |
+| **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
+| **Bubbles** | a page of a Conversation's bubbles the system UI asked for, or an empty one |
 | **Read** | the next chunk of the launch's data |
 | **Close** | leave: the app is done, or back was pressed on its first screen |
 | **Resume** | the app's resume token (below), at most 512 bytes |
@@ -76,7 +78,7 @@ Failures).
 | **The template's events** | below, Templates |
 | **Back** | the owner pressed back |
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
-| **Page needed** | rows from a given one, for a list |
+| **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
 | **Result** | the answer to an intent the app sent |
 | **Stop** | save and exit |
 
@@ -198,8 +200,8 @@ rows, and opening and closing Options are the system UI's, never sent.
 | **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |
 | **Detail** (with options and submenus) | a contact, an event, a reminder | row opened, option chosen, back |
 | **Form** | a new event, a timer, an alarm | value changed, row opened, back |
-| **Conversation** | a thread of messages, a USSD session | text submitted, older page needed, option chosen, back |
-| **Editor** | a message, a note | text submitted, cancelled |
+| **Conversation** | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
+| **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in); read-only: middle action, back |
 | **Choice** (sheet or screen) | one of several | choice made; back, or cancelled as a sheet |
 | **Confirm** (sheet) | deleting, leaving with changes | confirmed, cancelled |
 | **Empty** | nothing yet | middle action, option chosen, back |
@@ -232,10 +234,24 @@ rows, and opening and closing Options are the system UI's, never sent.
   next page ahead, and past 200 sends `find` to the app.
 - **Anything over one message goes in chunks:** a long text block (a
   note) is written and read back in chunks of up to 3 KB, up to 32 KB per
-  block, and an Editor's `text submitted` carries the first chunk and the
-  total size, the app reading the rest with Text; an intent's or action's data larger than Welcome holds comes as
+  block. An Editor's text travels apart from Show and the events, so that
+  every event stays small: the Show names only the text's size and the
+  app writes the text down with Text; the Editor tells of the owner's text
+  with `edited` (its size and a serial), and the app reads it with
+  ReadText by that serial, the system UI keeping that copy until the next
+  `edited` or until the app is done. `edited` comes after a pause in
+  typing (2 s, at most every 10 s), on Done, and before the Editor is
+  left, covered or hidden, or the app is stopped. An intent's or action's data larger than Welcome holds comes as
   its first chunk and total size, and the app reads the rest with Read.
   RFC 0008's 4 KB for an intent's data stays, and can grow later.
+- **A Conversation keeps at most 30 bubbles:** older pages keep coming
+  (`page needed`, older) and the newest held are dropped for them; moving
+  past the newest held asks for the newest back (`page needed`, newer),
+  which the app answers with a Show of the thread. **Every page asked is
+  answered**, with Bubbles: the page, or an empty one carrying whether
+  older ones remain, when the app has none, is already reading, or cannot
+  read. A page that no longer fits where it was asked is answered empty
+  too, so the system UI's ask never stays open.
 
 ### Typing, keys and back
 
@@ -395,7 +411,7 @@ too:
 
 | Failure | What the system UI does |
 |---|---|
-| **An answer owed is late** (a first screen, a page of rows, back) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **An answer owed is late** (a first screen, a page of rows or bubbles, back) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
@@ -451,6 +467,8 @@ them, for installed native apps.
 | Apps whose resume token is kept | 4 |
 | Rows per page; rows kept per screen | 20; 200 |
 | A text block; a chunk | 32 KB; 3 KB |
+| A Conversation's bubbles kept | 30 |
+| An Editor's text told after a pause; at most | 2 s; every 10 s |
 | Apps in a chain | 3 |
 | Apps kept warm | 1 |
 | A key's window; a live field's echo | 0.5 s; 0.5 s |
