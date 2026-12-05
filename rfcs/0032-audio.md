@@ -174,8 +174,9 @@ the stream, so it goes on whichever app is open.
   the programs (priority 110, below the output's thread), in bursts of
   20 ms with a pause of 5 ms after each, or of 100 ms while its ring is
   less than half full, so that the threads below it still run.
-- **It plays once about 2 s wait and 200 ms of them are decoded,** or all
-  there is, the server done. When the mixer finds the ring dry, it is
+- **It starts playing once about 2 s of the stream wait, 200 ms of them
+  decoded,** or sooner when its ring is full or the server has sent all
+  there is. When the mixer finds the ring dry, it is
   *buffering*, and it plays again on the same terms.
 - **It fails** with a reason, which the topic gives, and its threads end:
 

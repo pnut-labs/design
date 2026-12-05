@@ -244,7 +244,8 @@ the system UI's, never sent.
   the board chooses it. Not on a sheet.
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
-  3; Editor, Readout and Month with 4; Grid with 5. A Detail's level,
+  3; Editor, Readout and Month with 4; Grid with 5. Day is not built
+  yet, so it has no level. A Detail's level,
   the item Update and `submitted` are new fields, so they raise no level
   (Versions, above).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
