@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-11-22
+- **Last changed:** 2026-12-05
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -62,7 +62,7 @@ Failures).
 |---|---|
 | **Open** | the first message: the app's id, the catalogue level it was built for, what it can do (a canvas, images) |
 | **Show** | a whole screen: an id the app chooses, a template, its content, the focused item; or a sheet over the screen |
-| **Update** | changes to the screen on top: a row's title, detail, value or mark; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; progress |
+| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; progress; a Grid's cells and status line |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
 | **Text** | a long text block for an Editor, written down in chunks |
 | **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
@@ -191,15 +191,16 @@ Layers, bottom to top:
 
 ### Templates
 
-The design canvas's templates, at catalogue level 1, with the events each
-sends. Focus moves, paging through rows already sent, Find over loaded
-rows, and opening and closing Options are the system UI's, never sent.
+The design canvas's templates, with the events each sends, and the
+catalogue level each came with (below). Focus moves, paging through rows
+already sent, Find over loaded rows, and opening and closing Options are
+the system UI's, never sent.
 
 | Template | For | Events to the app |
 |---|---|---|
 | **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |
-| **Detail** (with options and submenus) | a contact, an event, a reminder | row opened, option chosen, back |
-| **Form** | a new event, a timer, an alarm | value changed, row opened, back |
+| **Detail** (with options and submenus, and levels) | a contact, an event, a reminder; a volume | row opened, option chosen, value changed (a level stepped), back |
+| **Form** | a new event, a timer, an alarm | value changed, text (submitted, or the row left), row opened, back |
 | **Conversation** | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
 | **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in); read-only: middle action, back |
 | **Choice** (sheet or screen) | one of several | choice made; back, or cancelled as a sheet |
@@ -210,12 +211,42 @@ rows, and opening and closing Options are the system UI's, never sent.
 | **Number** (sheet) | a value in a range | value set, cancelled |
 | **Readout** | the dialler, the calculator, a timer, a stopwatch, an alarm's face | value changed, middle action, option chosen, back |
 | **Month; Day** | Calendar | as Date, with marks on days; as List, with a time column |
+| **Grid** | a board's game, a table of short values | move, cell chosen, middle action, option chosen, back |
 
 - **Readout** is new to the catalogue: large monospaced lines, a hint, an
   optional row of keys for touch, letter keys typing digits. A running
   time is a typed value the system UI counts itself from its start, and
   redraws as the visual design's rules for e-paper allow; the app sends
   no update every second.
+- **A level** is a Detail's item drawn as a bar and changed in place:
+  under its label a bar of up to 20 steps, its number at the right.
+  Focused, A and D step it down and up, a key held one step; a tap on the
+  bar's left half steps it down, on its right half up. Each step is drawn
+  at once, in the key's redraw, and sent at once as `value changed`, with
+  the item's id and the new value; nothing past 0 or the top. The app need
+  not answer. It may correct the level with an Update of the item
+  (below); an Update is drawn as given, so one that answers an older step
+  would undo the steps since, and the app sends the level as it stands
+  after every step it has read. Enter on it is the screen's primary
+  action, as on any item; a level without an id is only shown. The first
+  device has no volume buttons, so, by the owner's choice, an app's
+  volume is a level in the app (the Radio app's, set through Audio,
+  [RFC 0032](0032-audio.md)).
+- **Grid** is new to the catalogue too: rows by columns of square cells,
+  up to 8 by 8, each up to 4 characters in a style (empty, plain, bold,
+  inverted), under a status line, for a board's game (Twofold, a number
+  puzzle) or a table of short values. The cells are the app's; the system
+  UI moves nothing on its own. W, A, S and D, or a swipe, is a move, sent
+  to the app, a key held one move; the app answers each with an Update of
+  the grid, at most one unanswered, and a move made meanwhile is sent once
+  that comes. Only the cells that changed are redrawn, so a move costs one
+  partial refresh. A tap on a cell sends it; an option's letter typed on
+  the board chooses it. Not on a sheet.
+- **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
+  level 1; Conversation with 2; Form, Choice, Date, Time and Number with
+  3; Editor, Readout and Month with 4; Grid with 5. A Detail's level,
+  the item Update and `submitted` are new fields, so they raise no level
+  (Versions, above).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
   with an image), and the canvas. A picture is larger than a message
   (below), so they come with shared memory (RFC 0005).
@@ -224,6 +255,9 @@ rows, and opening and closing Options are the system UI's, never sent.
 
 - **Show** sends a whole screen when it is new or replaced; **Update**
   sends only what changed. The system UI draws only what differs.
+- **An item of a Detail is changed in place** by an Update of that item,
+  named by its id (never 0), without a whole Show: the focus stays where
+  it is, and a level the same as drawn draws nothing.
 - **A message stays at most 4 KB** ([RFC 0023](0023-service-library.md)). A row is about 150 bytes
   within the limits the visual design sets (title, detail, value, icon,
   time), so twenty rows fit one message.
@@ -256,9 +290,16 @@ rows, and opening and closing Options are the system UI's, never sent.
 ### Typing, keys and back
 
 - **Typed text** reaches the app when it is committed (Enter, leaving the
-  field). A field the app marks **live** also sends `value changed` as
-  the text is echoed, every 0.5 s, for the dialler's matching contacts or
-  Find in notes; never at every key.
+  field). A field the app marks **live** also sends its text as it is
+  echoed (a Text marked live, never submitted), every 0.5 s, for the
+  dialler's matching contacts or Find in notes; never at every key.
+- **The Text event says whether the text was submitted:** by Enter, the
+  middle softkey, or Find and E; on a Readout, by its enter key or a tap
+  on a row too. A Form's text row left (Back, the focus moved, a sheet or
+  Options over it) is committed too, so that nothing typed is lost, but
+  not submitted. So an app that acts on Enter alone, a search, searches
+  only on a submitted text, and Back keeps the words typed without
+  searching: the owner rejected a search on Back.
 - **Back is asked of the app first.** The system UI sends Back; the app
   answers with Show (its screen before), a Confirm sheet (a note with
   changes, a message half written), or Close (its first screen). An
@@ -469,6 +510,8 @@ them, for installed native apps.
 | A text block; a chunk | 32 KB; 3 KB |
 | A Conversation's bubbles kept | 30 |
 | An Editor's text told after a pause; at most | 2 s; every 10 s |
+| A level's steps, at most | 20 |
+| A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | Apps in a chain | 3 |
 | Apps kept warm | 1 |
 | A key's window; a live field's echo | 0.5 s; 0.5 s |
@@ -567,6 +610,8 @@ Once this RFC is accepted, a follow-up changes:
   room for it.
 - **Apps posting their own notifications** from the background: the
   first apps would all stay loaded.
+- **Text without `submitted`,** leaving a field told as Enter is: an app
+  cannot tell them apart, and a search runs on Back too.
 - **The whole template at every change; or only changes, from the
   first.** Simpler for apps, or less sent; whole screens then changes
   takes both, and the system UI draws only what differs anyway.
