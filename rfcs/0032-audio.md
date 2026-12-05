@@ -99,13 +99,13 @@ volume but at least at 1. Whether an alert makes a sound at all is
 Notifications' decision, with the focus modes (RFC 0020); Audio plays
 what it is asked to.
 
-**An app's volume control** sets the media volume with SetMediaVolume,
-0 to 10 (above 10 is 10). It takes effect at once, on a stream playing
-from the next buffer the mixer fills, and is written to
-`audio.volume.media`, the same value Settings shows. The reply carries
-the volume in effect, and the `audio` topic says it too. While Settings
-cannot be reached it is refused, and nothing changes; should Settings not
-keep it, the volume goes back to the setting's.
+**An app's volume control** sets the media volume with SetMediaVolume, 0
+to 10 (above 10 is 10). It takes effect at once, on a stream playing
+from the next buffer the mixer fills, and is written to the setting
+`audio.volume.media`, so it lasts. The reply carries the volume in
+effect, and the `audio` topic says it too. While Settings cannot be
+reached it is refused, and nothing changes; should Settings not keep it,
+the volume goes back to the setting's.
 
 ### Formats
 
