@@ -174,9 +174,9 @@ the stream, so it goes on whichever app is open.
   the programs (priority 110, below the output's thread), in bursts of
   20 ms with a pause of 5 ms after each, or of 100 ms while its ring is
   less than half full, so that the threads below it still run.
-- **It starts playing once about 2 s of the stream wait, 200 ms of them
-  decoded,** or sooner when its ring is full or the server has sent all
-  there is. When the mixer finds the ring dry, it is
+- **It starts playing once about 2 s of the stream wait, 0.85 s of them
+  decoded** (the output's four buffers of 170 ms and one more), or
+  sooner when its ring is full or the server has sent all there is. When the mixer finds the ring dry, it is
   *buffering*, and it plays again on the same terms.
 - **It fails** with a reason, which the topic gives, and its threads end:
 
@@ -258,8 +258,8 @@ the switch; a device without them has no Audio.
   busier while something plays, and the power with it.
 - **A stream from the network** takes about 230 KB of the heap while it
   plays: its MP3 ring (64 KB), the decoder (its 16 KB of input and its
-  state), half a second of the output's frames (96 KB: the mixer mixes
-  in stereo for now, both channels the same) and its threads' stacks (12
+  state), a second of the output's frames (96 KB of mono, a stereo
+  stream's two channels averaged) and its threads' stacks (12
   and 24 KB). Its decoding must keep up on the device: on the first
   device it ran dry with an app open until Wi-Fi's receive thread ran
   above the programs too. Its underruns count only the decoded sound
