@@ -17,9 +17,13 @@ problem it solves, what it proposes, and what else was considered.
 4. **Decision.** The maintainer merges it with the status *Accepted*, or
    closes it (the file is then merged as *Rejected*, so the reasoning is
    kept).
-5. **Later.** An accepted RFC is not rewritten to change its decision: a
-   new RFC supersedes it, and both say so at the top. Small corrections
-   (typos, clearer wording) are fine without a new RFC.
+5. **Later.** Until pnut-os's first public release, an accepted RFC may
+   be amended in place, with the maintainer's knowledge: a pull request
+   titled `RFC NNNN: <what changes>` that says what changes and why, and
+   sets the RFC's *Last changed*. From that release on, an accepted RFC
+   is not rewritten to change its decision: a new RFC supersedes it, and
+   both say so at the top. Small corrections (typos, clearer wording) are
+   fine at any time without a new RFC.
 
 An accepted RFC becomes code, and the code's reference documentation
 (interfaces, wire formats) is written from it.

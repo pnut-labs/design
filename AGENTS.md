@@ -60,12 +60,16 @@ it in a pull request with the status *Draft*. It never sets the status to
 
 ## Changing an accepted RFC
 
-The rule is the one in `rfcs/README.md`: an accepted RFC is not
-rewritten to change its decision. A new RFC supersedes it, and both say
-so at the top. Small corrections (a typo, clearer wording) need no new
-RFC.
+The rule is the one in `rfcs/README.md`, step 5:
 
-A change to an accepted RFC is a pull request of its own, titled
+- **Until pnut-os's first public release,** an accepted RFC may be
+  amended in place, with the maintainer's knowledge.
+- **From that release on,** an accepted RFC is not rewritten to change
+  its decision: a new RFC supersedes it, and both say so at the top.
+- **Small corrections** (a typo, clearer wording) need no new RFC, at any
+  time.
+
+An amendment is a pull request of its own, titled
 `RFC NNNN: <what changes>`, or naming each RFC it touches. It says what
 changes and why, and sets each RFC's *Last changed* to the day of the
 change. It is a proposal too, until the maintainer accepts it.
