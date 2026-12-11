@@ -15,6 +15,17 @@ reviewed, accepted, and only then built in
 - `current/`: pnut-os v2, the system the RFCs started from.
 - `hardware/`: the devices pnut-os runs on.
 
+## Start here
+
+1. This file, then `README.md` and `rfcs/README.md`: the process, the
+   statuses and the index.
+2. The RFCs your change touches, and those they name. `current/` where
+   an RFC starts from the system before the rewrite; `hardware/` for the
+   device.
+3. How a part was built: its page on the docs site, and its code in
+   [pnut-labs/pnut-os](https://github.com/pnut-labs/pnut-os), whose
+   `AGENTS.md` is for working on code.
+
 ## Writing an RFC
 
 1. Copy `rfcs/0000-template.md` to `rfcs/NNNN-short-name.md`, with the
