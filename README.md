@@ -28,6 +28,8 @@ accepted.
   [Discussions](../../discussions).
 - **Propose** a change as an RFC: copy [`rfcs/0000-template.md`](rfcs/0000-template.md)
   and open a pull request (see [`rfcs/README.md`](rfcs/README.md)).
+- **Working with an AI agent,** or want the short rules:
+  [`AGENTS.md`](AGENTS.md).
 
 Pull requests are merged by the maintainer once the discussion has settled.
 

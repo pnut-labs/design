@@ -9,17 +9,21 @@ problem it solves, what it proposes, and what else was considered.
 1. **Idea.** Optional: raise it in Discussions first, to see whether it is
    worth a proposal.
 2. **Draft.** Copy `0000-template.md` to `NNNN-short-name.md` with the next
-   free number, fill it in, set the status to *Draft*, and open a pull
-   request titled `RFC NNNN: <title>`.
+   free number, fill it in, set the status to *Draft*, add its row to the
+   index below, and open a pull request titled `RFC NNNN: <title>`.
 3. **Review.** Comments go on the pull request, on the lines they are about.
    The author revises in the same pull request; questions that stay open go
    in the RFC's *Open questions*.
 4. **Decision.** The maintainer merges it with the status *Accepted*, or
    closes it (the file is then merged as *Rejected*, so the reasoning is
    kept).
-5. **Later.** An accepted RFC is not rewritten to change its decision: a
-   new RFC supersedes it, and both say so at the top. Small corrections
-   (typos, clearer wording) are fine without a new RFC.
+5. **Later.** Until pnut-os's first public release, an accepted RFC may
+   be amended in place, with the maintainer's knowledge: a pull request
+   titled `RFC NNNN: <what changes>` (naming each RFC it touches) that
+   says what changes and why, and sets each one's *Last changed*. From
+   that release on, an accepted RFC is not rewritten to change its
+   decision: a new RFC supersedes it, and both say so at the top. Small corrections (typos, clearer wording) are
+   fine at any time without a new RFC.
 
 An accepted RFC becomes code, and the code's reference documentation
 (interfaces, wire formats) is written from it.
