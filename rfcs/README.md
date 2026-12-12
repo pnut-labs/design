@@ -20,9 +20,9 @@ problem it solves, what it proposes, and what else was considered.
 5. **Later.** Until pnut-os's first public release, an accepted RFC may
    be amended in place, with the maintainer's knowledge: a pull request
    titled `RFC NNNN: <what changes>` (naming each RFC it touches) that
-   says what changes and why, and sets each one's *Last changed*. From that release on, an accepted RFC
-   is not rewritten to change its decision: a new RFC supersedes it, and
-   both say so at the top. Small corrections (typos, clearer wording) are
+   says what changes and why, and sets each one's *Last changed*. From
+   that release on, an accepted RFC is not rewritten to change its
+   decision: a new RFC supersedes it, and both say so at the top. Small corrections (typos, clearer wording) are
    fine at any time without a new RFC.
 
 An accepted RFC becomes code, and the code's reference documentation
