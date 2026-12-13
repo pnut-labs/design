@@ -125,6 +125,10 @@ the **owner's languages** (RFC 0017), not from the keyboard:
   (RFC 0019).
 - **A canvas** receives keys and touches in the system UI's terms:
   characters, special keys, the modifiers in effect, touch points.
+- **Every event says whether it was made by hand:** true only while the
+  system UI handled a person's own key or tap. A key from the developer's
+  shell (below, Testing) and an event made with no key in hand (a draw, a
+  timer's echo) are not by hand.
 
 ### While the device is locked
 
@@ -137,11 +141,22 @@ the **owner's languages** (RFC 0017), not from the keyboard:
 
 ### Testing
 
-Every kind of input can be **injected** in place of a device: NuttX's
-keyboard upper half takes events written to it, and the simulator has a
-keyboard and a pointer. Input reads injected events as it reads a
-driver's, so the system tests of [RFC 0022](0022-build.md) drive the
-system UI without hands.
+Keys can be **injected** without hands, so the system tests of
+[RFC 0022](0022-build.md) drive the system UI: the simulator has a
+keyboard and a pointer, and on a device the developer's shell types
+through a **virtual keyboard** (NuttX's uinput keyboard,
+`/dev/ukeyboard`). No image lets a task write into a real input device,
+and taps cannot be injected.
+
+- **Input marks every key from the virtual keyboard,** and the mark stays
+  with the key through holds, repeats and a press owed to a screen still
+  being drawn.
+- **A marked key never calls, answers, sends tones, holds, sends an SMS,
+  or submits the SIM's PIN or PUK.** The system UI's own screens refuse
+  it, and apps refuse an event that is not by hand (RFC 0037). On a call
+  screen a marked key may only end or decline.
+- So no script, test or agent can make the device call or send anything,
+  whatever screen is in front.
 
 ## Rules it follows
 

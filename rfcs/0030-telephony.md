@@ -95,6 +95,19 @@ This RFC covers all of it, and the order it is built in.
   - one AT command passed through, for diagnosis.
 
   The public interface has no AT command.
+- **The command passed through only reads.** For every client, after an
+  omitted `AT` is added and the case ignored, it passes only:
+  - `AT` and `ATI`;
+  - `AT+<NAME>?`, and `AT+<NAME>=?` except `AT+COPS=?`;
+  - `AT+CSQ`, `AT+CLCC`, `AT+SPIC`, `AT+CEER`, `AT+CGMR`, `AT+CGMI`,
+    `AT+CGMM`.
+
+  `<NAME>` is a letter, then 1 to 15 letters or digits. Anything else is
+  refused, checked on the whole line: a space, `;`, a second command, a
+  set form. So no script can dial, answer, hang up, hold, send tones or
+  send an SMS through it. `AT+COPS=?` is left out because a network scan
+  holds the modem's one command queue for minutes, ahead of an emergency
+  call. Telephony's own commands are not affected.
 - **Settings,** owned by Telephony:
   - `enabled`: the modem on or off; off shuts it down and cuts its rail;
   - mobile data on or off, and its access point name;
@@ -344,16 +357,24 @@ its supply sags under GSM's transmit bursts. So:
 
 ### Calls
 
-- **One call at a time.** Call waiting, holding and joining calls come
-  later.
+- **One call at a time,** which may be put on hold and taken off it
+  (Hold, `AT+CHLD=2`), the system UI's alone, once answered. The `call`
+  topic says when it is held, as the modem reports it. Hold is refused
+  while a second call waits, since the same command would answer that
+  one. Call waiting and joining calls come later.
 - **The sound.** The modem has its own microphone. Its speaker output
   and the codec's share the speaker, chosen by a switch in front of the
   amplifier. That switch and the amplifier are Audio's
-  ([RFC 0007](0007-services.md)), and Audio does not exist yet. For a
-  call, Telephony asks Audio to route the modem, and Audio gives the
-  line back after.
+  ([RFC 0032](0032-audio.md)). Telephony asks Audio to route the modem
+  when it dials and when a call is answered, and gives the route back
+  when the call ends. It sets the modem's speaker gain from
+  `audio.volume.call`, at the start and whenever the setting changes in a
+  call, and holds the chip out of light sleep for the whole call, since
+  the serial line stops in it.
 - **An incoming call** is announced on the `call` topic. The system UI
-  rings, through Audio and Haptics once they exist.
+  shows every call full screen and rings, through Audio and Haptics. The
+  caller's number can come after the call starts ringing: the call is
+  announced again when it does, so the screen asks for it.
 - **The call history** is Contacts' (RFC 0007), and a missed call is a
   notification ([RFC 0020](0020-notifications.md)). Telephony gives
   both what they need on the `call` topic and through `CallInfo`. Until
@@ -393,8 +414,8 @@ its supply sags under GSM's transmit bursts. So:
 ### Not in this RFC
 
 USSD, cell broadcast, the SIM's own menus (SIM toolkit), several SIMs or
-eSIMs, satellite messaging, MMS, call waiting, holding and joining calls,
-and choosing a network by hand. Each comes later, in an RFC of its own
+eSIMs, satellite messaging, MMS, call waiting and joining calls, and
+choosing a network by hand. Each comes later, in an RFC of its own
 or as a change to this one.
 
 ### The order of the work

@@ -196,6 +196,13 @@ catalogue level each came with (below). Focus moves, paging through rows
 already sent, Find over loaded rows, and opening and closing Options are
 the system UI's, never sent.
 
+Every input and text event carries **`by_hand`**: true only when a
+person's own key or tap made it (RFC 0027). A key from the developer's
+shell, or an event the system UI makes with no key in hand (a draw, a
+timer's echo), is not by hand; a field left unset reads false. **An app
+never places a call, answers one, sends tones or sends a message on an
+event that is not by hand.**
+
 | Template | For | Events to the app |
 |---|---|---|
 | **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |

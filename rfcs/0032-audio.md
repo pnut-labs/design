@@ -87,15 +87,22 @@ meets the others:
   instead.
 - **During a call** the switch gives the speaker to the modem, and the
   codec's output is not heard: alerts that come meanwhile are left to
-  Haptics and the screen, as Notifications decides (RFC 0020). The
-  microphone stays free, since the modem has its own.
+  Haptics and the screen, as Notifications decides (RFC 0020). What plays
+  is muted, still read, and heard again once the route is given back.
+  The amplifier is held on for the call, whatever the codec plays. The
+  route is given back too if Telephony's connection goes, so a crash
+  cannot leave the speaker the modem's. The microphone stays free, since
+  the modem has its own.
+- **The ring** is played again every 2.5 s by the system UI rather than
+  looped, so it can never outlive the system UI.
 
 ### Volumes
 
 Three settings ([RFC 0025](0025-settings.md)), 0 to 10:
 `audio.volume.ring` (ring, alarms, notifications, the interface),
 `audio.volume.media` and `audio.volume.call`. An alarm plays at the ring
-volume but at least at 1. Whether an alert makes a sound at all is
+volume but at least at 1. The call volume is the modem's speaker gain,
+which Telephony sets (RFC 0030). Whether an alert makes a sound at all is
 Notifications' decision, with the focus modes (RFC 0020); Audio plays
 what it is asked to.
 
