@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-10-31
+- **Last changed:** 2026-12-13
 - **Supersedes / superseded by:** —
 
 ## Summary
