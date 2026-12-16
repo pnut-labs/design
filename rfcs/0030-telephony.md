@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-13
+- **Last changed:** 2026-12-16
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -101,6 +101,12 @@ This RFC covers all of it, and the order it is built in.
   - `AT+<NAME>?`, and `AT+<NAME>=?` except `AT+COPS=?`;
   - `AT+CSQ`, `AT+CLCC`, `AT+SPIC`, `AT+CEER`, `AT+CGMR`, `AT+CGMI`,
     `AT+CGMM`.
+
+  Some names never pass, in any form:
+  - the phone's and the SIM's identities, which no diagnosis here needs:
+    `SIMEI`, `CGSN`, `CIMI`, `CNUM`, `ICCID`, `CICCID`, `CCID`;
+  - the network's supplementary services, whose queries go out to the
+    network: `CLIR`, `CLIP`, `COLP`, `COLR`, `CUSD`, `CLCK`.
 
   `<NAME>` is a letter, then 1 to 15 letters or digits. Anything else is
   refused, checked on the whole line: a space, `;`, a second command, a
