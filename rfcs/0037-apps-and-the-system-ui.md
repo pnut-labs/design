@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-05
+- **Last changed:** 2026-12-13
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -195,6 +195,13 @@ The design canvas's templates, with the events each sends, and the
 catalogue level each came with (below). Focus moves, paging through rows
 already sent, Find over loaded rows, and opening and closing Options are
 the system UI's, never sent.
+
+Every input and text event carries **`by_hand`**: true only when a
+person's own key or tap made it (RFC 0027). A key from the developer's
+shell, or an event the system UI makes with no key in hand (a draw, a
+timer's echo), is not by hand; a field left unset reads false. **An app
+never places a call, answers one, sends tones or sends a message on an
+event that is not by hand.**
 
 | Template | For | Events to the app |
 |---|---|---|
