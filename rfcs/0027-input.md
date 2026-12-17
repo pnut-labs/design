@@ -158,8 +158,8 @@ and taps cannot be injected.
   volume, move the focus over its tiles, and hide the keypad or close
   the Call ended screen. It never answers, opens the keypad, sends a
   tone, mutes or holds.
-- So no script, test or agent can make the device call or send anything,
-  whatever screen is in front.
+- So no key a script, test or agent types can make the device call or
+  send anything, whatever screen is in front.
 - **The shell's own commands are not keys.** `telephony answer` and
   `hangup`, `telephony pin` and `puk`, and `messages send` stay the
   developer's commands ([RFC 0030](0030-telephony.md),

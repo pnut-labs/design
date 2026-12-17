@@ -81,9 +81,9 @@ This RFC covers all of it, and the order it is built in.
   - Keeping the PIN, so that the SIM unlocks after a restart, waits for
     Settings' secrets ([RFC 0025](0025-settings.md)), which wait for
     Security ([RFC 0014](0014-security.md)).
-- **Who may.** In this RFC, the system UI and the developer's shell may
-  do everything but Hold, which is the system UI's alone: Service states
-  tells Telephony a command typed in a shell
+- **Who may.** In this RFC, the system UI may do everything, Hold
+  included; the developer's shell may do everything but Hold. Service
+  states tells Telephony a command typed in a shell
   ([RFC 0006](0006-manager.md)). The shell's `telephony` command shows
   the state, answers or ends the call under way (`answer`, `hangup`; it
   never dials), hands over the PIN or the PUK, and passes an AT command
