@@ -81,11 +81,15 @@ This RFC covers all of it, and the order it is built in.
   - Keeping the PIN, so that the SIM unlocks after a restart, waits for
     Settings' secrets ([RFC 0025](0025-settings.md)), which wait for
     Security ([RFC 0014](0014-security.md)).
-- **Who may.** In this RFC, the system UI and the developer's shell may
-  do everything: Service states tells Telephony a command typed in a
-  shell ([RFC 0006](0006-manager.md)). The shell's `telephony` command
-  shows the state, hands over the PIN or the PUK, and passes an AT
-  command through. Apps come with the runtime's permissions
+- **Who may.** In this RFC, the system UI may do everything, Hold
+  included; the developer's shell may do everything but Hold. Service
+  states tells Telephony a command typed in a shell
+  ([RFC 0006](0006-manager.md)). The shell's `telephony` command shows
+  the state, answers or ends the call under way (`answer`, `hangup`; it
+  never dials), hands over the PIN or the PUK, and passes an AT command
+  through. These stay the developer's commands; the keys the shell types
+  into the system UI are another matter
+  ([RFC 0027](0027-input.md)). Apps come with the runtime's permissions
   ([RFC 0008](0008-runtime.md)): placing calls, reading the call state,
   reading a caller's number. Sending SMS is Messages' to allow.
 - **The system interface** ([RFC 0004](0004-layers.md)) is for the
@@ -120,6 +124,11 @@ This RFC covers all of it, and the order it is built in.
   - GSM allowed, off by default on the T-Deck Max, by its target's
     defaults ([RFC 0025](0025-settings.md); below);
   - whether to send the caller's number, and to show the other's;
+  - `call_device`: the modem's voice device for calls (`AT+CSDVC`), 1 to
+    3: 1 the handset's tuning, the modem's own and the default; 3 the
+    speaker phone's, should the other end hear itself back; any other
+    value is taken as 1. It goes to the modem at each start, and at once
+    when changed;
   - `log.level`, as every owner has (RFC 0026).
 
 - **Airplane mode** belongs to the whole device, not to Telephony, and
@@ -365,9 +374,14 @@ its supply sags under GSM's transmit bursts. So:
 
 - **One call at a time,** which may be put on hold and taken off it
   (Hold, `AT+CHLD=2`), the system UI's alone, once answered. The `call`
-  topic says when it is held, as the modem reports it. Hold is refused
-  while a second call waits, since the same command would answer that
-  one. Call waiting and joining calls come later.
+  topic says when it is held, as the modem reports it. The same command
+  would answer a second call waiting, or swap to another call listed. So
+  Hold reads the modem's list of calls afresh (`AT+CLCC`) and is refused
+  as busy if it lists any other call, waiting, held or active, or if a
+  second call rang in the last 5 s. It sends `AT+CHLD=2` only while no
+  other command waits on the line: behind them the list is read again,
+  5 times at most, and then Hold is refused as busy. Call waiting and
+  joining calls come later.
 - **The sound.** The modem has its own microphone. Its speaker output
   and the codec's share the speaker, chosen by a switch in front of the
   amplifier. That switch and the amplifier are Audio's

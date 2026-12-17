@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-10-30
+- **Last changed:** 2026-12-16
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -197,7 +197,12 @@ dropped, and the status stands. Every method's room for its answer
 - **Connections per caller** are bounded: a program, known by
   `SO_PEERCRED`, holds at most a few of a service's connections; one more
   is closed as soon as it is accepted, and logged. So one program cannot
-  take every connection and lock the others out. A caller whose pid
+  take every connection and lock the others out. A service may allow a
+  program more: Settings allows 4, since the system UI holds three at
+  once while a settings screen is open (its log levels, its call screen's
+  watch of the call volume, the screen's own watch), and one more lets a
+  client reconnect before Settings has seen its old connection close.
+  A caller whose pid
   cannot be read is not counted, since it cannot be told from the others.
   Apps reach services through the runtime's one connection each
   (RFC 0008), so this is about native programs.
@@ -263,7 +268,7 @@ Set for each program in the fragment; to be measured:
 | Reconnecting | after 100 ms, doubling to 5 s |
 | A message | 4 KB at most |
 | Connections per service | 8 |
-| Connections per caller | 2 |
+| Connections per caller | 2; Settings 4 |
 | A connection's send buffer | 8 KB |
 
 ## Alternatives
