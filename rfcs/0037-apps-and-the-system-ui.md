@@ -256,10 +256,11 @@ event that is not by hand.**
   UI moves nothing on its own. W, A, S and D, or a swipe, is a move, sent
   to the app, a key held one move; the app answers each with an Update of
   the grid, at most one unanswered, and a move made meanwhile is sent once
-  that comes. The app owes that answer (below, Failures). Only the cells
-  that changed are redrawn, so a move costs one partial refresh. A tap on
-  a cell sends it; an option's letter typed on the board chooses it. Not
-  on a sheet.
+  that comes. A tap on a cell sends it, answered in the same way. The app
+  owes these answers (below, Failures); a move still waiting is dropped
+  when a Board's are (below). Only the cells that changed are redrawn, so
+  a move costs one partial refresh. An option's letter typed on the board
+  chooses it. Not on a sheet.
 - **A headline** is new to the catalogue: a block at the top of a
   Detail, above its items, for the one thing the screen is about (the
   weather now, the song playing, the battery). It holds an icon of the
@@ -363,10 +364,18 @@ event that is not by hand.**
     against the board as it stands, so an event always belongs to the
     board the app last sent. None is merged. Up to 8 wait beside the one
     sent; past that, a square chosen or a drag does nothing until the
-    app answers. When the app answers with a sheet (a promotion's
-    Choice) or another screen, those still waiting are dropped: they
-    were chosen for the board. The app owes each answer (below,
-    Failures): after 3 s without it, "Waiting for *app*…" shows.
+    app answers. The app owes each answer (below, Failures). One that
+    takes time to think, such as a chess engine, answers the owner's
+    move at once, and sends its own later, in an Update that names no
+    serial.
+  - **Those waiting are dropped** once the board they were chosen for is
+    no longer in view: when the app opens a sheet (a promotion's Choice)
+    or shows another screen, and when "Waiting for *app*…" shows, after
+    3 s without the answer. A Text of the line still waiting (below) is
+    dropped too. A sheet or another screen also ends the answer owed,
+    whether it names the serial or not: the other side may resign while
+    a tap is on its way. So does a Show of the Board that names none,
+    such as the one that answers Shown.
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
     down; below, Back). While the line holds text, it reads Clear.
@@ -634,8 +643,9 @@ event that is not by hand.**
   the language and region, so the app writes its numbers as the system
   UI writes them. They change only with the language or the region,
   which restarts the device (below), so an app's next Welcome gives the
-  new ones. What a length is, and whether a unit can be set apart from
-  the region, are in RFC 0017's Open questions.
+  new ones. An older system UI gives neither: the app then writes metric
+  units and a ".". What a length is, and whether a unit can be set apart
+  from the region, are in RFC 0017's Open questions.
 - **An app translates its own strings** ([RFC 0017](0017-i18n.md)), with
   libc's gettext in its own domain, catalogues at
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
@@ -695,11 +705,12 @@ too:
   a redraw that answers the owner's next own action: a move, a piece
   placed, an option, a value or a text submitted, a middle action, a
   Grid's cell or a Month's date chosen. Never while typing, never with
-  a piece picked up or changed for another, nor with a step (the
-  cursor's, the focus's, a level's, a chart's window), nor with an
-  Update nobody's key caused. On a Board, whether the app's answer still
-  marks a square picked up tells which it was (RFC 0019 has the rule).
-  An app never asks for one;
+  a piece picked up, changed for another or put down with Back, nor with
+  a move, a square or a cell whose answer changes nothing, nor with a
+  step (the cursor's, the focus's, a level's, a chart's window), nor with
+  an Update nobody's key caused. On a Board, whether the app's answer to a
+  square chosen or a move still marks a square picked up tells which it
+  was (RFC 0019 has the rule). An app never asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -708,7 +719,7 @@ too:
 
 | Failure | What the system UI does |
 |---|---|
-| **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move or a cell chosen on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
@@ -769,7 +780,7 @@ them, for installed native apps.
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
-| Squares chosen, moves and drags waiting on a Board, beside the one sent, at most | 8 |
+| Squares chosen and drags waiting on a Board, beside the one sent, at most | 8 |
 | A picture's scaling on another screen | 1×, 2× or 3× |
 | A Confirm's answers, at most | 3 |
 | A headline per Detail; its lines of text | 1; 3 |
