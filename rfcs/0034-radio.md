@@ -106,7 +106,8 @@ table in Radio, by name. The region is a setting, and **starts unset:**
 
 Before a send, Radio checks that nobody else is sending on the channel
 (the chip's channel activity detection), and waits while someone is, up
-to 4 s, as MeshCore does; then it sends. Every protocol gets it, with
+to 4 s, as MeshCore does. What it does when the channel is still busy
+after that is open (Open questions). Every protocol gets the check, with
 nothing to write. Later, for Diagnostics and any radio app: the noise
 floor, a packet's time on the air, and taking the radio back from a
 provider while Diagnostics runs.
@@ -230,3 +231,6 @@ kernel.
   the first caller with `radio.lora`, as before the choice existed; or
   Off keeps it closed to everyone but Diagnostics and the shell, so the
   radio stays asleep.
+- **A channel still busy after the wait:** Options: Radio sends anyway,
+  as if the check had passed; or it refuses the send as busy, and the
+  caller tries again or reports a failure.

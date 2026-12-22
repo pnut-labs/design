@@ -603,8 +603,9 @@ by hand (below, Sends nobody pressed for).
 
 ### Sends nobody pressed for
 
-An app sends on a person's key or tap (above). The system sends by
-itself in two classes only, each shown and each stopped by the owner:
+An app sends on a person's key or tap (above). On a mesh, the system
+sends by itself in two classes only, each shown and each stopped by the
+owner:
 upkeep while a mesh is on (receipts, tries, adverts, relaying), and
 schedules armed by hand (a position shared, the missed check-in;
 RFC 0039). For mesh data, an app may do the like in two cases, each
@@ -616,10 +617,11 @@ armed by a person's key, within its hourly cap (RFC 0039):
   ([RFC 0019](0019-system-ui.md)), and the owner stops it where it was
   armed.
 - **An exchange armed by hand:** starting or accepting something with
-  one contact by hand (a game) lets the app, until it ends, send that
-  contact what the exchange needs on events not by hand: Chess asks for
-  the move list when a position check fails, and answers the other
-  phone's.
+  one contact by hand (a game) lets the app, until it ends, ask that
+  contact for its state when the two sides disagree, and answer that
+  contact's own such request, with no key pressed: Chess asks for the
+  move list when a position check fails, and answers the other phone's.
+  Nothing else goes without a key.
 
 A send that failed is sent again only by hand: Messages' options for a
 message, an app's own action (Chess's Try again). Nothing keeps a failed
@@ -993,7 +995,8 @@ other RFCs RFC 0039 changes are named there.
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
 - **Which order sets the catalogue levels** (above, Templates): the
-  headline, the chart and the header's tag at 6 and the Board at 7.
+  headline, the chart and the header's tag at 6, the Board at 7 and the
+  quiet notice at 8.
   Options: the design's order, in which their amendments merged, and
   the system UI announces a level only once every block at or below it
   is built (a Board built before the headline and the chart waits for

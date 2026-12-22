@@ -51,9 +51,9 @@ What of it is shown, and where, is the visual design's choice.
 ### Channels and importance
 
 Each channel is declared in the manifest with a default importance, or
-added at run time, by the app or by the service that posts for it (a
-conversation's own channel, a Messages conversation's for one), with a
-name and a default importance, and removed with what it was for. The
+added at run time, by the app or by the service that posts for it, with
+a name and a default importance, and removed with what it was for: a
+channel of its own for one Messages conversation, for one. The
 owner can change the importance of every channel:
 
 | Importance | Does |
