@@ -332,8 +332,8 @@ event that is not by hand.**
   - **The cursor is the system UI's,** as a Month's day in focus is:
     drawn and moved at once, in the key's redraw, so no key is lost, and
     told to the app, which may answer with an Update (the line's words).
-    Space shows it and hides it again; W, A, S and D move it, a held key
-    repeating. While the line takes the keys (below), Find held with W,
+    On a Board with a line, Space shows it and hides it again; W, A, S
+    and D move it, a held key repeating. While the line takes the keys (below), Find held with W,
     A, S or D moves it, as in any field. Arrow keys, a navigation's or a
     trackball move it where the device has them. Enter or E sends its
     square as chosen. A tap hides it.
@@ -387,10 +387,9 @@ event that is not by hand.**
   the system's permission sheets answer Allow with Y and Don't allow
   with N. It is drawn in those sheets' layout
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
-  cancels it, as on any sheet. The heading, the body and the third
-  answer are new fields of the Confirm, so by the rule they raise no
-  level (Versions, above); what an older system UI shows is open (Open
-  questions).
+  cancels it, as on any sheet. What it adds to the Confirm are new
+  fields, so by the rule they raise no level (Versions, above); what an
+  older system UI shows is open (Open questions).
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
@@ -711,7 +710,6 @@ them, for installed native apps.
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
-| A Board's square, on the first device; the picture in it, at most | 28 px; 20 by 20 px, clear of the cursor |
 | A picture's scaling on another screen | 1×, 2× or 3× |
 | A Confirm's answers, at most | 3 |
 | A headline per Detail; its lines of text | 1; 3 |
@@ -919,10 +917,9 @@ keys; RFC 0023, background jobs.
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
-- **A Confirm's answers on an older system UI:** by the rule, the
-  heading, the body and the third answer are new fields, so an older
-  system UI skips them and draws a plain Confirm, which may lose an
-  answer. Options: they come with the Board's level, 7, which the app
+- **A Confirm's answers on an older system UI:** by the rule, what a
+  Confirm with answers adds are new fields, so an older system UI skips
+  them and draws a plain Confirm, which may lose an answer. Options: they come with the Board's level, 7, which the app
   checks before it sends them; a number of their own in Welcome, as
   the icons have; or the rule stands, and an app that cannot tell sends
   a plain Confirm or a Choice.
