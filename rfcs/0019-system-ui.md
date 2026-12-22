@@ -82,15 +82,17 @@ are on.
   ([RFC 0037](0037-apps-and-the-system-ui.md)), a canvas when it comes,
   any other), a due full refresh also comes with a redraw that answers
   the owner's next own action: a move, a text submitted or an option;
-  on a canvas, a pan or a zoom the app answered. Every move played on a
-  Board is sent as a move, from and to, whether tapped, dragged or made
-  with the cursor (RFC 0037); the first square chosen, a piece picked
-  up, is not one. Never with a step: the cursor's, the focus's, a
-  Detail's level, a chart's window; after those the refresh waits for an
-  option or the next screen. Nor with a redraw nobody's key caused: a
-  game's reply, a move arriving, a position fix. Never while the owner
-  types (on a Board, its line must be empty). A game the other side ends
-  gets its clean-up with the owner's next such action.
+  on a canvas, a pan or a zoom the app answered. A move on a Board from
+  one square to another is sent as a move, whether tapped, dragged or
+  made with the cursor (RFC 0037); the first square chosen, a piece
+  picked up, is not one. Whether a move of one square counts (a piece
+  placed, in reversi), and which other actions do, is open (RFC 0037's
+  Open questions). Never with a step: the cursor's, the focus's, a
+  Detail's level, a chart's window; after those the refresh waits for
+  the next such action, or the next screen. Nor with a redraw nobody's
+  key caused: a game's reply, a move arriving, a position fix. Never
+  while the owner types (on a Board, its line must be empty). A game the
+  other side ends gets its clean-up with the owner's next such action.
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
