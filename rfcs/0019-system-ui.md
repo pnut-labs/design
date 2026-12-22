@@ -200,10 +200,14 @@ The system UI draws, with the same building blocks:
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
   memory card ([RFC 0010](0010-file-layout.md)). The permission sheets
-  are the system's own, all in one form, the notifications permission's
-  ([RFC 0020](0020-notifications.md)) being the first: the Internet's
-  names the hosts an app talks to, and says when its connection is not
-  encrypted ([RFC 0015](0015-network.md)); location's says how precise
+  are the system's own, and share the layout the notifications
+  permission's sheet has today: over the screen, a heading in
+  capitals, a title naming the app and what it asks for, a short text,
+  and the answers, each with its letter. Each permission has its own
+  text and answers: the notifications permission's answers are
+  [RFC 0020](0020-notifications.md)'s; the Internet's text names the
+  hosts an app talks to, and says when its connection is not encrypted
+  ([RFC 0015](0015-network.md)); location's says how precise
   ([RFC 0035](0035-location.md)). No app draws its own.
 
 ### Themes and fonts

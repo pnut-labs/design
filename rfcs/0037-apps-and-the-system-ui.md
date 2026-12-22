@@ -267,10 +267,10 @@ event that is not by hand.**
 - **A chart** is new too: a block of a Detail's own, a line, bars or
   both, over time, for a forecast's hours, the battery's history, data
   used. It has an id, takes the focus as an item does, and is replaced
-  in place as an item is (Update). It sits first among the items, under
-  the headline if there is one (Open questions). One chart per Detail,
-  so the screen stays within one message (below, Whole screens, then
-  changes).
+  in place as an item is (Update). For now it sits first among the
+  items, under the headline if there is one; where it sits is open
+  (Open questions). One chart per Detail, so the screen stays within
+  one message (below, Whole screens, then changes).
   - **What it holds:** up to 48 points from a start time at a fixed
     step, of which a window shows at once. The window's length, the
     step, how often the axis is labelled and the window shown first are
@@ -284,9 +284,9 @@ event that is not by hand.**
     a day starts and a dot at now, and the app's few words at its top
     right (where the data comes from). Under it come up to 3 notes for
     the window shown, each a label over a value, drawn as the Detail's
-    items are. At most 6 notes in all, 3 for each of two windows: what
-    fits one message beside 12 items and a headline (below; Open
-    questions).
+    items are. For now, at most 6 notes in all, 3 for each of two
+    windows: what fits one message beside 12 items and a headline
+    (below). How many is open (Open questions).
   - **Its keys:** focused, A and D, or a tap on its left or right half,
     move the window back or on by its length, never past the first or
     the last. The system UI swaps the points and the notes at once, in
@@ -296,12 +296,13 @@ event that is not by hand.**
     screen's primary action, as on any item. What an Update of the chart
     does to a window the owner moved to is open (Open questions).
 - **The header's tag** is a new block, the header's: text at its right,
-  or a typed time the system UI formats ("as of 13:40"), on any app
-  screen, given with Show and changed with Update. It shares its place
-  with the page number: on a screen with pages, "tag · page". For any
-  "as of". The Readout already has a tag of its own, a few words in the
-  same place, of the same 16 bytes; what becomes of it is open (Open
-  questions).
+  or a typed time the system UI formats, such as a forecast's 13:40,
+  on any app screen, given with Show and changed with Update. Whose
+  words go beside the time ("as of") is open (Open questions). It
+  shares its place with the page number: on a screen with pages,
+  "tag · page". For any "as of". The Readout already has a tag of its
+  own, a few words in the same place, of the same 16 bytes; what
+  becomes of it is open (Open questions).
 - **Icons** are the system's set, named by the app (RFC 0019). The set
   grows: weather conditions (14, by day and night where they differ),
   and a 44 px size of every icon, for a headline. A name the system UI
@@ -447,8 +448,9 @@ event that is not by hand.**
   fetches a forecast and updates its widget), and says it is done or is
   stopped at the deadline. A run that asks for a link already up is
   skipped while there is none, so it never wakes the modem. The fetch
-  helper's deadline answers its fetches within the run's 10 s, though a
-  name lookup under way may outlive it (RFC 0023).
+  helper answers its fetches within the run's 10 s only if the app gives
+  each a deadline under 10 s, and a name lookup under way may outlive
+  it (RFC 0023).
 - **Widgets, glances and status icons** (RFC 0019) take their content
   from a common store, `/var/lib/surfaces/<app id>/<name>`: one record
   for each surface the app declared, in the same blocks as a screen, an
@@ -613,7 +615,7 @@ them, for installed native apps.
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A headline per Detail; its lines of text | 1; 3 |
-| A chart per Detail; its points; its notes | 1; 48; 3 per window, 6 in all |
+| A chart per Detail; its points; its notes | 1; 48; for now 3 per window, 6 in all (Open questions) |
 | The header's tag | 16 bytes of text, or a time |
 | Icon sizes | 11 to 20 px, and 44 px |
 | A sleep-screen line, later | 24 bytes |
@@ -683,6 +685,12 @@ Once this RFC is accepted, a follow-up changes:
   for the running native apps together and external memory for each.
 - **RFC 0028:** wake timers registered by apps, with the notification
   Time posts for them, when Time's timers are designed.
+
+This RFC's amendment of 2026-12-22 (headlines, charts, typed measures,
+the fetch helper) changed other RFCs at once, in place, not as a
+follow-up: RFC 0008, 0015, 0017, 0019, 0023 and 0035, each where its
+part belongs; and RFC 0009, where native apps, still with full rights,
+ask on the system's permission sheets.
 
 ## Rules it follows
 

@@ -261,22 +261,32 @@ web API.
   three: a URL whose escaped path and headers pass 1 KB is refused.
 - **The fetch helper** fetches a URL on a worker and answers on the
   loop, with:
-  - a deadline for the whole fetch: at it, the helper answers the app
-    with a timeout, as a cancel does, so a fetch in a scheduled run
-    answers within the run's 10 s ([RFC 0008](0008-runtime.md)); a name
-    lookup under way may outlive it (below);
-  - a cap on the body's size: a larger body fails;
+  - a deadline for the whole fetch, which the app gives with each
+    fetch: when it passes, the helper answers the app at once with
+    `timeout`, without waiting for the worker. A fetch in a scheduled
+    run answers within the run's 10 s ([RFC 0008](0008-runtime.md))
+    only if the app's deadline is under 10 s;
+  - a cap on the body's size, which the app gives with each fetch too:
+    a larger body fails. Whether the helper has defaults for the
+    deadline and the cap is open (Open questions);
   - only the hosts the app's manifest names (RFC 0015), for the URL and
     for each redirect: any other is refused before anything is sent to
-    it, so the client checks a redirect's host as well as its address;
+    it, so the client checks a redirect's host as well as its address.
+    Where the helper reads the hosts is open (Open questions);
   - the body written to a file when asked, beside the old one and
     renamed over it ([RFC 0011](0011-storage.md)), so a failed fetch
     never leaves half a file, nor replaces the last good one;
-  - a cancel that returns at once. A name lookup under way cannot be
-    interrupted: NuttX's lookup gives up only after its own timeouts,
-    past a run's 10 s with NuttX's defaults (to be measured). So the
-    fetch ends by itself, holding its worker until then, and its answer
-    is dropped (Open questions).
+  - a cancel that returns at once, without waiting for the worker.
+
+  A fetch whose deadline passed, or that was cancelled, stops at the
+  worker's next step: it connects to nothing more, reads no more, and
+  renames nothing over the last good file; its answer is dropped. A
+  name lookup under way cannot be interrupted, though: NuttX's lookup
+  gives up only after its own timeouts, 35 s or more with NuttX's
+  defaults (three tries, of 5, 10 and 20 s; to be measured). The fetch
+  stops once the lookup returns. Until then it holds the app's one
+  worker (RFC 0007), and the app's other jobs wait (Costs and risks,
+  Open questions).
 
   It is shaped like the HTTP requests Network carries (RFC 0015): a
   method, a URL, headers, the answer's body in pieces. So WebAssembly
@@ -380,17 +390,40 @@ Set for each program in the fragment; to be measured:
 - **A longer URL** costs each HTTP client about 768 bytes more, and each
   other holder of a URL 256 bytes.
 - **A name lookup with no answer** holds its worker past a cancel or a
-  fetch's deadline, until NuttX's own timeouts end it; meanwhile the
-  program's other jobs have one worker fewer.
+  fetch's deadline, until NuttX's own timeouts end it: 35 s or more with
+  NuttX's defaults. A program has one worker (RFC 0007), so an app has
+  none left meanwhile: its loop still runs, but every later fetch and
+  file job waits in the queue, and a full queue answers `busy`.
 
 ## Open questions
 
-- **A scheduled run stopped while a worker is still in a name lookup:**
-  what becomes of the lookup, and whether NuttX's lookup timeouts (by
-  default 5 s a try, longer at each retry) are shortened. Options:
-  shorter timeouts in the device's fragment, so a lookup ends within a
-  run; or the defaults stay, and a run stopped at its deadline ends the
-  lookup with the app's program
-  ([RFC 0037](0037-apps-and-the-system-ui.md)).
+- **A name lookup with no answer, in any fetch:** it holds the app's
+  one worker until NuttX's lookup timeouts end it (by default three
+  tries, of 5, 10 and 20 s), while the app's other fetches and file
+  jobs wait, whether the app is open or in a scheduled run. Options:
+  - shorter timeouts in the device's fragment, so a lookup ends sooner.
+    They apply to every program's lookups, not only apps': where the
+    name server is slow, lookups that would have succeeded fail, in
+    every program;
+  - the defaults stay: a scheduled run stopped at its deadline ends the
+    lookup with the app's program
+    ([RFC 0037](0037-apps-and-the-system-ui.md)), and an open app's
+    jobs wait;
+  - a second worker for an app that fetches, so a lookup holds only
+    one: another stack of at least 4 KB (RFC 0007) for each such app.
+- **The fetch helper's defaults:** a deadline and a size cap for a
+  fetch that names none. Options: none, so every fetch names both; or
+  defaults of the library's, set from the first apps' fetches (a
+  deadline under a scheduled run's 10 s), then measured.
+- **Where the fetch helper reads an app's hosts:** the manifest's
+  Internet entry ([RFC 0008](0008-runtime.md)), which no code reads
+  yet. Options: the helper reads them from the app's manifest when the
+  app starts, as the system UI gets the app's templates from it
+  ([RFC 0037](0037-apps-and-the-system-ui.md)); or the app's build puts
+  them into its code, from the same manifest, and the helper takes them
+  from there.
 - **How deep the JSON reader's path goes,** which sizes the memory it
-  holds: set from the replies the first apps read, then measured.
+  holds. Options: one depth for every program, such as 8 levels, a
+  constant of the library like the key's and value's sizes; or a depth
+  each program sets at build time, in its fragment. Either way, set
+  from the replies the first apps read, then measured.

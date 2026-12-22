@@ -65,18 +65,18 @@ use changes, or costs money, so they can wait for Wi-Fi.
 
 - **Internet** is a permission, asked for when first needed, like every
   other ([RFC 0009](0009-packages.md)), before the app's first request.
-  The system UI asks with its own sheet, in the form of the
-  notifications permission's ([RFC 0020](0020-notifications.md)), with
-  the app's reason and its hosts added ([RFC 0019](0019-system-ui.md)).
-  No app draws a prompt of its own.
+  The system UI asks on its own sheet, laid out as every permission's
+  sheet is ([RFC 0019](0019-system-ui.md)), with the app's reason and
+  its hosts. No app draws a prompt of its own.
 - **The hosts an app talks to** are named in its manifest, as domains
   (a domain covers the names under it), or "any". The prompt shows them,
   and Network refuses a connection anywhere else. Native apps name them
   too: the sheet shows them, and the library's fetch helper keeps to
-  them (below); they are enforced later, by a means still open (Open
+  them (below); whether and how they are enforced is open (Open
   questions).
 - **Every connection is logged:** which app, which host, when. The owner
-  sees it in Settings.
+  sees it in Settings. Native apps' connections are not: they use
+  sockets directly (below), past Network (Open questions).
 - **The local network** (other devices on the same Wi-Fi) is a separate
   permission, so an app cannot look around the owner's network unasked.
 
@@ -111,12 +111,11 @@ Meanwhile:
 - **Apps' connections are plain HTTP:** the library's client refuses
   `https://`. The Internet sheet then carries one more line, for any
   app: "Not encrypted: your network can see it". The owner sees it
-  before the app's first request, a search's included.
+  before the app's first request.
 - **A service that moves to https only** cannot be reached; the app says
   so ("needs https: not yet"), as Radio does today.
 - **TLS for apps' connections comes later,** as this RFC designs it
-  (below, Certificates). Most web APIs need it, and every official
-  warning feed.
+  (below, Certificates). Most web APIs need it.
 
 ### Certificates
 
@@ -164,9 +163,9 @@ measured:
   is to be checked.
 - **TLS takes memory** for every open connection, and a handshake takes
   time; to be measured.
-- **Plain HTTP until TLS:** what an app sends (a rough position, a name
-  searched) and what it gets, the network can read and change. The
-  sheet's line says so; it does not protect.
+- **Plain HTTP until TLS:** what an app sends and what it gets, the
+  network can read and change. The sheet's line says so; it does not
+  protect.
 - **A service may drop plain HTTP** at any time; its apps then wait for
   TLS.
 
@@ -179,9 +178,12 @@ measured:
   (a scheduled run has no screen to ask on: its fetch then fails, and
   the app asks the next time it is open); or the system UI asks when
   the app is first opened, from its manifest.
-- **How native apps' hosts are enforced:** native apps use sockets
-  directly (above), so only the fetch helper keeps to their hosts.
-  Options: their requests go through Network too, which refuses other
-  hosts as it does for WebAssembly apps, and "Native apps use sockets
-  directly" above changes; or only the library keeps to them, since
-  native apps are trusted ([RFC 0002](0002-build-mode.md)).
+- **Whether and how native apps' hosts are enforced, and their
+  connections logged:** native apps use sockets directly (above), so
+  only the fetch helper keeps to their hosts, and Network logs none of
+  their connections. Options: their requests go through Network too,
+  which refuses other hosts and logs each connection as it does for
+  WebAssembly apps, and "Native apps use sockets directly" above
+  changes; or only the library keeps to their hosts, since native apps
+  are trusted ([RFC 0002](0002-build-mode.md)), and their connections
+  stay out of the log, or the fetch helper adds each one to it.

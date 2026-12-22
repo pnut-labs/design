@@ -366,10 +366,10 @@ catalogues is designed in the Packages RFC.
 **Native apps' manifests** (RFC 0037) carry the same entries for the
 network's hosts, location and scheduled runs. The hosts are shown on the
 Internet permission's sheet, and the library's fetch helper keeps to
-them ([RFC 0023](0023-service-library.md)). The entries are enforced
-later, by a means still open (the Open questions of
+them ([RFC 0023](0023-service-library.md)). Whether and how the
+entries are enforced is open (the Open questions of
 [RFC 0015](0015-network.md) and [RFC 0035](0035-location.md)); native
-apps' scheduled runs come later too (above).
+apps' scheduled runs come later (above).
 
 ## Alternatives
 

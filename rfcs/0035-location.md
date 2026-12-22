@@ -119,8 +119,8 @@ rounding.
 - **Native apps name these permissions in their manifests** (RFC 0008).
   Nothing checks them yet: Location gives what a caller asks for, and
   native apps are trusted to ask only what their manifest names
-  ([RFC 0002](0002-build-mode.md)). They are enforced later (Open
-  questions).
+  ([RFC 0002](0002-build-mode.md)). Whether and how they are enforced
+  is open (Open questions).
 
 ### Where it runs
 
@@ -153,9 +153,10 @@ reads the receiver's few hundred bytes a second.
   wants a height would need no precise location, but every app given
   the approximate one would get the height too, and a height narrows
   where in the grid's square the device is.
-- **No height for an app that wants one with a rough position:** the
-  approximate answer only, nothing more to ask; but a forecast, for one,
-  could not be for the height where the owner stands.
+- **An app going without a height:** with no way to get a height
+  without precise location, an app could keep to the approximate
+  answer and ask nothing more; but a forecast, for one, could not be
+  for the height where the owner stands.
 
 ## Costs and risks
 
@@ -171,7 +172,16 @@ reads the receiver's few hundred bytes a second.
 
 ## Open questions
 
-- **How a native app's ask reaches the sheet, and how the answer is
-  enforced** while Location still gives what a caller asks for: as
-  [RFC 0015](0015-network.md)'s open questions on the Internet sheet and
-  on native apps' hosts, for location too.
+- **How a native app is asked for location,** and where the answer is
+  kept until Packages keeps grants ([RFC 0009](0009-packages.md)), as
+  for the Internet ([RFC 0015](0015-network.md)). Options: the app
+  asks the system UI, through its connection
+  ([RFC 0037](0037-apps-and-the-system-ui.md)), before its first call
+  to Location; or the system UI asks when the app is first opened, from
+  its manifest.
+- **Whether and how Location enforces a native app's grant,** while it
+  gives what a caller asks for. Options: Location checks the caller's
+  grant by the caller's identity
+  ([RFC 0023](0023-service-library.md)), and rounds or refuses as the
+  grant says; or it trusts the caller, since native apps are trusted
+  ([RFC 0002](0002-build-mode.md)), and gives what it asks for.
