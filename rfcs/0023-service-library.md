@@ -12,7 +12,8 @@ The code every program shares, `libpnut`: an event loop on `epoll`, a
 fixed pool of workers, the message header and status codes, clients that
 time out and reconnect, caller identity, readiness, and memory from fixed
 pools. For native apps it also fetches from the internet: an HTTP
-client, a fetch helper and a JSON reader. Its client and service code
+client, a fetch helper and a JSON reader; and it runs long work as
+background jobs, below every program. Its client and service code
 is generated from the `.proto` files.
 Its NuttX-specific parts sit behind small interfaces, so it builds on
 Linux for tests. This RFC fixes the library's shape; its details (the
@@ -240,6 +241,21 @@ Both reach a handler with every request.
   its result to the loop through an `eventfd`; the loop calls the module
   with it (RFC 0004).
 - **Stacks of at least 4 KB** (RFC 0007).
+- **Background jobs,** for long work an app does while it is used: a
+  chess engine's search, Files' copies, Notes' search, a map's tiles
+  later. `pnut_job_submit_background()` queues a job as any other, but
+  the worker runs it below every program's priority, so keys and the
+  screen never wait for it, and returns to the normal priority before
+  it hands the result back. It is per job, not per program: the same
+  app's other jobs, its saves, run at the normal priority. The
+  background priority is a setting of the library, below every
+  program's.
+- **Hurrying a background job:** the job checks a cancel flag of the
+  app's own. After setting it, the app calls `pnut_job_hurry()`, which
+  raises the running job to the normal priority, so it reaches its
+  next check soon. Stopping a program hurries its background job
+  first, so the 3 s Stop ([RFC 0037](0037-apps-and-the-system-ui.md))
+  holds.
 
 ### Fetching from the internet
 
@@ -331,6 +347,7 @@ Set for each program in the fragment; to be measured:
 | A connection's send buffer | 8 KB |
 | A URL, in the HTTP client | 768 bytes, its NUL included; a constant of the library, not set in the fragment |
 | A key; a value, in the JSON reader | 32 bytes; 256 bytes, each with its NUL, as Radio's reader has them, as constants of its code, not set in the fragment |
+| A background job's priority | below every program's; a setting of the library |
 
 ## Alternatives
 
@@ -369,6 +386,13 @@ Set for each program in the fragment; to be measured:
 - **Each app fetching on its own.** Nothing shared to keep, but each app
   would write its own deadlines, size caps and file writes again, and
   WebAssembly apps could not have the same calls later.
+- **A priority per program,** for all its jobs. Fewer lines, but every
+  job of that program would run in the background, its saves too.
+- **Each app lowering its own worker.** Nothing in the library, but
+  every app writes it again, so it is no facility.
+- **Long work run by the system for an app,** such as a chess engine in
+  the system. As fast as the app's own native code, but it would serve
+  one app; the app runs it as a background job instead.
 
 ## Costs and risks
 
@@ -394,6 +418,11 @@ Set for each program in the fragment; to be measured:
   NuttX's defaults. A program has one worker (RFC 0007), so an app has
   none left meanwhile: its loop still runs, but every later fetch and
   file job waits in the queue, and a full queue answers `busy`.
+- **A background job costs battery:** while it runs, the processor stays
+  at full speed and the device cannot sleep, so a long one costs power,
+  not only waiting.
+- **A job queued behind a background one waits** for it to end, since a
+  program has one worker (RFC 0007).
 
 ## Open questions
 

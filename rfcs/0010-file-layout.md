@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-10-05
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -68,6 +68,11 @@ Named as on Linux, with the Filesystem Hierarchy Standard's meanings:
 | `/dev` | devices; uORB topics in `/dev/uorb` | memory |
 | `/proc` | tasks, memory, mounts | memory |
 | `/media/<kind><n>` | external storage | the storage itself |
+
+**A built-in native app's own files,** such as the picture sets a Board
+draws ([RFC 0037](0037-apps-and-the-system-ui.md)), live in a read-only
+folder of the app's own in the firmware, which the system UI reads.
+Which path it takes is open (Open questions).
 
 ### Internal flash
 
@@ -182,3 +187,11 @@ firmware and the device data, and the owner's files on external storage.
   flash.
 - **The internal partitions' sizes are fixed;** changing them later means
   moving data.
+
+## Open questions
+
+- **The path of a built-in native app's read-only files** (above, The
+  tree). Options: `/usr/lib/apps/<id>`, the folder built-in WebAssembly
+  apps already have, so every built-in app's files are in one place; or
+  `/usr/share/apps/<id>`, beside the fonts and icons, as data rather
+  than code.

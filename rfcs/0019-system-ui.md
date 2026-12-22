@@ -67,10 +67,30 @@ The system UI adapts to the screen that Board's description names
 | Colour | 1-bit, or a few greys | colour |
 | Redrawing | slow: each action costs one redraw, changes are gathered into one, nothing moves | fast: transitions may move |
 | Long lists | page | scroll |
-| Ghosting | a full refresh after every few partial ones; the owner sets how many | — |
+| Ghosting | a full refresh after every few partial ones; the owner sets how many (below) | — |
 
 The same building blocks work on both; apps do not know which screen they
 are on.
+
+**Clearing ghosts on e-paper** is the system UI's alone, with one rule
+for every screen:
+
+- **A full refresh is due** after the owner's number of partial ones,
+  the same for every screen, a Board's too (5 until the owner's setting
+  is built). It is taken when the screen changes, never while the owner
+  types or reads.
+- **On a screen changed in place,** such as a Board
+  ([RFC 0037](0037-apps-and-the-system-ui.md)), or a canvas when it
+  comes, the screen does not change, so a due full refresh also comes
+  with a redraw that answers the owner's own move or option, while
+  nothing is typed (on a Board, its line empty). On a Board, that is a
+  move played or an option run; on a canvas, a pan or a zoom the app
+  answered. Never with a cursor or focus step, nor with a redraw nobody's
+  key caused: a game's reply, a move arriving, a position fix. A game
+  the other side ends gets its clean-up with the owner's next move or
+  option.
+- **Apps never ask for a full refresh,** and have no field for one: an
+  LCD has none, and the same app runs on both.
 
 ### Input
 
@@ -100,7 +120,7 @@ chord means on screen is the system UI's, the same in every app. Input
 | **Function keys,** three | the options, the primary action, back, left to right |
 | **Function keys,** two | the options, back; the primary action is the steering's (below) |
 | **Alt and Enter** | the options, in a text field too |
-| **Space; Shift and Space** | outside a text field: the next page; the previous one |
+| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board with a typed line, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 
 - **A chord counts the modifier in effect,** however it came to be: held,
   tapped before the key, or locked.
@@ -129,6 +149,13 @@ UI suggests this map; a device's description may name its own instead
   never given to commands, so an option's letter never moves the screen.
 - **Backspace only deletes** while typing, even in an empty field: held,
   it would otherwise delete the text and then leave the screen.
+- **A Board's typed line** (RFC 0037) is a text field that keeps the
+  keys while the board is shown and its cursor hidden: W, A, S, D, Q and
+  E type, Find held with W, A, S or D moves the board's cursor, and
+  letters choose no option. It takes each key's Latin letter whatever
+  the keyboard's language, as a number field does; a digit or "-" takes
+  Alt. Each key is drawn at once and sent to the app at once, so the
+  app's answer comes in the key's own redraw.
 - **How the hints look,** a letter beside an option for one, is the visual
   design's.
 
@@ -144,6 +171,7 @@ system UI draws them:
 | **Forms** | text, numbers, choices, dates and times, switches |
 | **Text and images** | text with simple styling, pictures, progress |
 | **Headlines and charts** | the one value a screen is about, large, with its icon; values over time as a line and bars, moved through by the system UI ([RFC 0037](0037-apps-and-the-system-ui.md)) |
+| **Boards** | a game of pieces on squares: pictures the app ships, its marks, a cursor the system UI moves, typed moves (RFC 0037) |
 | **Actions** | the primary action, options, confirmations |
 | **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
@@ -208,7 +236,9 @@ The system UI draws, with the same building blocks:
   [RFC 0020](0020-notifications.md)'s; the Internet's text names the
   hosts an app talks to, and says when its connection is not encrypted
   ([RFC 0015](0015-network.md)); location's says how precise
-  ([RFC 0035](0035-location.md)). No app draws its own.
+  ([RFC 0035](0035-location.md)). No app draws its own. An app's
+  Confirm with up to three answers (RFC 0037), a game's invitation, is
+  drawn by the system UI in the same layout, over the app's screen.
 
 ### Themes and fonts
 
@@ -238,6 +268,19 @@ The system UI draws, with the same building blocks:
   have to handle e-paper, keys and touch on its own, and look different.
 - **Designing the look in the RFCs.** One place for everything, but the
   look changes far more often than how the system works.
+- **Clearing ghosts only when the screen changes,** on a screen changed
+  in place too. Nothing new, but a long game or map session builds up
+  ghosting for its whole length.
+- **Clearing them with any redraw a key or a tap caused,** while nothing
+  is typed. Simpler, but the flash can come on a cursor step, a piece
+  picked up, Space, or a Backspace that empties the line.
+- **Clearing them with any redraw while nothing is typed.** A game's
+  reply would flash while the owner reads it, and a map left open on a
+  bike every few position fixes.
+- **An app marking a natural break** (a game over, a new area) for the
+  clean-up. The app would then be handling refresh.
+- **A count of its own for boards,** such as 10. A second count, for
+  one kind of screen.
 
 ## Costs and risks
 
@@ -249,5 +292,8 @@ The system UI draws, with the same building blocks:
   from outlines at run time instead is to be measured.
 - **The 44 px icons take flash too:** about 16 KB for the whole set,
   estimated; to be measured.
+- **A screen changed in place left open with nothing pressed** keeps
+  its ghosts until the owner's next move or option: a game the other
+  side ended, a map following the position.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).
