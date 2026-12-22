@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-11-13
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -98,16 +98,29 @@ not read them.
 ### Who may know where the device is
 
 Three permissions ([RFC 0008](0008-runtime.md)), each asked when first
-needed:
+needed, on the system UI's own sheet with the app's reason
+([RFC 0019](0019-system-ui.md)); no app draws a prompt of its own:
 
 | Permission | Gives |
 |---|---|
-| **Approximate location** | positions rounded to a grid of a few kilometres, their accuracy given as the grid's size, without altitude, speed or heading, in whatever answer they come; while the app is on screen |
+| **Approximate location** | positions rounded to a grid of 0.05° (about 5.6 km north to south, less east to west), their accuracy given as the grid's size, without altitude, speed or heading, in whatever answer they come; while the app is on screen |
 | **Precise location** | positions as the receiver gives them, while the app is on screen |
 | **Location in the background** | either of the above while the app is not on screen; asked only after one of them |
 
 Services (the system UI) are callers like any other, without the
 rounding.
+
+- **The rough position stays rough:** no height, nothing finer than the
+  grid. An app that needs more (a height, or a place to about 1 km)
+  asks for precise location separately, on the system's own sheet, only
+  when the owner turns on what needs it; the app's reason says what it
+  sends ("sends your position to about 1 km, and your height"). Any
+  rounding of what the app sends on is the app's.
+- **Native apps name these permissions in their manifests** (RFC 0008).
+  Nothing checks them yet: Location gives what a caller asks for, and
+  native apps are trusted to ask only what their manifest names
+  ([RFC 0002](0002-build-mode.md)). They are enforced later (Open
+  questions).
 
 ### Where it runs
 
@@ -136,6 +149,13 @@ reads the receiver's few hundred bytes a second.
   download; later, if wanted.
 - **One location permission:** simpler to ask, but every app that wants
   a city gets a street.
+- **A height in the approximate answer,** rounded to 50 m: an app that
+  wants a height would need no precise location, but every app given
+  the approximate one would get the height too, and a height narrows
+  where in the grid's square the device is.
+- **No height for an app that wants one with a rough position:** the
+  approximate answer only, nothing more to ask; but a forecast, for one,
+  could not be for the height where the owner stands.
 
 ## Costs and risks
 
@@ -148,3 +168,10 @@ reads the receiver's few hundred bytes a second.
   covers the rest, poorly.
 - **Writes to `/var/lib/location`** at each switch-off: a few kilobytes,
   once per use.
+
+## Open questions
+
+- **How a native app's ask reaches the sheet, and how the answer is
+  enforced** while Location still gives what a caller asks for: as
+  [RFC 0015](0015-network.md)'s open questions on the Internet sheet and
+  on native apps' hosts, for location too.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-04
-- **Last changed:** 2026-10-05
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -193,7 +193,10 @@ grants or refuses, and can withdraw:
 - **Scheduled runs:** the app is not kept loaded, but run every so often,
   for a few seconds each time. The runtime times these runs with the
   device's other wake-ups, so they are not exact. For example, syncing a
-  calendar.
+  calendar. Later, a run may also ask for a link that is already up:
+  while there is none it is skipped, so it never wakes the modem to
+  bring mobile data up. Native apps get scheduled runs then too
+  ([RFC 0037](0037-apps-and-the-system-ui.md)).
 
 ### Failures
 
@@ -308,11 +311,11 @@ without breaking older readers.
 |---|---|
 | **Identity** | the id, in reverse-DNS form (`org.example.mesh`); the name and description; the version shown, and a version number that only goes up; the publisher; the icon |
 | **Code** | the module; the host API level; the memory it asks for: the most it will use, like Java's `-Xmx` (the SDK's tool writes the same maximum into the module); for a native app, the firmware build it was made for ([RFC 0009](0009-packages.md)) |
-| **Permissions** | each with the reason the app needs it, shown when the owner is asked |
+| **Permissions** | each with the reason the app needs it, shown when the owner is asked; the Internet's with the hosts the app talks to ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)) |
 | **Hardware** | what it **needs**: without it the app is not installed and does not start (a mesh app without a LoRa radio); what it **can use**: without it the app runs with that part off, and asks the runtime what is present (a music player without a network). Names come from Board's description |
 | **Actions** | each with its id, label and export, and whether other apps may call it |
 | **Intents it handles** | each verb and type, with the action that handles it |
-| **Background work** | staying in the background, scheduled runs and their interval, each with its reason |
+| **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reason |
 | **What it offers the system** | a messaging transport (Messages), widgets, notification channels; what they show is designed in the system UI's and Notifications' RFCs |
 | **Settings** | the schema: keys, types, defaults, ranges or choices, labels, groups. Settings stores the values; the screens that show them are designed with the system UI |
 
@@ -359,6 +362,14 @@ stay = "reason-background"
 
 The package file that carries the manifest, the module, the icon and the
 catalogues is designed in the Packages RFC.
+
+**Native apps' manifests** (RFC 0037) carry the same entries for the
+network's hosts, location and scheduled runs. The hosts are shown on the
+Internet permission's sheet, and the library's fetch helper keeps to
+them ([RFC 0023](0023-service-library.md)). The entries are enforced
+later, by a means still open (the Open questions of
+[RFC 0015](0015-network.md) and [RFC 0035](0035-location.md)); native
+apps' scheduled runs come later too (above).
 
 ## Alternatives
 

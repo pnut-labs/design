@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-11-05
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -12,7 +12,8 @@ A Network service owns connectivity and carries apps' traffic: HTTP(S)
 requests, TCP and UDP connections with TLS done for them, and downloads
 written straight into a file. Apps reach only the hosts their manifest
 names, each connection is logged, and the owner chooses for each app
-which links it may use.
+which links it may use. Until apps have TLS, their connections are plain
+HTTP, and the permission's sheet says so.
 
 ## Problem
 
@@ -63,10 +64,17 @@ use changes, or costs money, so they can wait for Wi-Fi.
 ### Permissions and hosts
 
 - **Internet** is a permission, asked for when first needed, like every
-  other ([RFC 0009](0009-packages.md)).
+  other ([RFC 0009](0009-packages.md)), before the app's first request.
+  The system UI asks with its own sheet, in the form of the
+  notifications permission's ([RFC 0020](0020-notifications.md)), with
+  the app's reason and its hosts added ([RFC 0019](0019-system-ui.md)).
+  No app draws a prompt of its own.
 - **The hosts an app talks to** are named in its manifest, as domains
   (a domain covers the names under it), or "any". The prompt shows them,
-  and Network refuses a connection anywhere else.
+  and Network refuses a connection anywhere else. Native apps name them
+  too: the sheet shows them, and the library's fetch helper keeps to
+  them (below); they are enforced later, by a means still open (Open
+  questions).
 - **Every connection is logged:** which app, which host, when. The owner
   sees it in Settings.
 - **The local network** (other devices on the same Wi-Fi) is a separate
@@ -87,6 +95,28 @@ Network keeps each app's connections to the links it may use; NuttX can
 tie a socket to one network interface (`SO_BINDTODEVICE`), which Network
 relies on. Native apps use sockets directly, and are not limited by
 this.
+
+### Until apps have TLS
+
+Network carries WebAssembly apps' connections once the runtime is built;
+native apps use sockets directly (above). Neither has TLS yet.
+Meanwhile:
+
+- **Native apps fetch with the library's fetch helper**
+  ([RFC 0023](0023-service-library.md)): a deadline, a size cap, and
+  only the hosts the manifest names. For native apps its host check
+  guards against mistakes, not intent ([RFC 0002](0002-build-mode.md)).
+  It is shaped like the HTTP requests above, so WebAssembly apps get the
+  same calls through Network later.
+- **Apps' connections are plain HTTP:** the library's client refuses
+  `https://`. The Internet sheet then carries one more line, for any
+  app: "Not encrypted: your network can see it". The owner sees it
+  before the app's first request, a search's included.
+- **A service that moves to https only** cannot be reached; the app says
+  so ("needs https: not yet"), as Radio does today.
+- **TLS for apps' connections comes later,** as this RFC designs it
+  (below, Certificates). Most web APIs need it, and every official
+  warning feed.
 
 ### Certificates
 
@@ -134,3 +164,24 @@ measured:
   is to be checked.
 - **TLS takes memory** for every open connection, and a handshake takes
   time; to be measured.
+- **Plain HTTP until TLS:** what an app sends (a rough position, a name
+  searched) and what it gets, the network can read and change. The
+  sheet's line says so; it does not protect.
+- **A service may drop plain HTTP** at any time; its apps then wait for
+  TLS.
+
+## Open questions
+
+- **How a native app's first request is asked for,** and where the
+  answer is kept until Packages keeps grants (RFC 0009). Options: the
+  fetch helper asks the system UI, through the app's connection
+  ([RFC 0037](0037-apps-and-the-system-ui.md)), before the first send
+  (a scheduled run has no screen to ask on: its fetch then fails, and
+  the app asks the next time it is open); or the system UI asks when
+  the app is first opened, from its manifest.
+- **How native apps' hosts are enforced:** native apps use sockets
+  directly (above), so only the fetch helper keeps to their hosts.
+  Options: their requests go through Network too, which refuses other
+  hosts as it does for WebAssembly apps, and "Native apps use sockets
+  directly" above changes; or only the library keeps to them, since
+  native apps are trusted ([RFC 0002](0002-build-mode.md)).
