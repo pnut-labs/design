@@ -61,14 +61,19 @@ bar and the settings.
 A radio has one caller at a time. It goes to the program the owner chose
 for it (a setting, below):
 
-- **The owner's choice,** `radio.lora.app`, names a mesh provider by its
-  id (`org.pnut.mesh.mc`), or is `off`. Settings › LoRa writes it, with
-  three rows: MeshCore, Meshtastic and Off. It is public, so the mesh
-  layer and the providers read it.
+- **The owner's choice,** `radio.lora.app`, names the program the radio
+  goes to, by its id (a mesh provider today: `org.pnut.mesh.mc`), or is
+  `off`. Settings › LoRa writes it, with three rows: MeshCore,
+  Meshtastic and Off. It is public, so the mesh layer and the providers
+  read it.
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
-  a provider, only for that provider.
+  a program, only for that program. For the built-in providers Radio
+  checks the permission by the caller's program, in the programs' table
+  ([RFC 0007](0007-services.md)); how an app is asked, and where its
+  answer is kept until Packages keeps grants, follows RFC 0035's open
+  question on the same.
 - **Off** closes the provider's stream: every LoRa conversation goes
   quiet, and the radio sleeps, about 8 mA less on the first device. What
   Off means for other callers is open (Open questions).
@@ -226,6 +231,11 @@ kernel.
 
 ## Open questions
 
+- **Another program with `radio.lora` that is not a mesh provider,**
+  such as a raw LoRa or LoRaWAN app: may the owner choose it, and where.
+  Options: Settings › LoRa lists it as a row beside the meshes; or the
+  app asks for the radio on the system's own sheet, which writes the
+  choice.
 - **What Off means for other callers,** such as a raw LoRa app or the
   developer shell's `radio` command. Options: Off frees the radio for
   the first caller with `radio.lora`, as before the choice existed; or

@@ -551,7 +551,8 @@ by hand (below, Sends nobody pressed for).
   ([RFC 0029](0029-messages.md) already posts one per conversation);
   Time for alarms, reminders and a calendar event's alerts, from wake
   timers an app registers with their channel, title and action (Time's
-  timers come in a later RFC; [RFC 0028](0028-time.md) leaves them out); Telephony for a missed call. The
+  timers come in a later RFC; [RFC 0028](0028-time.md) leaves them out,
+  but for a service's quiet alarm); Telephony for a missed call. The
   notification is the app's (its icon, its channel, the owner's answer
   for it, RFC 0020), and its actions start the app with a reason. So none
   of the first apps needs to stay in the background.
@@ -605,11 +606,10 @@ by hand (below, Sends nobody pressed for).
 
 An app sends on a person's key or tap (above). On a mesh, the system
 sends by itself in two classes only, each shown and each stopped by the
-owner:
-upkeep while a mesh is on (receipts, tries, adverts, relaying), and
-schedules armed by hand (a position shared, the missed check-in;
+owner: upkeep while a mesh is on (receipts, tries, adverts, relaying),
+and schedules armed by hand (a position shared, the missed check-in;
 RFC 0039). For mesh data, an app may do the like in two cases, each
-armed by a person's key, within its hourly cap (RFC 0039):
+armed by a person's key (RFC 0039):
 
 - **A schedule armed by hand:** an app with mesh data and the location
   permissions arms a schedule through the mesh layer (Maps' "Share my
@@ -620,8 +620,8 @@ armed by a person's key, within its hourly cap (RFC 0039):
   one contact by hand (a game) lets the app, until it ends, ask that
   contact for its state when the two sides disagree, and answer that
   contact's own such request, with no key pressed: Chess asks for the
-  move list when a position check fails, and answers the other phone's.
-  Nothing else goes without a key.
+  move list when a position check fails, and answers the other phone's,
+  within the app's hourly cap. Nothing else goes without a key.
 
 A send that failed is sent again only by hand: Messages' options for a
 message, an app's own action (Chess's Try again). Nothing keeps a failed

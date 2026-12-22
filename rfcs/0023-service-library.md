@@ -346,7 +346,8 @@ A program's keys in **one file**, sealed with XChaCha20-Poly1305 under
   the device's secrets are few (24 in all). The mesh layer's identities
   and private channel keys are the first; Passwords and the
   Authenticator ([RFC 0018](0018-authenticator.md)) may use it too.
-- **Erased by Erase everything.**
+- **Erased by Erase everything,** the factory reset
+  ([RFC 0010](0010-file-layout.md)).
 - **As weak as the secret** that seals it: until Security derives
   Settings' key ([RFC 0014](0014-security.md)), whoever reads the flash
   can open it, as Wi-Fi's passwords ([RFC 0031](0031-wifi.md)). The
@@ -434,8 +435,8 @@ Set for each program in the fragment; to be measured:
 - **The chip's AES now,** through the fork's driver: faster, but off
   today, missing in the simulator, and not measured; it can come later
   behind the same calls.
-- **TinyCrypt** for AES (BSD, in nuttx-apps too): small, but mbedTLS
-  shares pnut-os's licence, Apache-2.0.
+- **TinyCrypt** for AES (BSD, in nuttx-apps too): small, but it has
+  only AES-128, and Meshtastic's DMs need AES-256 (RFC 0039).
 - **Each key a Settings secret of its own:** nothing new, but the device
   holds 24 secrets in all, Wi-Fi may take 16, and Settings has no lists.
 

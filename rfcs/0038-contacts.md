@@ -77,10 +77,10 @@ From the boards, unchanged:
 | Its revision (vCard's `REV`), the time of the last change | — |
 
 **Any mesh:** a node's mesh is its provider's id, as a string, so a
-third mesh needs no change to the interface; the two values the
-interface had (MeshCore, Meshtastic) are still read from contacts kept
-before. A node's id is RFC 0039's: a MeshCore node's public key in hex,
-a Meshtastic node's number.
+third mesh needs no change to the interface; it replaces the two values
+the interface had (MeshCore, Meshtastic). A node's id is RFC 0039's: a
+MeshCore node's public key in hex, a Meshtastic node's number (in a
+form RFC 0039 leaves open).
 
 A contact is at most about 2 KB encoded, and fits one message of the
 service library's 4 KB ([RFC 0023](0023-service-library.md)). Up to
@@ -234,8 +234,9 @@ Once Contacts exists, Messages (RFC 0029's app):
   store does not change: it keeps a conversation per transport and
   peer, and the app joins them.
   - **All** joins them; the LoRa view keeps one row per mesh.
-  - **In a joined conversation** only the active mesh is offered to
-    send; the quiet mesh's messages stay, with their "via" mark.
+  - **In a joined conversation,** of a contact's meshes only the active
+    one is offered to send; the quiet mesh's messages stay, with their
+    "via" mark.
   - **The send chip names the protocol** ("MeshCore ▸"), not "LoRa": a
     contact can have nodes on both meshes.
   - **Incoming mesh messages show their hops,** in a conversation that
@@ -332,6 +333,11 @@ alerts nobody today. Then:
 
 ## Open questions
 
+- **A reply after a node's message,** in a joined conversation: "a
+  reply goes to the number last written from" (Messages, by contact)
+  speaks of numbers only. Options: the reply goes to whatever was last
+  written from, the contact's node on the active mesh when that was a
+  node; or it goes to the number, and the send chip changes it.
 - **Relations:** the boards show mother, brother and "emergency contact";
   the list is vCard's `RELATED` types (parent, child, sibling, spouse,
   friend, co-worker, contact) plus "other", unless the owner wants others.

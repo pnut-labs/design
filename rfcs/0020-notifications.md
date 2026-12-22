@@ -43,6 +43,11 @@ Little, since screens are small:
   to unlock first, so nobody else can take it;
 - **a text for a locked screen,** with no names, shown there in place of
   the title and text;
+- **whether it breaks through typing:** while the owner types in a
+  field, a new notification's banner waits until they leave the field,
+  an Urgent one too. A service's Urgent prompt with a deadline may be
+  marked to show at once, like an alarm (the check-in that comes due,
+  RFC 0039);
 - **whether it is ongoing,** such as a call in progress, and cannot be
   dismissed.
 
@@ -149,3 +154,12 @@ Set for each device, in Board's description; to be measured:
 - **Every app keeping its own connection** for its notifications costs
   power until the push RFC.
 - **The history** is private data about the owner, kept on the device.
+
+## Open questions
+
+- **How many channels an app may have,** with those added at run time:
+  the built code holds 8 for each app, and a channel for each Messages
+  conversation would pass that. Options: a cap for channels added at
+  run time beside the manifest's, such as 32 for each app (a guess); or
+  no cap of their own, each removed with what it was for, under one
+  limit for the device.

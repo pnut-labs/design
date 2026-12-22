@@ -11,11 +11,12 @@
 Messages is the device's one store of text messages: SMS, the LoRa mesh
 networks' messages, and other messaging apps'. The transports carry
 them: Telephony carries SMS, the mesh layer each mesh's
-([RFC 0039](0039-mesh.md)), and an app its own network's messages. Messages keeps the conversations, queues what is to be sent,
-and tells the system UI what changed. It runs in the data program. It
-keeps the messages in files on internal flash, appended to: SQLite
-there, which this RFC first proposed, takes seconds per write, and
-longer as the store grows (measured below).
+([RFC 0039](0039-mesh.md)), and an app its own network's messages.
+Messages keeps the conversations, queues what is to be sent, and tells
+the system UI what changed. It runs in the data program. It keeps the
+messages in files on internal flash, appended to: SQLite there, which
+this RFC first proposed, takes seconds per write, and longer as the
+store grows (measured below).
 
 ## Problem
 
@@ -73,8 +74,10 @@ longer as the store grows (measured below).
     the transport's reason.
   - **Delivered** says how: **acknowledged** (the other node's receipt)
     or **repeated** (another node passed it on, as on a Meshtastic
-    channel: not proof anyone read it). A failure's reason is a code,
-    which the system UI words in the owner's language.
+    channel: not proof anyone read it). A mesh's failure reason is a
+    short code in the reason's 64 bytes (`no-answer`, `switched`,
+    `air-time`), which the system UI words in the owner's language;
+    SMS's reasons stay as they are.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. A message still queued is sent as usual.
@@ -106,10 +109,11 @@ DM). It has a state, which it reports as it changes:
 - **ready:** it takes messages;
 - **waiting:** it cannot take them yet (no network), and they wait
   queued, as below;
-- **quiet,** with a reason (another mesh is on, LoRa is off, airplane
-  mode, no region): it refuses. A message sent to it fails at once with
-  the reason, and nothing waits for it. Messages still waiting when a
-  transport goes quiet fail too ("Switched to Meshtastic").
+- **quiet,** a mesh transport's state, with a reason (another mesh is
+  on, LoRa is off, airplane mode, no region): it refuses. A message
+  sent to it fails at once with the reason, and nothing waits for it.
+  Messages still waiting when a transport goes quiet fail too
+  ("Switched to Meshtastic").
 
 Then:
 
@@ -149,7 +153,9 @@ Then:
     modem after that answer, not before.
   - When Messages cannot keep a message, because there is no room or
     the flash is failing, it says so, and the transport keeps it: an
-    SMS stays in the modem. The owner is told (below).
+    SMS stays in the modem. A mesh cannot keep it: a DM gets no
+    receipt, so its sender sees a failure, and a channel message is
+    lost (RFC 0039). The owner is told (below).
   - A transport delivers one message at a time, since its deliveries
     wait in the queue the system UI's requests do. An answer that does
     not come in time is "not known": the same key delivered again is
@@ -192,9 +198,9 @@ Then:
 - **A topic, `messages`,** says that a conversation changed. It gives the
   conversation's id, how many messages are unread in all, and whether
   the store is full. It also lists the transports and their states, so
-  a screen can say "Meshtastic · off". It gives no text and no peer, since any native code
-  can read a topic (RFC 0005). Its messages are numbered, so a reader
-  sees one it missed.
+  a screen can say "Meshtastic · off". It gives no text and no peer,
+  since any native code can read a topic (RFC 0005). Its messages are
+  numbered, so a reader sees one it missed.
 - **Reading.**
   - Conversations come in their order, a page at a time.
   - A conversation's messages come a page at a time.
@@ -324,13 +330,13 @@ Then:
     limit, never before Messages answers.
   - A segment that is mostly deleted messages is rewritten the same
     way.
-  - Unread and queued messages are never deleted to make room. If
-    nothing else is left, a delivery is refused, the topic says the
-    store is full, and the transport keeps the message.
-  - **A group conversation keeps at most 300 messages** (a guess), its
-    oldest dropped first, so a busy public channel cannot crowd out SMS.
-    Whether that cap drops unread messages too is open (Open
-    questions).
+  - Unread and queued messages are never deleted to make room, but by
+    a group conversation's cap (below). If nothing else is left, a
+    delivery is refused, the topic says the store is full, and the
+    transport keeps the message.
+  - **A group conversation keeps at most 300 messages** (a guess). Past
+    that, its oldest are dropped first, read or not, so a busy public
+    channel cannot crowd out SMS.
 - **The store has an interface of its own inside Messages,** so that
   another engine can replace the files later, such as SQLite where it
   writes fast, without a change to what transports and the system UI
@@ -452,9 +458,4 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
   whose transport has queued messages, which RFC 0008 does not provide
   yet. The mesh's transports need none: the `mesh` program runs from
   boot.
-- **The cap on a group conversation and its unread messages:** making
-  room never drops unread messages, and a busy channel left unread is
-  the case the cap is for. Options: the cap drops the oldest whether
-  read or not; or it drops only read ones, and a channel left unread
-  grows until the store's own limit stops it.
 - **MMS and attachments:** later, in an RFC of their own.

@@ -233,9 +233,11 @@ The system UI draws, with the same building blocks:
   ([RFC 0020](0020-notifications.md)), are drawn as buttons with their
   keys, and its keys work while it is shown; on a locked device it
   shows its text for a locked screen, with no names, and an action that
-  needs the unlock asks for it first. While any share of the device's
-  position runs, the system's or one an app armed (RFC 0039), the
-  status bar shows the sharing icon;
+  needs the unlock asks for it first. While the owner types in a field,
+  a banner waits until they leave it, but for one marked to break
+  through (RFC 0020). While any share of the device's position runs,
+  the system's or one an app armed (RFC 0039), the status bar shows the
+  sharing icon;
 - **Settings,** including every app's settings, drawn from their schemas
   (RFC 0008). Until screens are drawn from schemas, the system's own
   pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
