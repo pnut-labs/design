@@ -3,15 +3,15 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-11-06
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
 
-Messages is the device's one store of text messages: SMS, and the
-messages of mesh apps and other messaging apps. The transports carry
-them: Telephony carries SMS, and an app carries its own network's
-messages. Messages keeps the conversations, queues what is to be sent,
+Messages is the device's one store of text messages: SMS, the LoRa mesh
+networks' messages, and other messaging apps'. The transports carry
+them: Telephony carries SMS, the mesh layer each mesh's
+([RFC 0039](0039-mesh.md)), and an app its own network's messages. Messages keeps the conversations, queues what is to be sent,
 and tells the system UI what changed. It runs in the data program. It
 keeps the messages in files on internal flash, appended to: SQLite
 there, which this RFC first proposed, takes seconds per write, and
@@ -45,9 +45,14 @@ longer as the store grows (measured below).
 
 - **Conversations.** There is one conversation for each transport and peer.
   - The peer is a phone number for SMS, or a node's or a channel's
-    address on a mesh.
+    address on a mesh, up to 64 bytes: a MeshCore node's id is its
+    public key in hex (RFC 0039). A peer never holds a key to a
+    channel.
   - A conversation knows its transport and peer, how many messages it
     has, how many are unread, and the start of the newest text.
+  - Its kind, direct or group (a mesh channel), its title (a channel's
+    name), and whether it is public (anyone may read it, as a mesh's
+    public channel), as its transport says.
 - **Messages,** each in one conversation. A message has:
   - its direction, in or out;
   - its text;
@@ -55,6 +60,7 @@ longer as the store grows (measured below).
     sender, when it is not the peer;
   - the time the device stored it, by the device's clock;
   - the time it was sent, when the network gives it;
+  - for one that came over a mesh, its hops and its signal;
   - its status.
 - **The order is the order they were stored,** in a conversation and in
   the list of conversations. Times are shown, but do not sort: the
@@ -65,6 +71,10 @@ longer as the store grows (measured below).
     **sending** once the transport has it, then **sent**. It becomes
     **delivered** where the network reports delivery, or **failed** with
     the transport's reason.
+  - **Delivered** says how: **acknowledged** (the other node's receipt)
+    or **repeated** (another node passed it on, as on a Meshtastic
+    channel: not proof anyone read it). A failure's reason is a code,
+    which the system UI words in the owner's language.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. A message still queued is sent as usual.
@@ -82,8 +92,24 @@ A transport is a way messages travel. Its name is fixed:
 - `sms` belongs to the program that runs Telephony, by the programs'
   table ([RFC 0006](0006-manager.md), RFC 0007), and Messages refuses
   it to anyone else;
-- an app's transport is named by the app's id
-  (`org.meshcore.companion`), which the runtime vouches for.
+- a mesh's transport is named by its provider's id (`org.pnut.mesh.mc`)
+  and belongs to the `mesh` program, by the same table: the mesh layer
+  registers one for each provider (RFC 0039);
+- an app's transport is named by the app's id (`org.example.mesh`),
+  which the runtime vouches for.
+
+Each transport, when it registers, describes itself: a label
+("MeshCore"), an icon, a tag of up to 3 letters ("MC"), and the most a
+text may hold for each kind of conversation (MeshCore: 160 bytes in a
+DM). It has a state, which it reports as it changes:
+
+- **ready:** it takes messages;
+- **waiting:** it cannot take them yet (no network), and they wait
+  queued, as below;
+- **quiet,** with a reason (another mesh is on, LoRa is off, airplane
+  mode, no region): it refuses. A message sent to it fails at once with
+  the reason, and nothing waits for it. Messages still waiting when a
+  transport goes quiet fail too ("Switched to Meshtastic").
 
 Then:
 
@@ -95,6 +121,9 @@ Then:
     Service states module (RFC 0006) which program calls. The method is
     `RegisterTransport`, since `register` is a C keyword
     (pnut-labs/pnut-os#51).
+  - The mesh layer registers each provider's transport the same way,
+    at every connection; Messages refuses those names to any program
+    but `mesh`.
   - An app's transport comes from its manifest. Packages announces it
     at install (RFC 0009), and Messages asks Packages for the installed
     ones when it starts.
@@ -129,6 +158,11 @@ Then:
   - The system UI asks Messages to send a text to a peer over a
     transport, as does an app that may. Messages answers once the
     message is stored, without waiting for the network.
+  - Messages refuses a text longer than the transport's limit for that
+    kind of conversation, whoever sends it.
+  - **Never another network by itself.** A message that failed stays
+    failed on its transport. The owner may send it again, or send it
+    over another (Send via SMS, for a contact with a number), by hand.
   - The transport opens a stream, and Messages sends it what is queued,
     oldest first, as the transport gives credit
     ([RFC 0004](0004-layers.md), [RFC 0005](0005-communication.md)).
@@ -141,7 +175,8 @@ Then:
   - When a transport's stream closes (its program restarted, or its
     connection went), what it had taken becomes "not known to be sent" at
     once; a report that comes after still says what became of it.
-- **A transport that is not running** leaves its messages queued:
+- **A transport that is not running,** or waiting, leaves its messages
+  queued (a quiet one refuses, above):
   Telephony's until it runs and has the network, an app's until the app
   runs. How an app is started for that is an open question: RFC 0008
   starts an app when it is opened, called, scheduled or allowed in the
@@ -156,7 +191,8 @@ Then:
   `messages`.
 - **A topic, `messages`,** says that a conversation changed. It gives the
   conversation's id, how many messages are unread in all, and whether
-  the store is full. It gives no text and no peer, since any native code
+  the store is full. It also lists the transports and their states, so
+  a screen can say "Meshtastic · off". It gives no text and no peer, since any native code
   can read a topic (RFC 0005). Its messages are numbered, so a reader
   sees one it missed.
 - **Reading.**
@@ -183,6 +219,12 @@ Then:
   conversation is read. It also tells the owner when the store is full
   and a delivery was refused. Until Notifications exists, the topic and
   the log are all there is.
+  - **Channels:** "New messages" (Normal) for SMS and mesh DMs; "LoRa
+    channels" (Quiet) for mesh group conversations; "Couldn't send";
+    "Storage full"; and "Check-in" (Urgent), which the mesh layer posts
+    on for a check-in that comes due (RFC 0039).
+  - **A conversation's own channel,** with its own importance, comes
+    with channels added at run time (RFC 0020).
 
 ### Where it keeps them
 
@@ -285,6 +327,10 @@ Then:
   - Unread and queued messages are never deleted to make room. If
     nothing else is left, a delivery is refused, the topic says the
     store is full, and the transport keeps the message.
+  - **A group conversation keeps at most 300 messages** (a guess), its
+    oldest dropped first, so a busy public channel cannot crowd out SMS.
+    Whether that cap drops unread messages too is open (Open
+    questions).
 - **The store has an interface of its own inside Messages,** so that
   another engine can replace the files later, such as SQLite where it
   writes fast, without a change to what transports and the system UI
@@ -302,14 +348,16 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 | What | Value |
 |---|---|
 | a message's text | 1530 bytes: ten SMS parts of plain text |
-| a peer, a sender | 32 bytes |
+| a peer, a sender | 64 bytes |
 | a transport's name | 64 bytes, as an app's id |
 | a key | 64 bytes |
 | a failure's reason | 64 bytes |
 | the start of the newest text, in a conversation | 48 bytes |
 | conversations in a page | 8 |
-| messages in a page | 2, since a message is up to 1.5 KB and an answer at most 4080 bytes (RFC 0023) |
+| messages in a page | 2, since a message is up to 1.5 KB and an answer at most 4080 bytes (RFC 0023); still 2 with 64-byte peers and senders (a guess, to check) |
 | the store's limit | 1 MB on the T-Deck Max |
+| transports at once | 8 |
+| a group conversation | 300 messages (a guess) |
 
 ### The order of the work
 
@@ -402,5 +450,11 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
   factory reset (RFC 0010).
 - **Starting an app to send:** how Messages has the runtime start an app
   whose transport has queued messages, which RFC 0008 does not provide
-  yet.
+  yet. The mesh's transports need none: the `mesh` program runs from
+  boot.
+- **The cap on a group conversation and its unread messages:** making
+  room never drops unread messages, and a busy channel left unread is
+  the case the cap is for. Options: the cap drops the oldest whether
+  read or not; or it drops only read ones, and a channel left unread
+  grows until the store's own limit stops it.
 - **MMS and attachments:** later, in an RFC of their own.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-11-13
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -12,8 +12,10 @@ Radio owns the low-power packet radios: LoRa and other sub-GHz radios,
 and later 802.15.4 and UWB. It gives one caller at a time a radio with
 the configuration it asks for, sends that caller's packets and passes it
 the packets heard, and keeps every send within the rules of the owner's
-region. Mesh networks such as MeshCore and Meshtastic are apps that use
-it. It runs in the **radios** program ([RFC 0007](0007-services.md)).
+region. Mesh networks such as MeshCore and Meshtastic reach it through
+providers: built-in native programs now, installed WebAssembly packages
+later ([RFC 0039](0039-mesh.md)). It runs in the **radios** program
+([RFC 0007](0007-services.md)).
 
 ## Problem
 
@@ -56,10 +58,23 @@ bar and the settings.
 
 ### One network at a time
 
-A radio has one caller at a time. It goes to the app the owner chose for
-it (a setting, below); with none chosen, to the first that asks. Another
-caller is told it is busy, and the `radio` topic says who has it, so
-an app can tell its user why it cannot listen.
+A radio has one caller at a time. It goes to the program the owner chose
+for it (a setting, below):
+
+- **The owner's choice,** `radio.lora.app`, names a mesh provider by its
+  id (`org.pnut.mesh.mc`), or is `off`. Settings › LoRa writes it, with
+  three rows: MeshCore, Meshtastic and Off. It is public, so the mesh
+  layer and the providers read it.
+- **The caller check:** Radio knows its caller by its program
+  ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
+  for a caller with the `radio.lora` permission; while the choice names
+  a provider, only for that provider.
+- **Off** closes the provider's stream: every LoRa conversation goes
+  quiet, and the radio sleeps, about 8 mA less on the first device. What
+  Off means for other callers is open (Open questions).
+
+Another caller is told it is busy, and the `radio` topic says who has
+it, so an app can tell its user why it cannot listen.
 
 ### The region's rules
 
@@ -76,10 +91,25 @@ Radio checks every packet before it is sent:
   it would fit.
 
 The band plans (EU868 first; others as devices for them come) are a
-table in Radio, by name. The region is a setting: from the mobile
-network's country when there is one, which Telephony is to publish
-([RFC 0030](0030-telephony.md) does not yet), otherwise the plan that matches the radio's
-band; the owner may set it.
+table in Radio, by name. The region is a setting, and **starts unset:**
+
+- **No send before a region.** While `radio.region` is unset, Radio
+  refuses every send (no plan), from every caller, Diagnostics too;
+  listening is allowed. Nothing is assumed.
+- **The owner confirms it** the first time a mesh is chosen, from that
+  mesh's presets that fit the radio's band (RFC 0039). A suggestion from
+  the mobile network's country waits until Telephony publishes it
+  ([RFC 0030](0030-telephony.md) does not yet); until then the
+  suggestion is the plan that matches the radio's band.
+
+### Sending when the channel is clear
+
+Before a send, Radio checks that nobody else is sending on the channel
+(the chip's channel activity detection), and waits while someone is, up
+to 4 s, as MeshCore does; then it sends. Every protocol gets it, with
+nothing to write. Later, for Diagnostics and any radio app: the noise
+floor, a packet's time on the air, and taking the radio back from a
+provider while Diagnostics runs.
 
 ### Listening
 
@@ -95,14 +125,19 @@ Each caller chooses how its radio listens:
 
 Between packets the processor sleeps; the radio's interrupt wakes it.
 
-### Mesh networks are apps
+### Mesh networks are providers
 
-MeshCore, Meshtastic and their like are WebAssembly apps
-([RFC 0008](0008-runtime.md)) that open the radio through the runtime.
-To keep listening once closed, an app needs the permission to stay in
-the background; a packet heard wakes it. Their messages reach the
-Messages store as a transport ([RFC 0029](0029-messages.md)), as each
-app chooses.
+MeshCore, Meshtastic and their like reach the radio through mesh
+providers, under the mesh layer ([RFC 0039](0039-mesh.md)):
+
+- **Native providers now:** built-in programs, `org.pnut.mesh.mc` and
+  `org.pnut.mesh.mt`, behind the provider interface. Both start at boot
+  and wait; only the one `radio.lora.app` names opens the radio.
+- **Installed providers later,** as WebAssembly packages
+  ([RFC 0008](0008-runtime.md)) with the runtime, through the same
+  provider interface.
+- **Their messages** reach the Messages store through the mesh layer's
+  transports ([RFC 0029](0029-messages.md)).
 
 ### Settings
 
@@ -110,8 +145,8 @@ app chooses.
 
 | Setting | Starting value |
 |---|---|
-| `radio.region`: the band plan | from the network's country, else the radio's band |
-| `radio.<kind>.app`: the app the radio goes to | none: the first that asks |
+| `radio.region`: the band plan | unset: no send until the owner confirms one |
+| `radio.<kind>.app`: the provider the radio goes to, or `off` | `off`: LoRa starts Off until a first-start flow exists |
 | `radio.<kind>.antenna`: internal or external, where the device has a switch | internal |
 
 RFC 0025's settings are declared before use and have no lists, so the
@@ -127,7 +162,9 @@ system UI asks when the radio is first used.
 
 - **Apps** need the permission to use radios, asked when first needed,
   and declare the kinds they need in their manifest (RFC 0008), so a
-  device without one does not offer them.
+  device without one does not offer them. For LoRa it is `radio.lora`:
+  the built-in providers have it, and Radio checks it (above, One
+  network at a time).
 - **The rules hold for everyone:** no caller, native or not, sends
   outside the region's rules; a native program that opened the driver
   itself would go around them, which RFC 0004's one owner per device
@@ -145,7 +182,7 @@ kernel.
   opens the radios' drivers; callers get packets, not the device.
 - **Policy where it belongs:** the law is Radio's, every protocol keeps
   to it; which network has the radio is the owner's; the protocols are
-  the apps'.
+  the providers' (RFC 0039).
 - **No lending:** RFC 0004 lets an owner lend its device; Radio does not
   lend its radios, since a borrower could leave the region's rules. This
   changes RFC 0007, which had Radio lend a radio to the protocol.
@@ -162,9 +199,14 @@ kernel.
   other listens: worse for both than one that hears everything.
 - **Air time left to the protocols:** less in Radio, but one careless
   app would break the law for the device.
-- **Mesh protocols built in** as native services: faster and always
-  there, but each network's software would be firmware's to follow and
-  update; as apps, each comes and is updated through the store.
+- **Mesh protocols only as WebAssembly apps,** as this RFC first said:
+  each would come and be updated through the store, but nothing could
+  run until the runtime, Packages and settings from a schema are built.
+  Built-in providers come first instead (RFC 0039); installed ones
+  later.
+- **A region assumed from the radio's band,** as this RFC first said:
+  nothing to confirm, but the design's first start never assumes the
+  region; the owner confirms it.
 
 ## Costs and risks
 
@@ -178,3 +220,13 @@ kernel.
   error keeps within the law.
 - **The shared SPI bus:** a packet is a few hundred bytes; a screen
   refresh may delay it a little, not lose it.
+- **Waiting for a clear channel** delays a send by up to 4 s in a busy
+  mesh; the driver may need a call for channel activity detection.
+
+## Open questions
+
+- **What Off means for other callers,** such as a raw LoRa app or the
+  developer shell's `radio` command. Options: Off frees the radio for
+  the first caller with `radio.lora`, as before the choice existed; or
+  Off keeps it closed to everyone but Diagnostics and the shell, so the
+  radio stays asleep.

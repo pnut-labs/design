@@ -13,7 +13,8 @@ fixed pool of workers, the message header and status codes, clients that
 time out and reconnect, caller identity, readiness, and memory from fixed
 pools. For native apps it also fetches from the internet: an HTTP
 client, a fetch helper and a JSON reader; and it runs long work as
-background jobs, below every program. Its client and service code
+background jobs, below every program. For every program it gives one
+crypto library and sealed key files. Its client and service code
 is generated from the `.proto` files.
 Its NuttX-specific parts sit behind small interfaces, so it builds on
 Linux for tests. This RFC fixes the library's shape; its details (the
@@ -314,6 +315,43 @@ web API.
   Starting values). It grows from Radio's reader of an array of flat
   objects, and Radio moves onto it.
 
+### Crypto
+
+One crypto library for every native program, documented for any app,
+first for the mesh layer ([RFC 0039](0039-mesh.md)):
+
+- **AES** in ECB, CTR and CCM, with 128- and 256-bit keys, from mbedTLS
+  (Apache-2.0, in nuttx-apps), in software: it runs in the simulator
+  too. The chip's AES may replace it later, behind the same calls, if
+  it is measured too slow.
+- **Ed25519 and X25519, SHA-256 and SHA-512, HMAC,** from libsodium,
+  already in the build for Settings' secrets; and signing with an
+  expanded Ed25519 key, for an identity brought from MeshCore in its
+  own form.
+- **Checked on published vectors** (NIST's for AES, RFC 3610's for CCM)
+  in the unit tests.
+
+WebAssembly apps get the same through the runtime later
+([RFC 0008](0008-runtime.md)).
+
+### Sealed key files
+
+A program's keys in **one file**, sealed with XChaCha20-Poly1305 under
+**one secret** of the program's own in Settings
+([RFC 0025](0025-settings.md)):
+
+- **Written whole,** beside the old file and renamed over it, as
+  [RFC 0011](0011-storage.md)'s whole files are; read at start.
+- **For lists of keys** that Settings cannot hold: it has no lists, and
+  the device's secrets are few (24 in all). The mesh layer's identities
+  and private channel keys are the first; Passwords and the
+  Authenticator ([RFC 0018](0018-authenticator.md)) may use it too.
+- **Erased by Erase everything.**
+- **As weak as the secret** that seals it: until Security derives
+  Settings' key ([RFC 0014](0014-security.md)), whoever reads the flash
+  can open it, as Wi-Fi's passwords ([RFC 0031](0031-wifi.md)). The
+  keys move to Security when it is built.
+
 ### Memory
 
 Everything a program needs comes from **fixed pools, sized at build time**
@@ -393,6 +431,13 @@ Set for each program in the fragment; to be measured:
 - **Long work run by the system for an app,** such as a chess engine in
   the system. As fast as the app's own native code, but it would serve
   one app; the app runs it as a background job instead.
+- **The chip's AES now,** through the fork's driver: faster, but off
+  today, missing in the simulator, and not measured; it can come later
+  behind the same calls.
+- **TinyCrypt** for AES (BSD, in nuttx-apps too): small, but mbedTLS
+  shares pnut-os's licence, Apache-2.0.
+- **Each key a Settings secret of its own:** nothing new, but the device
+  holds 24 secrets in all, Wi-Fi may take 16, and Settings has no lists.
 
 ## Costs and risks
 
@@ -423,6 +468,10 @@ Set for each program in the fragment; to be measured:
   not only waiting.
 - **A job queued behind a background one waits** for it to end, since a
   program has one worker (RFC 0007).
+- **mbedTLS's AES in flash:** small, to be measured with the first
+  build that links it.
+- **A sealed key file is only as safe as its secret,** weak until
+  Security.
 
 ## Open questions
 

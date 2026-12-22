@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-11-06
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -82,6 +82,13 @@ When a new version of a service or app changes its schema, added
 settings take their defaults, removed ones lose their values, and a
 setting whose type changed is treated as removed and added.
 
+**Screens drawn from a schema come later.** Until the system UI draws
+them ([RFC 0019](0019-system-ui.md)), it has hand-written pages for the
+system's own settings, as Wi-Fi's are, and for the built-in mesh
+providers' ([RFC 0039](0039-mesh.md)). An installed provider, or any
+installed app with settings of its own, has no settings screen until
+then.
+
 ### Defaults
 
 A setting's default comes from its schema, **overridden per target** by
@@ -130,6 +137,12 @@ needed before the first unlock, so that Wi-Fi connects after a restart. A
 copy of the flash away from the device cannot read it; native code on the
 device can, as RFC 0014 accepts for the flat build. A secret is never
 logged, the system UI shows it as dots, and only its owner reads it.
+
+**Many keys, one secret.** An owner with a list of keys, which settings
+cannot hold, keeps them in a sealed key file
+([RFC 0023](0023-service-library.md)) sealed by one secret of its own:
+the mesh layer seals its identities and private channel keys so, and
+takes one of the device's secrets, however many keys it keeps.
 
 ### Access
 

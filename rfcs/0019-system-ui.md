@@ -170,7 +170,7 @@ system UI draws them:
 
 | Building blocks | For |
 |---|---|
-| **Lists** | rows with a title, details, an icon, a value, a mark, a switch; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
+| **Lists** | rows with a title, details, an icon, a value, a mark, a switch, a tag of up to 3 letters; a row greyed, as a quiet network's is; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
 | **Forms** | text, numbers, choices, dates and times, switches |
 | **Text and images** | text with simple styling, pictures, progress |
 | **Headlines and charts** | the one value a screen is about, large, with its icon; values over time as a line and bars, moved through by the system UI ([RFC 0037](0037-apps-and-the-system-ui.md)) |
@@ -178,6 +178,10 @@ system UI draws them:
 | **Actions** | the primary action, options, confirmations |
 | **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
+- **A conversation's quiet notice** stands in for its composer while its
+  network cannot send (another mesh on, LoRa off, airplane mode, no
+  region), with the reason's line and a key to act on it, such as
+  Switch ([RFC 0039](0039-mesh.md), RFC 0037).
 - **A screen is a tree of blocks,** each with an id. An app changes a
   screen by sending only the blocks that changed.
 - **Events come back as events** (RFC 0005): a row opened, a value
@@ -224,9 +228,19 @@ The system UI draws, with the same building blocks:
 - the **lock screen** and unlocking (RFC 0014);
 - the **home screen** and the **list of apps**, which opens an app through
   its `open` action (RFC 0008);
-- the **status bar** and the **notifications** on screen;
+- the **status bar** and the **notifications** on screen. A
+  notification's keyed actions, up to three
+  ([RFC 0020](0020-notifications.md)), are drawn as buttons with their
+  keys, and its keys work while it is shown; on a locked device it
+  shows its text for a locked screen, with no names, and an action that
+  needs the unlock asks for it first. While any share of the device's
+  position runs, the system's or one an app armed (RFC 0039), the
+  status bar shows the sharing icon;
 - **Settings,** including every app's settings, drawn from their schemas
-  (RFC 0008);
+  (RFC 0008). Until screens are drawn from schemas, the system's own
+  pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
+  built-in mesh provider's among them; an installed mesh provider has
+  no settings screen until then;
 - the **store** (RFC 0009);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
@@ -254,7 +268,8 @@ The system UI draws, with the same building blocks:
   packs (RFC 0017); a default theme comes with the firmware.
 - **Icons:** one set, the system's, which apps name (RFC 0037). It grows
   with what apps need, in the set's own style and original art: weather
-  conditions, by day and night where they differ. Each icon comes in the
+  conditions, by day and night where they differ; a sharing icon for the
+  status bar, while the position is shared. Each icon comes in the
   small sizes of rows and headers, and at 44 px for a headline. The set
   carries a number, so an app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek

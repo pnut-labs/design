@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-06
-- **Last changed:** 2026-10-06
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -35,9 +35,14 @@ Little, since screens are small:
   **its channel;**
 - **a title and a short text,** and the time;
 - **a group,** such as one conversation, so several become one entry;
-- **a main action,** called when the notification is opened, and **one
-  more action,** shown as a button; each calls one of the app's actions
-  (RFC 0008);
+- **a main action,** called when the notification is opened, and **up
+  to three more actions,** each shown as a button with its key (a
+  check-in that comes due: 1 sends OK, H adds an hour, X cancels;
+  [RFC 0039](0039-mesh.md)); each calls one of the app's actions
+  (RFC 0008). An action may need the unlock: on a locked device it asks
+  to unlock first, so nobody else can take it;
+- **a text for a locked screen,** with no names, shown there in place of
+  the title and text;
 - **whether it is ongoing,** such as a call in progress, and cannot be
   dismissed.
 
@@ -45,8 +50,11 @@ What of it is shown, and where, is the visual design's choice.
 
 ### Channels and importance
 
-Each channel is declared in the manifest with a default importance, which
-the owner can change for every channel:
+Each channel is declared in the manifest with a default importance, or
+added at run time, by the app or by the service that posts for it (a
+conversation's own channel, a Messages conversation's for one), with a
+name and a default importance, and removed with what it was for. The
+owner can change the importance of every channel:
 
 | Importance | Does |
 |---|---|
@@ -122,9 +130,10 @@ Set for each device, in Board's description; to be measured:
 
 ## Alternatives
 
-- **Rich notifications,** with pictures, progress, several buttons and
-  replies typed in place. More in each one, but no room for it on a small
-  screen.
+- **Rich notifications,** with pictures, progress and replies typed in
+  place. More in each one, but no room for it on a small screen.
+- **One button only,** as this RFC first said: less to draw, but a
+  check-in that comes due has three answers, each with its key.
 - **Allowing every app to post by default.** One question fewer, but the
   owner would first learn of a noisy app from its noise.
 - **Do not disturb as a single switch** with fixed exceptions. Simpler,

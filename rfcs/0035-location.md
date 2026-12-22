@@ -95,6 +95,25 @@ not read them.
 - **A Current with a recent enough position** is answered from it,
   without switching the receiver on.
 
+### Positions on a schedule
+
+A caller may ask for positions on a schedule that goes on while the
+screen sleeps and no app is open: a position shared every 10 minutes,
+the last position a missed check-in sends
+([RFC 0039](0039-mesh.md)), later Maps' recording.
+
+- **Each fix wakes the device** at its time and the receiver with it, a
+  hot start when the last fix is recent (above), and lets both sleep
+  again.
+- **The mesh layer is such a caller,** as a service: it runs the
+  schedules the owner armed by hand, and an app's armed through it. An
+  app's schedule needs the app's location permissions, Location in the
+  background among them.
+- **While a share runs,** the status bar shows the sharing icon
+  ([RFC 0019](0019-system-ui.md)), so the owner always sees that the
+  position is going out. An app's own rule may be stricter: Maps
+  follows the position only while it is open.
+
 ### Who may know where the device is
 
 Three permissions ([RFC 0008](0008-runtime.md)), each asked when first
