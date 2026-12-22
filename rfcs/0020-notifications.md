@@ -60,7 +60,9 @@ check-in is the mesh layer's. Notifications hands a press on it, with
 the action's name and data, to that service, on the connection it
 already has. No app starts, though the channel is an app's. So it works
 on a locked device, and before the first unlock, when the action needs
-no unlock.
+no unlock. Notifications knows the service by its program
+([RFC 0006](0006-manager.md)), so a service that restarted gets the
+press on its new connection.
 
 ### Channels and importance
 
@@ -68,8 +70,8 @@ Each channel is declared in the manifest with a default importance, or
 added at run time, by the app or by the service that posts for it, with
 a name and a default importance, and removed with what it was for: a
 channel of its own for one Messages conversation, for one. An app has at
-most 32 channels, those added at run time with them. The owner can
-change the importance of every channel:
+most 32 channels, those added at run time with them; one more is
+refused. The owner can change the importance of every channel:
 
 | Importance | Does |
 |---|---|
@@ -168,3 +170,12 @@ Set for each device, in Board's description; to be measured:
 - **Every app keeping its own connection** for its notifications costs
   power until the push RFC.
 - **The history** is private data about the owner, kept on the device.
+- **32 channels an app** are more than the 8 the built code holds, in
+  the manifest and in Notifications: both grow.
+
+## Open questions
+
+- **A press on a service's own action while that service is not
+  connected** (it is restarting). Options: Notifications keeps the press
+  and hands it over once the service connects again; or it drops the
+  press, and the notification stays, to be pressed again.
