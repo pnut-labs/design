@@ -317,6 +317,7 @@ without breaking older readers.
 | **Intents it handles** | each verb and type, with the action that handles it |
 | **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reason |
 | **What it offers the system** | a messaging transport (Messages), widgets, notification channels; what they show is designed in the system UI's and Notifications' RFCs |
+| **Pictures** | the picture sets its Boards draw ([RFC 0037](0037-apps-and-the-system-ui.md)): each a name, its file (one strip of square cells), the cell's size in pixels, and a letter for each cell |
 | **Settings** | the schema: keys, types, defaults, ranges or choices, labels, groups. Settings stores the values; the screens that show them are designed with the system UI |
 
 **Text is translated.** Every name, label and reason in the manifest is a
@@ -360,16 +361,17 @@ action = "share"
 stay = "reason-background"
 ```
 
-The package file that carries the manifest, the module, the icon and the
-catalogues is designed in the Packages RFC.
+The package file that carries the manifest, the module, the icon, the
+picture sets and the catalogues is designed in the Packages RFC.
 
 **Native apps' manifests** (RFC 0037) carry the same entries for the
-network's hosts, location and scheduled runs. The hosts are shown on the
-Internet permission's sheet, and the library's fetch helper keeps to
-them ([RFC 0023](0023-service-library.md)). Whether and how the
-entries are enforced is open (the Open questions of
-[RFC 0015](0015-network.md) and [RFC 0035](0035-location.md)); native
-apps' scheduled runs come later (above).
+network's hosts, location, scheduled runs and picture sets. The hosts
+are shown on the Internet permission's sheet, and the library's fetch
+helper keeps to them ([RFC 0023](0023-service-library.md)). Whether and
+how the entries for the hosts and location are enforced is open (the
+Open questions of [RFC 0015](0015-network.md) and
+[RFC 0035](0035-location.md)); native apps' scheduled runs come later
+(above).
 
 ## Alternatives
 
