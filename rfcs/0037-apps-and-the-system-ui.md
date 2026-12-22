@@ -271,11 +271,11 @@ by hand (below, Sends nobody pressed for).
   UI moves nothing on its own. W, A, S and D, or a swipe, is a move, sent
   to the app, a key held one move; the app answers each with an Update of
   the grid, at most one unanswered, and a move made meanwhile is sent once
-  that comes. A tap on a cell sends it, answered in the same way. The app
-  owes these answers (below, Failures); a move still waiting is dropped
-  when a Board's are (below). Only the cells that changed are redrawn, so
-  a move costs one partial refresh. An option's letter typed on the board
-  chooses it. Not on a sheet.
+  that comes. The app owes that answer (below, Failures); a move still
+  waiting is dropped when a Board's are (below). Only the cells that
+  changed are redrawn, so a move costs one partial refresh. A tap on a
+  cell sends it, and the app need not answer; an option's letter typed on
+  the board chooses it. Not on a sheet.
 - **A headline** is new to the catalogue: a block at the top of a
   Detail, above its items, for the one thing the screen is about (the
   weather now, the song playing, the battery). It holds an icon of the
@@ -772,7 +772,7 @@ too:
 
 | Failure | What the system UI does |
 |---|---|
-| **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move or a cell chosen on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
