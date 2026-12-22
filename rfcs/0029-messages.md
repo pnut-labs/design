@@ -333,7 +333,7 @@ Then:
   - Unread and queued messages are never deleted to make room, but by
     a group conversation's cap (below). If nothing else is left, a
     delivery is refused, the topic says the store is full, and the
-    transport keeps the message.
+    transport keeps the message, if it can (a mesh cannot: above).
   - **A group conversation keeps at most 300 messages** (a guess). Past
     that, its oldest are dropped first, read or not, so a busy public
     channel cannot crowd out SMS.

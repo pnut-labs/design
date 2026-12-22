@@ -169,8 +169,9 @@ system UI asks when the radio is first used.
 - **Apps** need the permission to use radios, asked when first needed,
   and declare the kinds they need in their manifest (RFC 0008), so a
   device without one does not offer them. For LoRa it is `radio.lora`:
-  the built-in providers have it, and Radio checks it (above, One
-  network at a time).
+  the built-in providers have it, and Radio checks it by the caller's
+  program (above, One network at a time); how an app is asked follows
+  RFC 0035's open question.
 - **The rules hold for everyone:** no caller, native or not, sends
   outside the region's rules; a native program that opened the driver
   itself would go around them, which RFC 0004's one owner per device

@@ -987,8 +987,8 @@ other RFCs RFC 0039 changes are named there.
   stands in for the composer, and its size is to be measured against
   that.
 - **Sends armed by hand** go out while nobody presses a key: each is
-  shown, bounded by the app's hourly cap, and stopped where it was
-  armed.
+  shown and stopped where it was armed, and an exchange is bounded by
+  the app's hourly cap.
 
 ## Open questions
 
