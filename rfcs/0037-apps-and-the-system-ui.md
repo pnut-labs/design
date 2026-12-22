@@ -358,13 +358,12 @@ event that is not by hand.**
   PIN fields do: each letter key types its Latin letter. Unlike those
   fields and a Readout, a letter key never types the digit printed on
   it; a digit or "-" is typed as in any text field (with Alt on the
-  first device's keyboard, where they are printed on letter keys). A
-  chord the system keeps, such as the one that opens the notification
-  centre, stays the system's: the line never takes the character it
-  would type. Each key is drawn in the line at once and sent at once,
-  as a Text marked live, at most one unanswered, so the app's answer
-  (the candidates marked, the line's words) comes with the key; Enter
-  or the middle softkey submits it.
+  first device's keyboard, where they are printed on letter keys). The
+  chord that opens the notification centre stays the system's: the line
+  never takes the character it would type. Each key is drawn in the
+  line at once and sent at once, as a Text marked live, at most one
+  unanswered, so the app's answer (the candidates marked, the line's
+  words) comes with the key; Enter or the middle softkey submits it.
   Backspace deletes; Alt and Backspace, tapped, clears the line, and
   held goes Home, as on a Readout's line. While a Board has a line,
   letters choose no option, and Space shows or hides the cursor; with

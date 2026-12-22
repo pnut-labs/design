@@ -194,6 +194,6 @@ firmware and the device data, and the owner's files on external storage.
   tree). Options: `/usr/lib/apps/<id>`, the folder built-in WebAssembly
   apps already have, so every built-in app's files are in one place; or
   `/usr/share/apps/<id>`, beside the fonts and icons, as data rather
-  than code; or beside the app's manifest under `/etc/apps`, so the
-  manifest and the files sit together, though `/etc` holds the
-  firmware's configuration.
+  than code; or under `/etc/apps`, where the code keeps built-in native
+  apps' manifests today, so the manifest and the files sit together,
+  though `/etc` holds the firmware's configuration.

@@ -155,11 +155,10 @@ UI suggests this map; a device's description may name its own instead
   letters choose no option. It ignores the keyboard's language: each
   letter key types its Latin letter, never the digit printed on it, and
   a digit or "-" is typed as in any text field (with Alt on the first
-  device's keyboard, where they are printed on letter keys). A chord the
-  system keeps, such as the one that opens the notification centre,
-  stays the system's: the line never takes the character it would type.
-  Each key is drawn at once and sent to the app at once, so the app's
-  answer comes in the key's own redraw.
+  device's keyboard, where they are printed on letter keys). The chord
+  that opens the notification centre stays the system's: the line never
+  takes the character it would type. Each key is drawn at once and sent
+  to the app at once, so the app's answer comes in the key's own redraw.
 - **How the hints look,** a letter beside an option for one, is the visual
   design's.
 
@@ -315,7 +314,6 @@ The system UI draws, with the same building blocks:
   Board. A move made with the cursor is two squares chosen, each
   answered by an Update, as a piece picked up is. Options: a square
   chosen counts while another square is marked picked up, as do a move,
-  a text submitted and an option chosen; the template pairs squares
+  a text submitted and an option chosen; or the template pairs squares
   chosen with the cursor as it pairs taps, so every move played is sent
-  as a move; or every square chosen counts, so a piece picked up may
-  flash too.
+  as a move.
