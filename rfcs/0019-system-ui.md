@@ -81,18 +81,26 @@ are on.
   Grid, a Readout, Month
   ([RFC 0037](0037-apps-and-the-system-ui.md)), a canvas when it comes,
   any other), a due full refresh also comes with a redraw that answers
-  the owner's next own action: a move, a text submitted or an option;
-  on a canvas, a pan or a zoom the app answered. A move on a Board from
-  one square to another is sent as a move, whether tapped, dragged or
-  made with the cursor (RFC 0037); the first square chosen, a piece
-  picked up, is not one. Whether a move of one square counts (a piece
-  placed, in reversi), and which other actions do, is open (RFC 0037's
-  Open questions). Never with a step: the cursor's, the focus's, a
-  Detail's level, a chart's window; after those the refresh waits for
-  the next such action, or the next screen. Nor with a redraw nobody's
-  key caused: a game's reply, a move arriving, a position fix. Never
-  while the owner types (on a Board, its line must be empty). A game the
-  other side ends gets its clean-up with the owner's next such action.
+  the owner's next own action. These count:
+  - a move, on a Board or a Grid; on a canvas, a pan or a zoom the app
+    answered;
+  - a piece placed on a Board: a square chosen after which no piece is
+    left picked up, as in reversi;
+  - an option, and a value or a text submitted;
+  - a template's middle action, such as a stopwatch's Lap;
+  - a Grid's cell chosen, and a Month's date chosen.
+- **What does not count:** a piece picked up, or changed for another; a
+  step, the cursor's, the focus's, a Detail's level or a chart's window;
+  and a redraw nobody's key caused: a game's reply, a move arriving, a
+  position fix. After those the refresh waits for the next action that
+  counts, or the next screen. It never comes while the owner types (on a
+  Board, its line must be empty). A game the other side ends gets its
+  clean-up with the owner's next action that counts.
+- **On a Board, the app's answer tells** a piece moved or placed from one
+  picked up or changed for another, since a square chosen, or a move,
+  may be either (RFC 0037). While the answer still marks a square picked
+  up, the refresh waits; once it marks none, the refresh comes with it.
+  So in a draughts run it waits for the last jump.
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
