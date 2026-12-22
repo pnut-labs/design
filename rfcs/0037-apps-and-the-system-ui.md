@@ -390,8 +390,8 @@ by hand (below, Sends nobody pressed for).
   clears the line, and held goes Home, as on a Readout's line. While a
   Board has a line, letters choose no option, and Space shows or hides
   the cursor; with the cursor hidden, the line has the keys, and W, A,
-  S, D, Q and E type. The options open with the options softkey, or Alt and Enter,
-  and their letters work inside the open menu.
+  S, D, Q and E type. The options open with the options softkey, or Alt
+  and Enter, and their letters work inside the open menu.
 - **Pictures** for a Board come from the app. It names its picture sets
   in its manifest ([RFC 0008](0008-runtime.md)): each a name, one file
   in the app's folder, a strip of square cells, a letter for each cell,
@@ -945,7 +945,7 @@ other RFCs RFC 0039 changes are named there.
 - **A board game on the Grid.** No new template, but the Grid sends
   each steering key to the app as a move, keeps only the last one made
   meanwhile, and takes a drag for a swipe; a Board's cursor is the
-  system UI's, and every tap and drag is sent.
+  system UI's, and its taps and drags wait in order, none merged.
 - **Picture sets of the system's,** built in as the icons are. Nothing
   for an app to ship, but the system would carry pictures for games it
   does not run; an app ships its own.
