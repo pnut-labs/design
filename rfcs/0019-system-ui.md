@@ -75,20 +75,20 @@ are on.
 **Clearing ghosts on e-paper** is the system UI's alone:
 
 - **A full refresh is due** after the owner's number of partial ones,
-  the same for every screen, a Board's too (5 until the owner's setting
-  is built). It is taken when the screen changes, never while the owner
-  types or reads.
-- **On a Board** ([RFC 0037](0037-apps-and-the-system-ui.md)), and on a
-  canvas when it comes, the screen stays the same while it is changed
-  in place, so a due full refresh also comes with a redraw that answers
-  the owner's own move or option, while nothing is typed (on a Board,
-  its line empty). On a Board, that is a move played or an option run;
-  on a canvas, a pan or a zoom the app answered. Never with a cursor or
-  focus step, nor with a redraw nobody's key caused: a game's reply, a
-  move arriving, a position fix. A game the other side ends gets its
-  clean-up with the owner's next move or option. Whether other screens
-  changed in place count, and how the system UI tells a move played
-  from a piece picked up, is open (Open questions).
+  the same on every screen (5 until the owner's setting is built). It
+  is taken when the screen changes.
+- **On a screen changed in place,** where the owner stays (a Board, a
+  Grid, a Readout, Month
+  ([RFC 0037](0037-apps-and-the-system-ui.md)), a canvas when it comes,
+  any other), a due full refresh also comes with a redraw that answers
+  the owner's next own action: a move or an option; on a canvas, a pan
+  or a zoom the app answered. Never with a cursor or focus step, nor
+  with a redraw nobody's key caused: a game's reply, a move arriving, a
+  position fix. Never while the owner types (on a Board, its line must
+  be empty). A game the other side ends gets its clean-up with the
+  owner's next move or option. Two details are open: how the system UI
+  tells a move played from a piece picked up, and whether a step of a
+  level counts (Open questions).
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
@@ -241,9 +241,9 @@ The system UI draws, with the same building blocks:
   ([RFC 0015](0015-network.md)); location's says how precise
   ([RFC 0035](0035-location.md)). No app draws its own. An app's
   Confirm with up to three answers (RFC 0037), a game's invitation, is
-  drawn by the system UI in the same layout, over the app's screen;
-  whether anything tells it apart from the system's own sheets is open
-  (RFC 0037).
+  drawn by the system UI in the same layout, over the app's screen,
+  with the app's name in the heading: the system UI writes it, and the
+  app cannot remove it.
 
 ### Themes and fonts
 
@@ -297,23 +297,25 @@ The system UI draws, with the same building blocks:
   from outlines at run time instead is to be measured.
 - **The 44 px icons take flash too:** about 16 KB for the whole set,
   estimated; to be measured.
-- **A Board or a canvas left open with nothing pressed** keeps its
-  ghosts until the owner's next move or option: a game the other
+- **A screen changed in place, left open with nothing pressed,** keeps
+  its ghosts until the owner's next move or option: a game the other
   side ended, a map following the position.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).
 
 ## Open questions
 
-- **Which screens changed in place clear their ghosts with the owner's
-  own move or option** (above, Clearing ghosts on e-paper). Options:
-  only a Board and a canvas; or every screen an Update changes in place
-  (a Grid, a Readout, Month, a Detail's levels), each with the events
-  that count for it, named in RFC 0037.
+- **Whether a Detail's level stepped, or its chart's window moved,**
+  is an action that a due full refresh may come with (above, Clearing
+  ghosts on e-paper). Options: it is, since the owner's key changed a
+  value; or it is a step, as the focus's is, since it is pressed
+  several times in a row, and the refresh waits for an option or the
+  next screen.
 - **How the system UI tells a move played from a piece picked up** on a
-  Board. A move made with the cursor is two squares chosen, each
-  answered by an Update, as a piece picked up is. Options: a square
-  chosen counts while another square is marked picked up, as do a move,
-  a text submitted and an option chosen; or the template pairs squares
-  chosen with the cursor as it pairs taps, so every move played is sent
-  as a move.
+  Board, so that a due full refresh comes with the move only. A move
+  made with the cursor is two squares chosen, each answered by an
+  Update, as a piece picked up is. Options: a square chosen counts
+  while another square is marked picked up, as do a move, a text
+  submitted and an option chosen; or the template pairs squares chosen
+  with the cursor as it pairs taps, so every move played is sent as a
+  move.

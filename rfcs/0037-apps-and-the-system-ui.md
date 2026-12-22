@@ -299,12 +299,12 @@ event that is not by hand.**
     does to a window the owner moved to is open (Open questions).
 - **The header's tag** is a new block, the header's: text at its right,
   or a typed time the system UI formats, such as a forecast's 13:40,
-  on any app screen, given with Show and changed with Update. Whose
-  words go beside the time ("as of") is open (Open questions). It
-  shares its place with the page number: on a screen with pages,
-  "tag · page". The Readout already has a tag of its
-  own, a few words in the same place, of the same 16 bytes; what
-  becomes of it is open (Open questions).
+  on any app screen, given with Show and changed with Update. The words
+  beside the time ("as of") are the app's own, given as text with the
+  time. It shares its place with the page number: on a screen with
+  pages, "tag · page". The Readout already has a tag of its own, a few
+  words in the same place, of the same 16 bytes; what becomes of it is
+  open (Open questions).
 - **Icons** are the system's set, named by the app (RFC 0019). The set
   grows: weather conditions (14, by day and night where they differ),
   and a 44 px size of every icon, for a headline. A name the system UI
@@ -341,9 +341,14 @@ event that is not by hand.**
     it.
   - **Taps and drags:** a tap sends its square as chosen. Once the app
     marks that square picked up (the double frame), the next tap on
-    another square is sent as one move, from and to, as a drag is. Taps
-    wait in order for the app's answer; no tap or drag is dropped or
-    merged.
+    another square is sent as one move, from and to, as a drag is. One
+    tap or drag at a time is sent, and the app answers each with an
+    Update (the same board when nothing changed) or a Show; the next
+    waits in order for that answer, and is then read against the board
+    as the answer left it, so an event always belongs to the board the
+    app last sent. None is merged, and none is dropped while there is
+    room to wait: how many may wait, and what happens past that, is
+    open (Open questions).
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
     down; below, Back). While the line holds text, it reads Clear.
@@ -363,16 +368,20 @@ event that is not by hand.**
   never takes the character it would type. Each key is drawn in the
   line at once and sent at once, as a Text marked live, at most one
   unanswered, so the app's answer (the candidates marked, the line's
-  words) comes with the key; Enter or the middle softkey submits it.
-  Backspace deletes; Alt and Backspace, tapped, clears the line, and
-  held goes Home, as on a Readout's line. While a Board has a line,
-  letters choose no option, and Space shows or hides the cursor; with
-  the cursor hidden, the line has the keys, and W, A, S, D, Q and E
-  type. The options open with the options softkey, or Alt and Enter,
+  words) comes with the key. A key typed before that answer is drawn
+  too, and sent once it comes, as the line's whole text by then: so at
+  most one Text waits, the newest. Enter or the middle softkey submits
+  the line; a submitted Text waits for that answer too, in place of a
+  live one waiting. Backspace deletes; Alt and Backspace, tapped,
+  clears the line, and held goes Home, as on a Readout's line. While a
+  Board has a line, letters choose no option, and Space shows or hides
+  the cursor; with the cursor hidden, the line has the keys, and W, A,
+  S, D, Q and E type. The options open with the options softkey, or Alt and Enter,
   and their letters work inside the open menu.
 - **Pictures** for a Board come from the app. It names its picture sets
-  in its manifest: each one file in the app's folder, a strip of square
-  cells, a letter for each cell, and the cell's size in pixels. Each
+  in its manifest ([RFC 0008](0008-runtime.md)): each a name, one file
+  in the app's folder, a strip of square cells, a letter for each cell,
+  and the cell's size in pixels. Each
   pixel is clear, paper or ink, so a light piece can stand on a shaded
   square. The system UI reads the file itself, when a Board names the
   set: nothing crosses the app's connection, so Boards do not wait for
@@ -396,20 +405,21 @@ event that is not by hand.**
   the system's permission sheets answer Allow with Y and Don't allow
   with N. It is drawn in those sheets' layout
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
-  cancels it, as on any sheet. What it adds to the Confirm are new
-  fields, so by the rule they would raise no level (Versions, above);
-  what an older system UI shows is open, and so is whether anything
-  tells it apart from the system's own sheets (Open questions).
+  cancels it, as on any sheet. The system UI writes the app's name in
+  the sheet's heading, and the app cannot remove it, so the sheet is
+  told apart from the system's own. What it adds to the Confirm are
+  new fields, so by the rule they would raise no level (Versions,
+  above); what an older system UI shows is open (Open questions).
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
-  yet, so it has no level. A Detail's level,
-  the item Update and `submitted` are new fields, so they raise no level
-  (Versions, above). Each new template or block takes the next level in
-  the order they merge: the headline, the chart and the header's tag
-  come with 6, and the Board with 7, one more for each other new block
-  that merges before it. Whether that order is the design's or the
-  code's is open (Open questions). A typed measure is a new member of a
+  yet, so it has no level. A Detail's level, the item Update and
+  `submitted` are new fields, so they raise no level (Versions, above).
+  The levels follow the order in which the parts are
+  built: a new template or block takes the next level when its code is
+  merged, parts built together share one, and the numbers here follow
+  the code. The headline, the chart, the header's tag and the Board are
+  not built yet, so they have none. A typed measure is a new member of a
   value, so by the rule it raises no level, and an older system UI
   draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
@@ -648,12 +658,13 @@ too:
 - **an app answers within 200 ms** an event that needs a new screen, so
   it is drawn in the key's own redraw; this is the apps' contract;
 - switching apps and returning Home take the full refresh the visual
-  design waits for, as does any change of screen when one is due; on a
-  Board, changed in place, a full refresh that is due also comes with a
-  redraw that answers the owner's own move or option, while nothing is
-  typed: never with a cursor step, nor with an Update nobody's key
-  caused (RFC 0019 has the rule, and its open questions). An app never
-  asks for one;
+  design waits for, as does any change of screen when one is due (after
+  5 partial ones, on every screen); on a screen changed in place (a
+  Board, a Grid, a Readout, Month, a canvas), a due one also comes with
+  a redraw that answers the owner's next own action, a move or an
+  option: never while typing, never with a cursor or focus step, nor
+  with an Update nobody's key caused (RFC 0019 has the rule, and its
+  open questions). An app never asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -727,7 +738,7 @@ them, for installed native apps.
 | A Confirm's answers, at most | 3 |
 | A headline per Detail; its lines of text | 1; 3 |
 | A chart per Detail; its points; its notes | 1; 48; for now 3 per window, 6 in all (Open questions) |
-| The header's tag | 16 bytes of text, or a time |
+| The header's tag | 16 bytes of text, a time, or both |
 | Icon sizes | 11 to 20 px, and 44 px |
 | A sleep-screen line, later | 24 bytes |
 | Apps in a chain | 3 |
@@ -767,8 +778,8 @@ them, for installed native apps.
    an icon in a widget's record and the sleep-screen line.
 9. **The Board, its picture sets and typed line, and a Confirm's
    answers,** first for Chess, a native built-in app; before them,
-   background jobs in the library (RFC 0023) and clearing ghosts on a
-   Board (RFC 0019).
+   background jobs in the library (RFC 0023) and clearing ghosts on
+   screens changed in place (RFC 0019).
 
 ### Changes to other RFCs
 
@@ -808,10 +819,11 @@ part belongs; and RFC 0009, where native apps, still with full rights,
 ask on the system's permission sheets.
 
 Its second amendment of 2026-12-22 (the Board, picture sets, a Board's
-typed line, a Confirm's answers) changed three more at once, in place:
-RFC 0010, a read-only folder for a built-in native app's files;
-RFC 0019, clearing ghosts on a Board and a canvas, a Board's keys,
-and an Open questions section; RFC 0023, background jobs.
+typed line, a Confirm's answers) changed five more at once, in place:
+RFC 0008, the manifest's picture sets; RFC 0009, their files in the
+package; RFC 0010, a read-only folder for a built-in native app's
+files; RFC 0019, clearing ghosts on screens changed in place, a Board's
+keys, and an Open questions section; RFC 0023, background jobs.
 
 ## Rules it follows
 
@@ -931,13 +943,6 @@ and an Open questions section; RFC 0023, background jobs.
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
-- **Which order sets the catalogue levels** (above, Templates): the
-  headline, the chart and the header's tag at 6 and the Board at 7.
-  Options: the design's order, in which their amendments merged, and
-  the system UI announces a level only once every block at or below it
-  is built (a Board built before the headline and the chart waits for
-  them before apps may use it); or the code's order, in which each is
-  built, and the numbers here follow it.
 - **A Confirm's answers on an older system UI:** by the rule, what a
   Confirm with answers adds are new fields, so an older system UI skips
   them and draws a plain Confirm, which may lose an answer. Options:
@@ -945,12 +950,12 @@ and an Open questions section; RFC 0023, background jobs.
   sends them; a number of their own in Welcome, as the icons have; or
   the rule stands, and an app that cannot tell sends a plain Confirm or
   a Choice.
-- **An app's sheet with answers beside the system's own:** it is drawn
-  in the permission sheets' layout (RFC 0019), so an app could show a
-  sheet that looks like a system prompt. Options: nothing more, since
-  native apps are trusted and the answer goes only to the app; the
-  system UI writes the app's name in the sheet's heading; or the
-  system's own sheets have a heading no app may use.
+- **How many taps and drags wait on a Board** for an app slow to answer
+  (above, Templates), since the system UI's memory is fixed. Options: a
+  short queue, such as 8 (a guess), and past it a tap or a drag does
+  nothing until the app answers; the same queue, and past it the
+  screen "Waiting for *app*…" (above, Failures) at once; or no queue:
+  while one is unanswered, the others do nothing.
 - **Where a chart sits:** first among a Detail's items, under the
   headline, as a block of its own; or anywhere among the items, as an
   item is (a battery's figures above its history).
@@ -971,9 +976,6 @@ and an Open questions section; RFC 0023, background jobs.
   points in windows of 12 would want 12. Options: notes for at most two
   windows; 6 shared out over the windows; or fewer items on a Detail
   with a chart.
-- **The words beside the header's typed time** ("as of"): the system
-  UI's, one phrase for every app; or the app's, as text given with the
-  time.
 - **Measures in an app's own text** ("Feels 1° · wind 5 m/s", a
   headline's line): the system UI sees only text there. Options: Welcome
   gives the owner's units, so the app writes them alike; a line made of

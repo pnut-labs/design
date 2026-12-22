@@ -74,7 +74,7 @@ package whose name does not match its contents.
 |---|---|
 | The manifest | compiled, as RFC 0008 defines it |
 | The code | a WebAssembly module, or for a native app an ELF file |
-| The icon and the translations | as the manifest refers to them |
+| The icon, the translations and the picture sets' files | as the manifest refers to them |
 | The file list | every other file's path, size and SHA-256 hash |
 | The developer's signature | of the file list |
 | The project's signature | of the file list, for packages in the project's repositories |

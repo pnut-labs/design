@@ -251,9 +251,11 @@ Both reach a handler with every request.
   background priority is a setting of the library, below every
   program's.
 - **Hurrying a background job:** the job checks a cancel flag of the
-  app's own. After setting it, the app calls `pnut_job_hurry()`, which
-  raises the running job to the normal priority, so it reaches its
-  next check soon. Stopping a program hurries its background job
+  app's own, an atomic one (C11's `atomic_bool`), since the loop sets it
+  while the worker reads it: a plain or `volatile` one is not enough.
+  After setting it, the app calls `pnut_job_hurry()`, which raises the
+  running job to the normal priority, so it reaches its next check
+  soon. Stopping a program hurries its background job
   first, so the 3 s Stop ([RFC 0037](0037-apps-and-the-system-ui.md))
   holds.
 
