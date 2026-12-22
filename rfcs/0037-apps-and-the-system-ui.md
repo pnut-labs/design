@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-13
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -61,8 +61,8 @@ Failures).
 | From the app | Does |
 |---|---|
 | **Open** | the first message: the app's id, the catalogue level it was built for, what it can do (a canvas, images) |
-| **Show** | a whole screen: an id the app chooses, a template, its content, the focused item; or a sheet over the screen |
-| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; progress; a Grid's cells and status line |
+| **Show** | a whole screen: an id the app chooses, a template, its content, the focused item, the header's tag; or a sheet over the screen |
+| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, in place, a chart too; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
 | **Text** | a long text block for an Editor, written down in chunks |
 | **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
@@ -74,7 +74,7 @@ Failures).
 
 | To the app | When |
 |---|---|
-| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the 12- or 24-hour clock, the theme; the catalogue level and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size, and the resume token |
+| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the 12- or 24-hour clock, the theme; the catalogue level, the icon set's number and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size, and the resume token |
 | **The template's events** | below, Templates |
 | **Back** | the owner pressed back |
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
@@ -100,7 +100,15 @@ The templates and blocks are numbered together as one **catalogue
 level**: a new field is free, a new template or block raises the level.
 The system UI gives its level in Welcome, and answers `invalid` to a
 template it does not know, so an app built for a newer level can fall
-back.
+back. A block or a field it does not know, inside a template it knows,
+is mostly skipped as the message is decoded, and the rest is drawn: a
+Detail without its headline, a value left empty. Two cases are answered
+`invalid` instead: a Show whose focus names a block it does not know (a
+chart), and an Update whose change it does not know (a chart's, the
+header's tag). So an app reads the level in Welcome before it sends a
+newer block, and below that level sends the same content in older ones,
+as text in a Detail's items. Icons are numbered apart (below,
+Templates).
 
 ### The life cycle
 
@@ -206,7 +214,7 @@ event that is not by hand.**
 | Template | For | Events to the app |
 |---|---|---|
 | **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |
-| **Detail** (with options and submenus, and levels) | a contact, an event, a reminder; a volume | row opened, option chosen, value changed (a level stepped), back |
+| **Detail** (with options and submenus, levels, a headline and a chart) | a contact, an event, a reminder; a volume; a forecast | row opened, option chosen, value changed (a level stepped, a chart's window moved), back |
 | **Form** | a new event, a timer, an alarm | value changed, text (submitted, or the row left), row opened, back |
 | **Conversation** | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
 | **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in); read-only: middle action, back |
@@ -249,12 +257,67 @@ event that is not by hand.**
   that comes. Only the cells that changed are redrawn, so a move costs one
   partial refresh. A tap on a cell sends it; an option's letter typed on
   the board chooses it. Not on a sheet.
+- **A headline** is new to the catalogue: a block at the top of a
+  Detail, above its items, for the one thing the screen is about (the
+  weather now, the song playing, the battery). It holds an icon of the
+  system's set at 44 px, a large value (text, or a typed value: a
+  measure, a number with its unit, a time, a duration; below, Languages
+  and formats), a bold line under it, and up to 3 lines of text. One per
+  Detail; it takes no focus and sends nothing.
+- **A chart** is new too: a block of a Detail's own, a line, bars or
+  both, over time, for a forecast's hours, the battery's history, data
+  used. It has an id, takes the focus as an item does, and is replaced
+  in place as an item is (Update). For now it sits first among the
+  items, under the headline if there is one; where it sits is open
+  (Open questions). One chart per Detail, so the screen stays within
+  one message (below, Whole screens, then changes).
+  - **What it holds:** up to 48 points from a start time at a fixed
+    step, of which a window shows at once. The window's length, the
+    step, how often the axis is labelled and the window shown first are
+    the app's fields (a forecast's 48 hours, shown 24 at a time; opened
+    from tomorrow's row, at the second). Its line and its bars are each
+    one kind of typed value (a measure, a number with its unit, a size:
+    below, Languages and formats), so the system UI writes their scale
+    in the owner's units.
+  - **What it draws:** the axis labelled with times in the owner's
+    clock, the days the window spans named above it, a dotted line where
+    a day starts and a dot at now, and the app's few words at its top
+    right (where the data comes from). Under it come up to 3 notes for
+    the window shown, each a label over a value, drawn as the Detail's
+    items are. For now, at most 6 notes in all, 3 for each of two
+    windows: what fits one message beside 12 items and a headline
+    (below). How many is open (Open questions).
+  - **Its keys:** focused, A and D, or a tap on its left or right half,
+    move the window back or on by its length, never past the first or
+    the last. The system UI swaps the points and the notes at once, in
+    the key's redraw, and sends `value changed` with the chart's id and
+    the window's number; the app need not answer. The window's number
+    shows in the header's page place ("1/2"). Enter on it is the
+    screen's primary action, as on any item. What an Update of the chart
+    does to a window the owner moved to is open (Open questions).
+- **The header's tag** is a new block, the header's: text at its right,
+  or a typed time the system UI formats, such as a forecast's 13:40,
+  on any app screen, given with Show and changed with Update. Whose
+  words go beside the time ("as of") is open (Open questions). It
+  shares its place with the page number: on a screen with pages,
+  "tag · page". The Readout already has a tag of its
+  own, a few words in the same place, of the same 16 bytes; what
+  becomes of it is open (Open questions).
+- **Icons** are the system's set, named by the app (RFC 0019). The set
+  grows: weather conditions (14, by day and night where they differ),
+  and a 44 px size of every icon, for a headline. A name the system UI
+  does not know draws nothing, and icons raise no catalogue level:
+  Welcome gives the set's number, which each addition raises, and an app
+  checks it before it names a newer icon.
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
   yet, so it has no level. A Detail's level,
   the item Update and `submitted` are new fields, so they raise no level
-  (Versions, above).
+  (Versions, above). The headline, the chart and the header's tag come
+  with the next level, 6 on today's catalogue (Open questions). A typed
+  measure is a new member of a value, so by the rule it raises no level,
+  and an older system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
   with an image), and the canvas. A picture is larger than a message
   (below), so they come with shared memory (RFC 0005).
@@ -269,6 +332,16 @@ event that is not by hand.**
 - **A message stays at most 4 KB** ([RFC 0023](0023-service-library.md)). A row is about 150 bytes
   within the limits the visual design sets (title, detail, value, icon,
   time), so twenty rows fit one message.
+- **A headline is at most about 0.3 KB, a chart about 1.3 KB** (48
+  points of a line and of bars, 6 notes), so a Detail of 12 items, a
+  headline and a chart comes to about 3.1 KB, and its Show to about
+  3.9 KB of the 4,080 bytes a message's body may take. A second chart
+  would not fit, hence one per Detail. A typed measure takes no more
+  room than a row's text value, so twenty rows still fit; with the
+  header's tag, the largest Show stays a Conversation's, about 3,970
+  bytes (3,942 today), which leaves about 110 bytes. These sizes come
+  from a draft of the `.proto`; the build checks each message's largest
+  encoding against the limit (RFC 0023).
 - **Rows are pulled:** the system UI asks for a page of 20 (`page
   needed`) and the app answers with Rows, naming the screen and the first
   row, so an answer for a screen that is gone is dropped. The system UI
@@ -366,11 +439,18 @@ event that is not by hand.**
   of the first apps needs to stay in the background.
 - **Staying in the background** (RFC 0008) is for later apps that must
   listen, such as a mesh app.
-- **Scheduled runs** (RFC 0008) apply to native apps too: the system UI
-  starts the app *called* with the reason *scheduled run*, timed with the
-  device's other wake-ups; it does its work (Weather fetches a forecast
-  and updates its widget), and says it is done or is stopped at the
-  deadline.
+- **Later, mesh readings:** what mesh stations broadcast (weather, for
+  one) reaches other apps through the mesh layer's own RFC, not yet
+  written, with [RFC 0034](0034-radio.md).
+- **Scheduled runs** (RFC 0008) apply to native apps too, later: the
+  system UI starts the app *called* with the reason *scheduled run*,
+  timed with the device's other wake-ups; it does its work (Weather
+  fetches a forecast and updates its widget), and says it is done or is
+  stopped at the deadline. A run that asks for a link already up is
+  skipped while there is none, so it never wakes the modem. The fetch
+  helper answers its fetches within the run's 10 s only if the app gives
+  each a deadline under 10 s, and a name lookup under way may outlive
+  it (RFC 0023).
 - **Widgets, glances and status icons** (RFC 0019) take their content
   from a common store, `/var/lib/surfaces/<app id>/<name>`: one record
   for each surface the app declared, in the same blocks as a screen, an
@@ -391,6 +471,11 @@ event that is not by hand.**
   formats, so "in 5 minutes" or a countdown is never rewritten. A
   WebAssembly app gives its records through a host function, and the
   runtime writes and publishes them, for the app's own id only.
+- **Later, with the widgets' records:** a widget's record may name an
+  icon of the set, drawn in place of the app's (a forecast's condition);
+  and a widget may give a line for the sleep screen, of the app's own
+  text, 24 bytes at most, for declared widgets only and off until the
+  owner adds it.
 
 ### Languages and formats
 
@@ -398,6 +483,15 @@ event that is not by hand.**
   region: a time (as a clock, a short date, relative, a date and time), a
   number (with decimals and a unit from a small list), a duration, a
   size. An app sends text only where no type fits.
+- **A typed measure** is a temperature, a speed, a length or a pressure,
+  sent in metric units with its decimals (which unit for each:
+  [RFC 0017](0017-i18n.md)'s Open questions), wherever a template shows
+  a value: a row's, an item's, a Form's value row, a headline's, a
+  chart's scale. The system UI shows it in the owner's units, which
+  belong to the region (RFC 0017), with the decimal sign of the language
+  and region. An app may name the unit for a value, for a setting of its
+  own (the units in Weather's settings); that changes only its screens,
+  at once, while the owner's units change with the region.
 - **An app translates its own strings** ([RFC 0017](0017-i18n.md)), with
   libc's gettext in its own domain, catalogues at
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
@@ -520,6 +614,11 @@ them, for installed native apps.
 | An Editor's text told after a pause; at most | 2 s; every 10 s |
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
+| A headline per Detail; its lines of text | 1; 3 |
+| A chart per Detail; its points; its notes | 1; 48; for now 3 per window, 6 in all (Open questions) |
+| The header's tag | 16 bytes of text, or a time |
+| Icon sizes | 11 to 20 px, and 44 px |
+| A sleep-screen line, later | 24 bytes |
 | Apps in a chain | 3 |
 | Apps kept warm | 1 |
 | A key's window; a live field's echo | 0.5 s; 0.5 s |
@@ -551,6 +650,10 @@ them, for installed native apps.
    placeholder data until it has a source), Calculator, Files.
 7. **The runtime's path,** when the runtime is built; images and the
    canvas after it.
+8. **The headline, the chart, the header's tag, typed measures** and the
+   weather icons, first for Weather, which runs on level 5's templates
+   before them (Versions, above). Later: scheduled runs for native apps,
+   an icon in a widget's record and the sleep-screen line.
 
 ### Changes to other RFCs
 
@@ -582,6 +685,12 @@ Once this RFC is accepted, a follow-up changes:
   for the running native apps together and external memory for each.
 - **RFC 0028:** wake timers registered by apps, with the notification
   Time posts for them, when Time's timers are designed.
+
+This RFC's amendment of 2026-12-22 (headlines, charts, typed measures,
+the fetch helper) changed other RFCs at once, in place, not as a
+follow-up: RFC 0008, 0015, 0017, 0019, 0023 and 0035, each where its
+part belongs; and RFC 0009, where native apps, still with full rights,
+ask on the system's permission sheets.
 
 ## Rules it follows
 
@@ -635,6 +744,15 @@ Once this RFC is accepted, a follow-up changes:
 - **Widgets given through the connection, kept by the system UI.** No
   shared files, but the app or a service must reach the system UI for
   each change, and the system UI must save what it was given.
+- **A chart on the canvas.** Any drawing, but the canvas waits for shared
+  memory (above), and each app would draw its own axes and handle the
+  keys. A chart block costs part of one message and no drawing in the
+  app; if the canvas comes, a chart may move to it.
+- **A headline above a List.** A List's page is fixed at six rows, so a
+  block above it would change the size of every page; a Detail scrolls
+  items of any height.
+- **New icons raising the catalogue level.** One number to check, but a
+  level would no longer say which templates and blocks there are.
 
 ## Costs and risks
 
@@ -656,8 +774,47 @@ Once this RFC is accepted, a follow-up changes:
   is formatted by the system UI, not rewritten.
 - **The manager's two additions** live in the fork, as every other nxinit
   change does ([RFC 0003](0003-repositories.md)).
+- **A Detail with a headline and a chart** comes near a message's limit
+  (about 3.9 KB of 4 KB): a block added to the Detail later must fit what
+  is left, or take its room from these.
+- **The 44 px icons take flash:** about 16 KB for the whole set,
+  estimated; to be measured.
+- **A typed measure on an older system UI** shows as an empty value, with
+  no sign to the app (Open questions).
 
 ## Open questions
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
+- **The level for the headline, the chart and the header's tag,** and
+  for another template that may come in an amendment of its own (a
+  Board, for Chess): one level, 6, if both land together; or each its
+  own, 6 and 7, in the order they land.
+- **Where a chart sits:** first among a Detail's items, under the
+  headline, as a block of its own; or anywhere among the items, as an
+  item is (a battery's figures above its history).
+- **An Update of a chart, after the owner moved its window:** it keeps
+  the window shown unless it names one; or it is drawn as given, at the
+  window it names or the first, as a level's Update is.
+- **The Readout's tag,** now that every screen has the header's: the
+  header's tag replaces it, the Readout's field still read from apps
+  built for level 5 or below; or both stay, and a Readout given both
+  draws the header's.
+- **How an app tells that the system UI formats typed measures:** by the
+  rule, a new member of a value raises no level, and an older system UI
+  draws the value empty. Options: they come with the headline's level,
+  which the app checks; a number of their own in Welcome, as the icons
+  have; or the rule stands, and an app that cannot tell sends text.
+- **A chart's notes past two windows:** 6 notes fit one message beside
+  12 items and a headline, but the window's length is the app's, so 48
+  points in windows of 12 would want 12. Options: notes for at most two
+  windows; 6 shared out over the windows; or fewer items on a Detail
+  with a chart.
+- **The words beside the header's typed time** ("as of"): the system
+  UI's, one phrase for every app; or the app's, as text given with the
+  time.
+- **Measures in an app's own text** ("Feels 1° · wind 5 m/s", a
+  headline's line): the system UI sees only text there. Options: Welcome
+  gives the owner's units, so the app writes them alike; a line made of
+  text and typed values, which the system UI joins; or measures only
+  where a value is typed.

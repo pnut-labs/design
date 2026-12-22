@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-16
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -11,7 +11,9 @@
 The code every program shares, `libpnut`: an event loop on `epoll`, a
 fixed pool of workers, the message header and status codes, clients that
 time out and reconnect, caller identity, readiness, and memory from fixed
-pools. Its client and service code is generated from the `.proto` files.
+pools. For native apps it also fetches from the internet: an HTTP
+client, a fetch helper and a JSON reader. Its client and service code
+is generated from the `.proto` files.
 Its NuttX-specific parts sit behind small interfaces, so it builds on
 Linux for tests. This RFC fixes the library's shape; its details (the
 header's fields, the status codes, the values) are a first proposal,
@@ -239,6 +241,63 @@ Both reach a handler with every request.
   with it (RFC 0004).
 - **Stacks of at least 4 KB** (RFC 0007).
 
+### Fetching from the internet
+
+For native apps, which use the kernel's sockets directly
+([RFC 0015](0015-network.md)). Each part serves any app that calls a
+web API.
+
+- **The HTTP client,** first written for Radio: plain HTTP (1.0 and
+  1.1), one GET at a time, up to 3 redirects followed, public addresses
+  only unless its caller allows local ones, the body read as it comes.
+  Each call blocks, so it runs on a worker, never on the loop. An
+  `https://` URL is refused until apps have TLS (RFC 0015).
+- **A URL is up to 768 bytes,** its NUL included, grown from 512: a
+  forecast's request, which names each field it wants, is 579
+  characters. The client's three URL-sized buffers grow with it: a
+  client, about 3 KB today, takes about 768 bytes more, and each other
+  holder of a URL (Radio's directory, for one) 256 bytes. The request
+  is still built in its 1 KB buffer, each byte outside ASCII escaped to
+  three: a URL whose escaped path and headers pass 1 KB is refused.
+- **The fetch helper** fetches a URL on a worker and answers on the
+  loop, with:
+  - a deadline for the whole fetch, which the app gives with each
+    fetch: when it passes, the helper answers the app at once with
+    `timeout`, without waiting for the worker. A fetch in a scheduled
+    run answers within the run's 10 s ([RFC 0008](0008-runtime.md))
+    only if the app's deadline is under 10 s;
+  - a cap on the body's size, which the app gives with each fetch too:
+    a larger body fails. Whether the helper has defaults for the
+    deadline and the cap is open (Open questions);
+  - only the hosts the app's manifest names (RFC 0015), for the URL and
+    for each redirect: any other is refused before anything is sent to
+    it, so the client checks a redirect's host as well as its address.
+    Where the helper reads the hosts is open (Open questions);
+  - the body written to a file when asked, beside the old one and
+    renamed over it ([RFC 0011](0011-storage.md)), so a failed fetch
+    never leaves half a file, nor replaces the last good one;
+  - a cancel that returns at once, without waiting for the worker.
+
+  A fetch whose deadline passed, or that was cancelled, stops at the
+  worker's next step: it connects to nothing more, reads no more, and
+  renames nothing over the last good file; its answer is dropped. A
+  name lookup under way cannot be interrupted, though: NuttX's lookup
+  gives up only after its own timeouts, 35 s or more with NuttX's
+  defaults (three tries, of 5, 10 and 20 s; to be measured). The fetch
+  stops once the lookup returns. Until then it holds the app's one
+  worker (RFC 0007), and the app's other jobs wait (Costs and risks,
+  Open questions).
+
+  It is shaped like the HTTP requests Network carries (RFC 0015): a
+  method, a URL, headers, the answer's body in pieces. So WebAssembly
+  apps get the same calls through Network later.
+- **The JSON reader** reads a reply a byte at a time as it comes, so a
+  reply is never held whole: objects and arrays, nested, each value
+  named by its path. A key or a value longer than its buffer is cut, and
+  marked so. Its memory is fixed, sized at build time (below, Memory and
+  Starting values). It grows from Radio's reader of an array of flat
+  objects, and Radio moves onto it.
+
 ### Memory
 
 Everything a program needs comes from **fixed pools, sized at build time**
@@ -270,6 +329,8 @@ Set for each program in the fragment; to be measured:
 | Connections per service | 8 |
 | Connections per caller | 2; Settings 4 |
 | A connection's send buffer | 8 KB |
+| A URL, in the HTTP client | 768 bytes, its NUL included; a constant of the library, not set in the fragment |
+| A key; a value, in the JSON reader | 32 bytes; 256 bytes, each with its NUL, as Radio's reader has them, as constants of its code, not set in the fragment |
 
 ## Alternatives
 
@@ -302,6 +363,12 @@ Set for each program in the fragment; to be measured:
 - **Idle connections closed after a while,** against one program holding
   many. But a connection that only waits for events is idle, and would be
   closed for doing its job.
+- **A JSON reader that builds the whole reply in memory.** Simpler to
+  use, but a reply of a few kilobytes held at once, from scarce memory;
+  the streaming one keeps only the path, a key and a value.
+- **Each app fetching on its own.** Nothing shared to keep, but each app
+  would write its own deadlines, size caps and file writes again, and
+  WebAssembly apps could not have the same calls later.
 
 ## Costs and risks
 
@@ -317,3 +384,46 @@ Set for each program in the fragment; to be measured:
 - **Every message needs bounds,** which the generator enforces; an answer
   larger than declared is refused at run time, a bug found by its caller's
   `timeout`.
+- **The HTTP client is plain HTTP** until apps have TLS: what it sends
+  and receives, the network can read, and a service that moves to
+  https only cannot be reached (RFC 0015).
+- **A longer URL** costs each HTTP client about 768 bytes more, and each
+  other holder of a URL 256 bytes.
+- **A name lookup with no answer** holds its worker past a cancel or a
+  fetch's deadline, until NuttX's own timeouts end it: 35 s or more with
+  NuttX's defaults. A program has one worker (RFC 0007), so an app has
+  none left meanwhile: its loop still runs, but every later fetch and
+  file job waits in the queue, and a full queue answers `busy`.
+
+## Open questions
+
+- **A name lookup with no answer, in any fetch:** it holds the app's
+  one worker until NuttX's lookup timeouts end it (by default three
+  tries, of 5, 10 and 20 s), while the app's other fetches and file
+  jobs wait, whether the app is open or in a scheduled run. Options:
+  - shorter timeouts in the device's fragment, so a lookup ends sooner.
+    They apply to every program's lookups, not only apps': where the
+    name server is slow, lookups that would have succeeded fail, in
+    every program;
+  - the defaults stay: a scheduled run stopped at its deadline ends the
+    lookup with the app's program
+    ([RFC 0037](0037-apps-and-the-system-ui.md)), and an open app's
+    jobs wait;
+  - a second worker for an app that fetches, so a lookup holds only
+    one: another stack of at least 4 KB (RFC 0007) for each such app.
+- **The fetch helper's defaults:** a deadline and a size cap for a
+  fetch that names none. Options: none, so every fetch names both; or
+  defaults of the library's, set from the first apps' fetches (a
+  deadline under a scheduled run's 10 s), then measured.
+- **Where the fetch helper reads an app's hosts:** the manifest's
+  Internet entry ([RFC 0008](0008-runtime.md)), which no code reads
+  yet. Options: the helper reads them from the app's manifest when the
+  app starts, as the system UI gets the app's templates from it
+  ([RFC 0037](0037-apps-and-the-system-ui.md)); or the app's build puts
+  them into its code, from the same manifest, and the helper takes them
+  from there.
+- **How deep the JSON reader's path goes,** which sizes the memory it
+  holds. Options: one depth for every program, such as 8 levels, a
+  constant of the library like the key's and value's sizes; or a depth
+  each program sets at build time, in its fragment. Either way, set
+  from the replies the first apps read, then measured.

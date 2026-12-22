@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-10-09
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -143,13 +143,20 @@ system UI draws them:
 | **Lists** | rows with a title, details, an icon, a value, a mark, a switch; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
 | **Forms** | text, numbers, choices, dates and times, switches |
 | **Text and images** | text with simple styling, pictures, progress |
+| **Headlines and charts** | the one value a screen is about, large, with its icon; values over time as a line and bars, moved through by the system UI ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 | **Actions** | the primary action, options, confirmations |
-| **A canvas** | what must be drawn: maps, charts, simple games |
+| **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
 - **A screen is a tree of blocks,** each with an id. An app changes a
   screen by sending only the blocks that changed.
 - **Events come back as events** (RFC 0005): a row opened, a value
   changed, text entered, an option chosen, back.
+- **The system UI draws every block and formats every typed value:** a
+  time in the owner's clock, a measure (a temperature, a speed, a
+  length, a pressure) in the owner's units, from the region
+  ([RFC 0017](0017-i18n.md)). An app sends values, and at most the unit
+  of a setting of its own, never how they look; a chart's window moves
+  in the system UI, without the app.
 - **A canvas** takes drawing commands or a picture from the app, and is
   redrawn only when the app asks; on e-paper that matters most. Keys and
   touches on it go to the app.
@@ -169,6 +176,11 @@ manifest (RFC 0008) and built from the same blocks:
 - **glances** on the lock screen, such as a count;
 - **icons** in the status bar.
 
+Later, with the widgets' records (RFC 0037): a widget may show an icon
+of the system's set in place of the app's, and an app may give a line
+of its own text for the sleep screen, 24 bytes at most, off until the
+owner adds it.
+
 The app updates their content through the public interface, even while it
 runs in the background; the system UI decides where they go and when they
 are redrawn, so an e-paper screen is not refreshed for every change. The
@@ -187,7 +199,16 @@ The system UI draws, with the same building blocks:
 - the **store** (RFC 0009);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
-  memory card ([RFC 0010](0010-file-layout.md)).
+  memory card ([RFC 0010](0010-file-layout.md)). The permission sheets
+  are the system's own, and share the layout the notifications
+  permission's sheet has today: over the screen, a heading in
+  capitals, a title naming the app and what it asks for, a short text,
+  and the answers, each with its letter. Each permission has its own
+  text and answers: the notifications permission's answers are
+  [RFC 0020](0020-notifications.md)'s; the Internet's text names the
+  hosts an app talks to, and says when its connection is not encrypted
+  ([RFC 0015](0015-network.md)); location's says how precise
+  ([RFC 0035](0035-location.md)). No app draws its own.
 
 ### Themes and fonts
 
@@ -196,6 +217,11 @@ The system UI draws, with the same building blocks:
   changes how things look, never how they work.
 - **Themes are packages,** installed in the package store like language
   packs (RFC 0017); a default theme comes with the firmware.
+- **Icons:** one set, the system's, which apps name (RFC 0037). It grows
+  with what apps need, in the set's own style and original art: weather
+  conditions, by day and night where they differ. Each icon comes in the
+  small sizes of rows and headers, and at 44 px for a headline. The set
+  carries a number, so an app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
   (RFC 0017), chosen with the visual design.
 - **Changing the theme, the language or the region** takes effect at once:
@@ -221,5 +247,7 @@ The system UI draws, with the same building blocks:
   is the way out, and costs a redraw each time.
 - **Fonts take flash** for every size and script; whether to render them
   from outlines at run time instead is to be measured.
+- **The 44 px icons take flash too:** about 16 KB for the whole set,
+  estimated; to be measured.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).
