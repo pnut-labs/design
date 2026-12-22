@@ -55,7 +55,7 @@ Named as on Linux, with the Filesystem Hierarchy Standard's meanings:
 |---|---|---|
 | `/bin` | native programs built into the firmware | the firmware |
 | `/etc` | the firmware's configuration: `init.rc`, `pnut/programs` (which services each program runs, [RFC 0007](0007-services.md)), `apps/defaults` (RFC 0008), default settings, the project's key (RFC 0009) | the firmware, read-only |
-| `/usr/lib/apps/<id>` | built-in WebAssembly apps | the firmware, read-only |
+| `/usr/lib/apps/<id>` | built-in WebAssembly apps; a built-in native app's own files (below) | the firmware, read-only |
 | `/usr/share` | fonts, icons, themes, translations | the firmware, read-only |
 | `/opt/<id>` | the package store: installed apps (RFC 0009) | internal flash, read-only |
 | `/var/lib/<service>` | services' state: settings, messages, contacts, grants | internal flash |
@@ -70,9 +70,9 @@ Named as on Linux, with the Filesystem Hierarchy Standard's meanings:
 | `/media/<kind><n>` | external storage | the storage itself |
 
 **A built-in native app's own files,** such as the picture sets a Board
-draws ([RFC 0037](0037-apps-and-the-system-ui.md)), live in a read-only
-folder of the app's own in the firmware. Which path it takes is open
-(Open questions).
+draws ([RFC 0037](0037-apps-and-the-system-ui.md)), live in
+`/usr/lib/apps/<id>`, read-only in the firmware, so every built-in app's
+files are in one place.
 
 ### Internal flash
 
@@ -169,6 +169,11 @@ firmware and the device data, and the owner's files on external storage.
 - **A GPT partition table.** Newer, but cameras and older computers
   expect MBR on memory cards.
 - **`/tmp` on flash.** More room, but wear for files that are thrown away.
+- **Built-in native apps' files in `/usr/share/apps/<id>`,** beside the
+  fonts and icons, as data rather than code; **or under `/etc/apps`,**
+  where the code keeps those apps' manifests today. Either splits the
+  built-in apps' files over two places, and `/etc` holds the firmware's
+  configuration.
 
 ## Costs and risks
 
@@ -187,13 +192,3 @@ firmware and the device data, and the owner's files on external storage.
   flash.
 - **The internal partitions' sizes are fixed;** changing them later means
   moving data.
-
-## Open questions
-
-- **The path of a built-in native app's read-only files** (above, The
-  tree). Options: `/usr/lib/apps/<id>`, the folder built-in WebAssembly
-  apps already have, so every built-in app's files are in one place; or
-  `/usr/share/apps/<id>`, beside the fonts and icons, as data rather
-  than code; or under `/etc/apps`, where the code keeps built-in native
-  apps' manifests today, so the manifest and the files sit together,
-  though `/etc` holds the firmware's configuration.
