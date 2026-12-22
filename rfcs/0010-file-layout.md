@@ -71,8 +71,8 @@ Named as on Linux, with the Filesystem Hierarchy Standard's meanings:
 
 **A built-in native app's own files,** such as the picture sets a Board
 draws ([RFC 0037](0037-apps-and-the-system-ui.md)), live in
-`/usr/lib/apps/<id>`, read-only in the firmware, so every built-in app's
-files are in one place.
+`/usr/lib/apps/<id>`, read-only in the firmware, as a built-in
+WebAssembly app's do.
 
 ### Internal flash
 

@@ -296,7 +296,9 @@ event that is not by hand.**
     shows in the header's page place ("1/2"). Enter on it is the
     screen's primary action, as on any item. Once the owner has moved
     the window, an Update of the chart keeps the one shown, by its
-    number, or shows the last if the new data has fewer.
+    number, or shows the last if the new data has fewer. A new Show
+    forgets the owner's move, and starts at the window the app names:
+    so an app can still move the window itself.
 - **The header's tag** is a new block, the header's: text at its right,
   or a typed time the system UI formats, such as a forecast's 13:40,
   on any app screen, given with Show and changed with Update. The words
@@ -305,7 +307,8 @@ event that is not by hand.**
   pages, "tag · page". It replaces the Readout's own tag, a few words in
   the same place, of the same 16 bytes. The Readout's field stays in the
   interface and is still read, so the apps that use it work unchanged:
-  it is drawn as the header's tag where the app gives no header's tag.
+  it is drawn as the header's tag as long as the header has none,
+  whether none was given or an Update emptied it.
 - **Icons** are the system's set, named by the app (RFC 0019). The set
   grows: weather conditions (14, by day and night where they differ),
   and a 44 px size of every icon, for a headline. A name the system UI
@@ -333,24 +336,34 @@ event that is not by hand.**
   - **The cursor is the system UI's,** as a Month's day in focus is:
     drawn and moved at once, in the key's redraw, so no key is lost, and
     told to the app, which may answer with an Update (the line's words).
-    A Board with a line opens with the cursor hidden and the line taking
-    the keys; Space shows the cursor and hides it again. W, A, S and D
-    move it, a held key repeating. While the line takes the keys
-    (below), Find held with W, A, S or D moves it, as Find steers in any
-    field. Arrow keys, a navigation's or a trackball move it where the
-    device has them. Enter or E chooses its square, as a tap on the
-    square does (below). A tap hides it.
+    Only its newest place is told: one not sent yet gives way to the
+    next, and none waits with the squares chosen (below). A Board with a
+    line opens with the cursor hidden and the line taking the keys;
+    Space shows the cursor and hides it again. W, A, S and D move it, a
+    held key repeating. While the line takes the keys (below), Find held
+    with W, A, S or D moves it, as Find steers in any field. Arrow keys,
+    a navigation's or a trackball move it where the device has them.
+    Enter or E chooses its square, as a tap on the square does (below).
+    A tap hides it.
   - **Squares chosen, and drags:** a square chosen, by a tap or with the
-    cursor, is sent as chosen. Once the app marks that square picked up
-    (the double frame), the next other square chosen, either way, is
-    sent as one move, from and to, as a drag is. So every move played on
-    the board arrives as a move. One tap or drag at a time is sent, a
-    square chosen with the cursor counting as a tap, and the app answers
-    each with an Update (the same board when nothing changed) or a Show;
-    the next waits in order for that answer, and is then read against
-    the board as the answer left it, so an event always belongs to the
-    board the app last sent. None is merged. Up to 8 wait; past that, a
-    tap or a drag does nothing until the app answers.
+    cursor, is sent as chosen. While the app marks a square picked up
+    (the double frame, on one square at most), any other square chosen,
+    either way, is sent as one move, from the square picked up to it, as
+    a drag is. So a move from one square to another always arrives as a
+    move, each jump of a run in draughts too. A move of one square, a
+    piece placed in reversi, arrives as a square chosen.
+  - **One at a time, in order:** one square chosen, move or drag is sent
+    at a time, a square chosen with the cursor counting as a tap. Each
+    carries a serial, and the app answers it with an Update (the same
+    board when nothing changed) or a Show that names that serial. Only
+    that answer lets the next go: an Update that names none (after a
+    `cursor moved`, or for the other side's move) is drawn, and lets
+    nothing go. The next waits in order for the answer, and is then read
+    against the board as it stands, so an event always belongs to the
+    board the app last sent. None is merged. Up to 8 wait beside the one
+    sent; past that, a square chosen or a drag does nothing until the
+    app answers. What shows while an answer is late is open (Open
+    questions).
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
     down; below, Back). While the line holds text, it reads Clear.
@@ -370,7 +383,8 @@ event that is not by hand.**
   never takes the character it would type. Each key is drawn in the
   line at once and sent at once, as a Text marked live, at most one
   unanswered, so the app's answer (the candidates marked, the line's
-  words) comes with the key. A key typed before that answer is drawn
+  words), which names the Text's serial as a chosen square's answer
+  does, comes with the key. A key typed before that answer is drawn
   too, and sent once it comes, as the line's whole text by then: so at
   most one Text waits, the newest. Enter or the middle softkey submits
   the line; a submitted Text waits for that answer too, in place of a
@@ -413,7 +427,7 @@ event that is not by hand.**
   catalogue level, though they are new fields: an older system UI would
   skip them and draw a plain Confirm, which may lose an answer. So an
   app sends them only to a system UI that announces that level
-  (Versions, above).
+  (Versions, above), and they are built with the Board or before it.
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
@@ -615,7 +629,10 @@ event that is not by hand.**
   text there. Welcome gives the owner's units, for a temperature, a
   speed, a length and a pressure, so the app writes them alike. They
   change only with the region, which restarts the device (below), so an
-  app's next Welcome gives the new ones.
+  app's next Welcome gives the new ones. What a length is, and whether
+  a unit can be set apart from the region, are in RFC 0017's Open
+  questions; where the app gets the decimal sign is open too (Open
+  questions).
 - **An app translates its own strings** ([RFC 0017](0017-i18n.md)), with
   libc's gettext in its own domain, catalogues at
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
@@ -675,8 +692,8 @@ too:
   a redraw that answers the owner's next own action, a move, a text
   submitted or an option: never while typing, never with a step (the
   cursor's, the focus's, a level's, a chart's window), nor with an
-  Update nobody's key caused (RFC 0019 has the rule). An app never asks
-  for one;
+  Update nobody's key caused (RFC 0019 has the rule; what else counts
+  is in Open questions). An app never asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -685,7 +702,7 @@ too:
 
 | Failure | What the system UI does |
 |---|---|
-| **An answer owed is late** (a first screen, a page of rows or bubbles, back) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **An answer owed is late** (a first screen, a page of rows or bubbles, back; whether a Board's and a Grid's too: Open questions) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
@@ -746,7 +763,7 @@ them, for installed native apps.
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
-| Taps and drags waiting on a Board, at most | 8 |
+| Squares chosen, moves and drags waiting on a Board, beside the one sent, at most | 8 |
 | A picture's scaling on another screen | 1×, 2× or 3× |
 | A Confirm's answers, at most | 3 |
 | A headline per Detail; its lines of text | 1; 3 |
@@ -961,3 +978,27 @@ Board's keys; RFC 0023, background jobs.
   draws the value empty. Options: they come with the headline's level,
   which the app checks; a number of their own in Welcome, as the icons
   have; or the rule stands, and an app that cannot tell sends text.
+- **Which choices on a Board a due full refresh comes with** (E-paper,
+  above). By the rule, every move from one square to another. That
+  leaves out a move of one square, a piece placed in reversi, so such a
+  game's ghosts clear only with an option, a text submitted or the next
+  screen; and it takes in another piece picked up in place of the first,
+  and a move the app refuses, both sent as moves. Options: the rule
+  stands; or a choice counts, one square or a move, when the app's
+  answer leaves no square marked picked up, which settles all three, but
+  takes in a tap on an empty square too.
+- **Which other actions a due full refresh comes with:** a middle action
+  (a stopwatch's Lap), a Grid's cell chosen, a Month's date chosen.
+  Options: none of them, as the rule names only a move, a text submitted
+  and an option; or all three, since each is the owner's own and no
+  step.
+- **What shows while a Board's or a Grid's answer is late.** The app
+  owes one to each square chosen, move and drag, and to a Grid's move,
+  but Failures does not count them, so "Waiting for *app*…" would not
+  show. Past the 8 that wait on a Board, a choice does nothing, with no
+  sign, and the next one kept may then be read without it. Options: they
+  count as answers owed, with the same 3 s and 10 s; or nothing shows,
+  and Back, whose answer is owed, is the way out.
+- **Where an app gets the decimal sign** for a measure in its own text.
+  Options: Welcome gives it, beside the units; or the service library
+  writes the number, for the language and region.
