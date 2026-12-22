@@ -152,7 +152,7 @@ providers, under the mesh layer ([RFC 0039](0039-mesh.md)):
 | Setting | Starting value |
 |---|---|
 | `radio.region`: the band plan | unset: no send until the owner confirms one |
-| `radio.<kind>.app`: the provider the radio goes to, or `off` | `off`: LoRa starts Off until a first-start flow exists |
+| `radio.<kind>.app`: the program the radio goes to (a mesh provider today), or `off` | `off`: LoRa starts Off until a first-start flow exists |
 | `radio.<kind>.antenna`: internal or external, where the device has a switch | internal |
 
 RFC 0025's settings are declared before use and have no lists, so the
