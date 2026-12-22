@@ -81,14 +81,16 @@ are on.
   Grid, a Readout, Month
   ([RFC 0037](0037-apps-and-the-system-ui.md)), a canvas when it comes,
   any other), a due full refresh also comes with a redraw that answers
-  the owner's next own action: a move or an option; on a canvas, a pan
-  or a zoom the app answered. Never with a cursor or focus step, nor
-  with a redraw nobody's key caused: a game's reply, a move arriving, a
-  position fix. Never while the owner types (on a Board, its line must
-  be empty). A game the other side ends gets its clean-up with the
-  owner's next move or option. Two details are open: how the system UI
-  tells a move played from a piece picked up, and whether a step of a
-  level counts (Open questions).
+  the owner's next own action: a move, a text submitted or an option;
+  on a canvas, a pan or a zoom the app answered. Every move played on a
+  Board is sent as a move, from and to, whether tapped, dragged or made
+  with the cursor (RFC 0037); the first square chosen, a piece picked
+  up, is not one. Never with a step: the cursor's, the focus's, a
+  Detail's level, a chart's window; after those the refresh waits for an
+  option or the next screen. Nor with a redraw nobody's key caused: a
+  game's reply, a move arriving, a position fix. Never while the owner
+  types (on a Board, its line must be empty). A game the other side ends
+  gets its clean-up with the owner's next such action.
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
@@ -313,27 +315,10 @@ The system UI draws, with the same building blocks:
   is the way out, and costs a redraw each time.
 - **Fonts take flash** for every size and script; whether to render them
   from outlines at run time instead is to be measured.
-- **The 44 px icons take flash too:** about 16 KB for the whole set,
-  estimated; to be measured.
+- **The 44 px icons take flash too:** about 10 KB for the whole set,
+  measured on the built set.
 - **A screen changed in place, left open with nothing pressed,** keeps
-  its ghosts until the owner's next move or option: a game the other
-  side ended, a map following the position.
+  its ghosts until the owner's next action of those that clear them
+  (above): a game the other side ended, a map following the position.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).
-
-## Open questions
-
-- **Whether a Detail's level stepped, or its chart's window moved,**
-  is an action that a due full refresh may come with (above, Clearing
-  ghosts on e-paper). Options: it is, since the owner's key changed a
-  value; or it is a step, as the focus's is, since it is pressed
-  several times in a row, and the refresh waits for an option or the
-  next screen.
-- **How the system UI tells a move played from a piece picked up** on a
-  Board, so that a due full refresh comes with the move only. A move
-  made with the cursor is two squares chosen, each answered by an
-  Update, as a piece picked up is. Options: a square chosen counts
-  while another square is marked picked up, as do a move, a text
-  submitted and an option chosen; or the template pairs squares chosen
-  with the cursor as it pairs taps, so every move played is sent as a
-  move.

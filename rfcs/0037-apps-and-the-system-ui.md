@@ -74,7 +74,7 @@ Failures).
 
 | To the app | When |
 |---|---|
-| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the 12- or 24-hour clock, the theme; the catalogue level, the icon set's number and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size, and the resume token |
+| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the owner's units, the 12- or 24-hour clock, the theme; the catalogue level, the icon set's number and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size, and the resume token |
 | **The template's events** | below, Templates |
 | **Back** | the owner pressed back |
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
@@ -283,10 +283,9 @@ by hand (below, Sends nobody pressed for).
 - **A chart** is new too: a block of a Detail's own, a line, bars or
   both, over time, for a forecast's hours, the battery's history, data
   used. It has an id, takes the focus as an item does, and is replaced
-  in place as an item is (Update). For now it sits first among the
-  items, under the headline if there is one; where it sits is open
-  (Open questions). One chart per Detail, so the screen stays within
-  one message (below, Whole screens, then changes).
+  in place as an item is (Update). It sits first among the items, right
+  under the headline if there is one. One chart per Detail, so the
+  screen stays within one message (below, Whole screens, then changes).
   - **What it holds:** up to 48 points from a start time at a fixed
     step, of which a window shows at once. The window's length, the
     step, how often the axis is labelled and the window shown first are
@@ -300,25 +299,27 @@ by hand (below, Sends nobody pressed for).
     a day starts and a dot at now, and the app's few words at its top
     right (where the data comes from). Under it come up to 3 notes for
     the window shown, each a label over a value, drawn as the Detail's
-    items are. For now, at most 6 notes in all, 3 for each of two
-    windows: what fits one message beside 12 items and a headline
-    (below). How many is open (Open questions).
+    items are. At most two windows have notes, so 6 in all: what fits
+    one message beside 12 items and a headline (below). A window without
+    notes shows none.
   - **Its keys:** focused, A and D, or a tap on its left or right half,
     move the window back or on by its length, never past the first or
     the last. The system UI swaps the points and the notes at once, in
     the key's redraw, and sends `value changed` with the chart's id and
     the window's number; the app need not answer. The window's number
     shows in the header's page place ("1/2"). Enter on it is the
-    screen's primary action, as on any item. What an Update of the chart
-    does to a window the owner moved to is open (Open questions).
+    screen's primary action, as on any item. Once the owner has moved
+    the window, an Update of the chart keeps the one shown, by its
+    number, or shows the last if the new data has fewer.
 - **The header's tag** is a new block, the header's: text at its right,
   or a typed time the system UI formats, such as a forecast's 13:40,
   on any app screen, given with Show and changed with Update. The words
   beside the time ("as of") are the app's own, given as text with the
   time. It shares its place with the page number: on a screen with
-  pages, "tag · page". The Readout already has a tag of its own, a few
-  words in the same place, of the same 16 bytes; what becomes of it is
-  open (Open questions).
+  pages, "tag · page". It replaces the Readout's own tag, a few words in
+  the same place, of the same 16 bytes. The Readout's field stays in the
+  interface and is still read, so the apps that use it work unchanged:
+  it is drawn as the header's tag where the app gives no header's tag.
 - **Icons** are the system's set, named by the app (RFC 0019). The set
   grows: weather conditions (14, by day and night where they differ),
   and a 44 px size of every icon, for a headline. A name the system UI
@@ -351,18 +352,19 @@ by hand (below, Sends nobody pressed for).
     move it, a held key repeating. While the line takes the keys
     (below), Find held with W, A, S or D moves it, as Find steers in any
     field. Arrow keys, a navigation's or a trackball move it where the
-    device has them. Enter or E sends its square as chosen. A tap hides
-    it.
-  - **Taps and drags:** a tap sends its square as chosen. Once the app
-    marks that square picked up (the double frame), the next tap on
-    another square is sent as one move, from and to, as a drag is. One
-    tap or drag at a time is sent, and the app answers each with an
-    Update (the same board when nothing changed) or a Show; the next
-    waits in order for that answer, and is then read against the board
-    as the answer left it, so an event always belongs to the board the
-    app last sent. None is merged, and none is dropped while there is
-    room to wait: how many may wait, and what happens past that, is
-    open (Open questions).
+    device has them. Enter or E chooses its square, as a tap on the
+    square does (below). A tap hides it.
+  - **Squares chosen, and drags:** a square chosen, by a tap or with the
+    cursor, is sent as chosen. Once the app marks that square picked up
+    (the double frame), the next other square chosen, either way, is
+    sent as one move, from and to, as a drag is. So every move played on
+    the board arrives as a move. One tap or drag at a time is sent, a
+    square chosen with the cursor counting as a tap, and the app answers
+    each with an Update (the same board when nothing changed) or a Show;
+    the next waits in order for that answer, and is then read against
+    the board as the answer left it, so an event always belongs to the
+    board the app last sent. None is merged. Up to 8 wait; past that, a
+    tap or a drag does nothing until the app answers.
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
     down; below, Back). While the line holds text, it reads Clear.
@@ -401,7 +403,7 @@ by hand (below, Sends nobody pressed for).
   set: nothing crosses the app's connection, so Boards do not wait for
   shared memory (below, Waiting), and WebAssembly apps can use them too.
   The system keeps no picture sets of its own. A built-in native app's
-  files are in a read-only folder of its own
+  files are in `/usr/lib/apps/<id>`, read-only
   ([RFC 0010](0010-file-layout.md)).
   - **On another screen,** the system UI scales the pixel art by whole
     numbers only: the largest of 1×, 2× and 3× that fits, centred. On an
@@ -421,17 +423,20 @@ by hand (below, Sends nobody pressed for).
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
   cancels it, as on any sheet. The system UI writes the app's name in
   the sheet's heading, and the app cannot remove it, so the sheet is
-  told apart from the system's own. What it adds to the Confirm are
-  new fields, so by the rule they would raise no level (Versions,
-  above); what an older system UI shows is open (Open questions).
+  told apart from the system's own. The answers come with the Board's
+  catalogue level, though they are new fields: an older system UI would
+  skip them and draw a plain Confirm, which may lose an answer. So an
+  app sends them only to a system UI that announces that level
+  (Versions, above).
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
   yet, so it has no level. A Detail's level, the item Update and
-  `submitted` are new fields, so they raise no level (Versions, above).
-  The levels follow the order in which the parts are built: a new
-  template or block takes the next level when its code is merged, parts
-  built together share one, and the numbers here follow the code. The
+  `submitted` are new fields, so they raise no level (Versions, above);
+  a Confirm's answers are too, but come with the Board's (above). The
+  levels follow the order in which the parts are built: a new template
+  or block takes the next level when its code is merged, parts built
+  together share one, and the numbers here follow the code. The
   headline, the chart, the header's tag, the Board and the
   Conversation's quiet notice are not built yet, so they have none. A
   typed measure is a new member of a
@@ -652,6 +657,12 @@ send to try again later.
   and region. An app may name the unit for a value, for a setting of its
   own (the units in Weather's settings); that changes only its screens,
   at once, while the owner's units change with the region.
+- **A measure in an app's own text** ("Feels 1° · wind 5 m/s", a
+  headline's line) is the app's to write, since the system UI sees only
+  text there. Welcome gives the owner's units, for a temperature, a
+  speed, a length and a pressure, so the app writes them alike. They
+  change only with the region, which restarts the device (below), so an
+  app's next Welcome gives the new ones.
 - **An app translates its own strings** ([RFC 0017](0017-i18n.md)), with
   libc's gettext in its own domain, catalogues at
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
@@ -708,10 +719,11 @@ too:
   design waits for, as does any change of screen when one is due (after
   5 partial ones, on every screen); on a screen changed in place (a
   Board, a Grid, a Readout, Month, a canvas), a due one also comes with
-  a redraw that answers the owner's next own action, a move or an
-  option: never while typing, never with a cursor or focus step, nor
-  with an Update nobody's key caused (RFC 0019 has the rule, and its
-  open questions). An app never asks for one;
+  a redraw that answers the owner's next own action, a move, a text
+  submitted or an option: never while typing, never with a step (the
+  cursor's, the focus's, a level's, a chart's window), nor with an
+  Update nobody's key caused (RFC 0019 has the rule). An app never asks
+  for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -781,10 +793,11 @@ them, for installed native apps.
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
+| Taps and drags waiting on a Board, at most | 8 |
 | A picture's scaling on another screen | 1×, 2× or 3× |
 | A Confirm's answers, at most | 3 |
 | A headline per Detail; its lines of text | 1; 3 |
-| A chart per Detail; its points; its notes | 1; 48; for now 3 per window, 6 in all (Open questions) |
+| A chart per Detail; its points; its notes | 1; 48; 3 per window, in at most two windows, so 6 in all |
 | The header's tag | 16 bytes of text, a time, or both |
 | A row's tag | 3 letters |
 | Icon sizes | 11 to 20 px, and 44 px |
@@ -872,9 +885,9 @@ ask on the system's permission sheets.
 Its second amendment of 2026-12-22 (the Board, picture sets, a Board's
 typed line, a Confirm's answers) changed five more at once, in place:
 RFC 0008, the manifest's picture sets; RFC 0009, their files in the
-package; RFC 0010, a read-only folder for a built-in native app's
-files; RFC 0019, clearing ghosts on screens changed in place, a Board's
-keys, and an Open questions section; RFC 0023, background jobs.
+package; RFC 0010, the read-only folder of a built-in native app's
+files; RFC 0019, clearing ghosts on screens changed in place, and a
+Board's keys; RFC 0023, background jobs.
 
 Its third amendment of 2026-12-22 came with the mesh layer
 ([RFC 0039](0039-mesh.md)): a row's tag, greyed rows, the quiet notice,
@@ -984,8 +997,8 @@ other RFCs RFC 0039 changes are named there.
 - **A Detail with a headline and a chart** comes near a message's limit
   (about 3.9 KB of 4 KB): a block added to the Detail later must fit what
   is left, or take its room from these.
-- **The 44 px icons take flash:** about 16 KB for the whole set,
-  estimated; to be measured.
+- **The 44 px icons take flash:** about 10 KB for the whole set,
+  measured on the built set.
 - **A typed measure on an older system UI** shows as an empty value, with
   no sign to the app (Open questions).
 - **Whole-number scaling** leaves a margin where a square is not a whole
@@ -1006,41 +1019,8 @@ other RFCs RFC 0039 changes are named there.
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
-- **A Confirm's answers on an older system UI:** by the rule, what a
-  Confirm with answers adds are new fields, so an older system UI skips
-  them and draws a plain Confirm, which may lose an answer. Options:
-  they come with the Board's level, which the app checks before it
-  sends them; a number of their own in Welcome, as the icons have; or
-  the rule stands, and an app that cannot tell sends a plain Confirm or
-  a Choice.
-- **How many taps and drags wait on a Board** for an app slow to answer
-  (above, Templates), since the system UI's memory is fixed. Options: a
-  short queue, such as 8 (a guess), and past it a tap or a drag does
-  nothing until the app answers; the same queue, and past it the
-  screen "Waiting for *app*…" (above, Failures) at once; or no queue:
-  while one is unanswered, the others do nothing.
-- **Where a chart sits:** first among a Detail's items, under the
-  headline, as a block of its own; or anywhere among the items, as an
-  item is (a battery's figures above its history).
-- **An Update of a chart, after the owner moved its window:** it keeps
-  the window shown unless it names one; or it is drawn as given, at the
-  window it names or the first, as a level's Update is.
-- **The Readout's tag,** now that every screen has the header's: the
-  header's tag replaces it, the Readout's field still read from apps
-  built for level 5 or below; or both stay, and a Readout given both
-  draws the header's.
 - **How an app tells that the system UI formats typed measures:** by the
   rule, a new member of a value raises no level, and an older system UI
   draws the value empty. Options: they come with the headline's level,
   which the app checks; a number of their own in Welcome, as the icons
   have; or the rule stands, and an app that cannot tell sends text.
-- **A chart's notes past two windows:** 6 notes fit one message beside
-  12 items and a headline, but the window's length is the app's, so 48
-  points in windows of 12 would want 12. Options: notes for at most two
-  windows; 6 shared out over the windows; or fewer items on a Detail
-  with a chart.
-- **Measures in an app's own text** ("Feels 1° · wind 5 m/s", a
-  headline's line): the system UI sees only text there. Options: Welcome
-  gives the owner's units, so the app writes them alike; a line made of
-  text and typed values, which the system UI joins; or measures only
-  where a value is typed.
