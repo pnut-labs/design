@@ -77,7 +77,9 @@ store grows (measured below).
     channel: not proof anyone read it). A mesh's failure reason is a
     short code in the reason's 64 bytes (`no-answer`, `switched`,
     `air-time`, `radio-busy`), which the system UI words in the owner's
-    language; SMS's reasons stay as they are.
+    language. After `switched` comes the name of the mesh or the
+    program that has the radio, cut to fit ("Switched to Meshtastic").
+    SMS's reasons stay as they are.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. A message still queued is sent as usual.
@@ -110,10 +112,10 @@ DM). It has a state, which it reports as it changes:
 - **waiting:** it cannot take them yet (no network), and they wait
   queued, as below;
 - **quiet,** a mesh transport's state, with a reason (another mesh or
-  program has the radio, LoRa is off, airplane mode, no region): it
-  refuses. A message sent to it fails at once with the reason, and
-  nothing waits for it. Messages still waiting when a transport goes
-  quiet fail too ("Switched to Meshtastic").
+  program has the radio, and which; LoRa is off, airplane mode, no
+  region): it refuses. A message sent to it fails at once with the
+  reason, and nothing waits for it. Messages still waiting when a
+  transport goes quiet fail too ("Switched to Meshtastic").
 
 Then:
 

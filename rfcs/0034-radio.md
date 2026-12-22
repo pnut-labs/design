@@ -118,11 +118,19 @@ Before a send, Radio checks that nobody else is sending on the channel
 (the chip's channel activity detection), and waits while someone is, up
 to 4 s, as MeshCore does. When the channel is still busy after that,
 nothing is sent: Radio refuses the send as busy, and never sends it
-later by itself. A message is then marked "Radio busy" in Messages, to
-be sent again by hand (RFC 0039). Every protocol gets the check, with
-nothing to write. Later, for Diagnostics and any radio app: the noise
-floor, a packet's time on the air, and taking the radio back from a
-provider while Diagnostics runs.
+later by itself. Every protocol gets the check, with nothing to write.
+
+What follows a refusal is the caller's. On a mesh (RFC 0039), a message
+that did not go out is marked "Radio busy" in Messages, to be sent again
+by hand; a DM's later try counts as used, and a receipt waits for the
+sender's next try. Only a missed check-in, armed by hand, goes on
+without a key: the mesh layer asks Radio again for about 10 minutes, and
+each time is a new send, refused like any other while the channel is
+busy.
+
+Later, for Diagnostics and any radio app: the noise floor, a packet's
+time on the air, and taking the radio back from a provider while
+Diagnostics runs.
 
 ### Listening
 

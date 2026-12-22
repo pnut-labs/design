@@ -239,12 +239,12 @@ by hand (below, Sends nobody pressed for).
 - **The quiet notice** is a new block of a Conversation, in place of its
   composer, while the conversation's network cannot send: one notice
   for every quiet case, each with its own line (the other mesh is on,
-  another program has the radio, LoRa is off, airplane mode, no region),
-  and an option to act on it, such as Switch. The messages above it stay
-  readable. Later, for positions: a status strip over a Conversation
-  ("Sharing · every 10 min · till 18:00") and a card bubble (a position,
-  with its distance and direction), each a new block, which takes a
-  level when it is built.
+  another program, named, has the radio, LoRa is off, airplane mode, no
+  region), and an option to act on it, such as Switch. The messages
+  above it stay readable. Later, for positions: a status strip over a
+  Conversation ("Sharing · every 10 min · till 18:00") and a card bubble
+  (a position, with its distance and direction), each a new block, which
+  takes a level when it is built.
 - **Readout** is new to the catalogue: large monospaced lines, a hint, an
   optional row of keys for touch, letter keys typing digits. A running
   time is a typed value the system UI counts itself from its start, and
@@ -592,11 +592,11 @@ by hand (below, Sends nobody pressed for).
   (RFC 0020). So none of the first apps needs to stay in the background.
 - **The mesh layer posts for mesh data** ([RFC 0039](0039-mesh.md)):
   data that arrives for an app, from a contact the app deals with or as
-  a contact's first invitation, waits in the app's inbox, and the layer
-  posts the app's notification on the app's channel, with the readable
-  text: one per contact and app, or per thread. Opening it starts the
-  app, which takes the data. So an app on the mesh need not stay in the
-  background either.
+  a contact's invitation, at most one in 30 days, waits in the app's
+  inbox, and the layer posts the app's notification on the app's
+  channel, with the readable text: one per contact and app, or per
+  thread. Opening it starts the app, which takes the data. So an app on
+  the mesh need not stay in the background either.
 - **Staying in the background** (RFC 0008) is for later apps that must
   listen, such as an installed mesh provider.
 - **Mesh readings:** what mesh stations broadcast (weather, for one)
@@ -661,7 +661,9 @@ armed by a person's key (RFC 0039):
 
 A send that failed is sent again only by hand: Messages' options for a
 message, an app's own action (Chess's Try again). Nothing keeps a failed
-send to try again later.
+send to try again later, but for the missed check-in, which was armed by
+hand: when the channel is busy, the mesh layer tries it again for about
+10 minutes (RFC 0039).
 
 ### Languages and formats
 

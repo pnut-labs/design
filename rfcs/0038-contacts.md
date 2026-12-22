@@ -158,8 +158,9 @@ own.
 - **Read everything:** the system UI (banners, the incoming call, the
   sleep screen's emergency contacts), the Phone and Contacts app, and
   Messages: the built-in apps that need the whole list.
-- **Read, to name nodes:** the mesh layer (RFC 0039), for its
-  notifications and its node table: List, Get and Match, as Messages.
+- **Read, to know whose a node is:** the mesh layer (RFC 0039), for its
+  notifications, its node table and whose data reaches an app: List, Get
+  and Match, as Messages.
 - **Write:** the Phone and Contacts app and the system UI. Messages adds
   a contact through the Phone and Contacts app (below), not itself, a
   node too.

@@ -191,9 +191,10 @@ system UI draws them:
 | **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
 - **A conversation's quiet notice** stands in for its composer while its
-  network cannot send (another mesh on, another program with the radio,
-  LoRa off, airplane mode, no region), with the reason's line and a key
-  to act on it, such as Switch ([RFC 0039](0039-mesh.md), RFC 0037).
+  network cannot send (another mesh on, another program, named, with the
+  radio, LoRa off, airplane mode, no region), with the reason's line and
+  a key to act on it, such as Switch ([RFC 0039](0039-mesh.md),
+  RFC 0037).
 - **A screen is a tree of blocks,** each with an id. An app changes a
   screen by sending only the blocks that changed.
 - **Events come back as events** (RFC 0005): a row opened, a value

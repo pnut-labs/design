@@ -62,7 +62,11 @@ already has. No app starts, though the channel is an app's. So it works
 on a locked device, and before the first unlock, when the action needs
 no unlock. Notifications knows the service by its program
 ([RFC 0006](0006-manager.md)), so a service that restarted gets the
-press on its new connection.
+press on its new connection. While the service is not connected (it is
+restarting), Notifications keeps the press, the last one for each
+notification, and hands it over once the service is back. The wait ends
+after 1 minute (a guess), or when the notification goes: the press is
+then dropped, and a notification still there can be pressed again.
 
 ### Channels and importance
 
@@ -143,6 +147,7 @@ Set for each device, in Board's description; to be measured:
 | A notification's title | 100 characters |
 | A notification's text | 1,000 characters; the system UI shortens it to what the screen fits |
 | An app's channels, with those added at run time | 32 |
+| A press kept for a service that is restarting | 1 minute (a guess), one for each notification |
 | The shortest time between redraws for new notifications, on e-paper | 5 s |
 | How long the history is kept | 7 days |
 
@@ -155,6 +160,9 @@ Set for each device, in Board's description; to be measured:
 - **A service's action passed on by the app** whose channel it is on.
   Every action would be an app's, but the system UI would start that
   app, on a locked device too, only to hand the press on.
+- **A press on a restarting service's action dropped at once,** the
+  notification staying to be pressed again. Nothing to keep, but the
+  owner may not see that the press did nothing.
 - **Allowing every app to post by default.** One question fewer, but the
   owner would first learn of a noisy app from its noise.
 - **Do not disturb as a single switch** with fixed exceptions. Simpler,
@@ -172,10 +180,3 @@ Set for each device, in Board's description; to be measured:
 - **The history** is private data about the owner, kept on the device.
 - **32 channels an app** are more than the 8 the built code holds, in
   the manifest and in Notifications: both grow.
-
-## Open questions
-
-- **A press on a service's own action while that service is not
-  connected** (it is restarting). Options: Notifications keeps the press
-  and hands it over once the service connects again; or it drops the
-  press, and the notification stays, to be pressed again.
