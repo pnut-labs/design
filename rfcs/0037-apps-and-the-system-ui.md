@@ -332,11 +332,13 @@ event that is not by hand.**
   - **The cursor is the system UI's,** as a Month's day in focus is:
     drawn and moved at once, in the key's redraw, so no key is lost, and
     told to the app, which may answer with an Update (the line's words).
-    On a Board with a line, Space shows it and hides it again; W, A, S
-    and D move it, a held key repeating. While the line takes the keys (below), Find held with W,
-    A, S or D moves it, as in any field. Arrow keys, a navigation's or a
-    trackball move it where the device has them. Enter or E sends its
-    square as chosen. A tap hides it.
+    A Board with a line opens with the cursor hidden and the line taking
+    the keys; Space shows the cursor and hides it again. W, A, S and D
+    move it, a held key repeating. While the line takes the keys
+    (below), Find held with W, A, S or D moves it, as Find steers in any
+    field. Arrow keys, a navigation's or a trackball move it where the
+    device has them. Enter or E sends its square as chosen. A tap hides
+    it.
   - **Taps and drags:** a tap sends its square as chosen. Once the app
     marks that square picked up (the double frame), the next tap on
     another square is sent as one move, from and to, as a drag is. Taps
@@ -347,16 +349,22 @@ event that is not by hand.**
     down; below, Back). While the line holds text, it reads Clear.
   - **An Update** redraws only what changed: squares, marks, labels, the
     line, the tag. So a move is one partial refresh, with everything it
-    changed. A Board has no refresh fields of any kind: when its ghosts
-    are cleared is the system UI's (below, E-paper).
+    changed. A Board adds no refresh field of its own, and none for a
+    full refresh: when its ghosts are cleared is the system UI's; an
+    Update's now and quiet are as on any screen (below, E-paper).
 - **A Board's typed line,** for any game with a notation (chess's
   "Nf3", reversi's "f5"): the app names the characters the line takes.
-  The line takes each key's Latin letter, whatever the language, as a
-  number field does; a digit or "-" takes Alt, as in any field (unlike a
-  Readout, whose letter keys type digits). Each key is drawn in the line
-  at once and sent at once, as a Text marked live, at most one
-  unanswered, so the app's answer (the candidates marked, the line's
-  words) comes with the key; Enter or the middle softkey submits it.
+  The line ignores the keyboard's language, as number, date, time and
+  PIN fields do: each letter key types its Latin letter. Unlike those
+  fields and a Readout, a letter key never types the digit printed on
+  it; a digit or "-" is typed as in any text field (with Alt on the
+  first device's keyboard, where they are printed on letter keys). A
+  chord the system keeps, such as the one that opens the notification
+  centre, stays the system's: the line never takes the character it
+  would type. Each key is drawn in the line at once and sent at once,
+  as a Text marked live, at most one unanswered, so the app's answer
+  (the candidates marked, the line's words) comes with the key; Enter
+  or the middle softkey submits it.
   Backspace deletes; Alt and Backspace, tapped, clears the line, and
   held goes Home, as on a Readout's line. While a Board has a line,
   letters choose no option, and Space shows or hides the cursor; with
@@ -377,8 +385,10 @@ event that is not by hand.**
     numbers only: the largest of 1×, 2× and 3× that fits, centred. On an
     LCD, paper and ink take the theme's colours. A canvas, when it
     comes, draws the same sets by the same rule.
-  - **The manifest** grows from about 1.4 KB to about 1.5 KB with them,
-    of the 2 KB it may take.
+  - **The manifest** grows by about 0.1 KB for each set. Today's built
+    manifest is at most about 1.4 KB of the 2 KB the system UI reads; to
+    be measured again with the entries of the first amendment (hosts,
+    location, schedules).
 - **A Confirm with answers,** for any app: a sheet with a heading, a
   body and up to three answers (a game's invitation: Accept, Decline,
   Later; a calendar's). Each answer has the letter the app gives it,
@@ -388,8 +398,9 @@ event that is not by hand.**
   with N. It is drawn in those sheets' layout
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
   cancels it, as on any sheet. What it adds to the Confirm are new
-  fields, so by the rule they raise no level (Versions, above); what an
-  older system UI shows is open (Open questions).
+  fields, so by the rule they would raise no level (Versions, above);
+  what an older system UI shows is open, and so is whether anything
+  tells it apart from the system's own sheets (Open questions).
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
@@ -397,9 +408,11 @@ event that is not by hand.**
   the item Update and `submitted` are new fields, so they raise no level
   (Versions, above). Each new template or block takes the next level in
   the order they merge: the headline, the chart and the header's tag
-  came with 6, and the Board comes with 7. A typed
-  measure is a new member of a value, so by the rule it raises no level,
-  and an older system UI draws such a value empty (Open questions).
+  come with 6, and the Board with 7, one more for each other new block
+  that merges before it. Whether that order is the design's or the
+  code's is open (Open questions). A typed measure is a new member of a
+  value, so by the rule it raises no level, and an older system UI
+  draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
   with an image), and the canvas. A picture is larger than a message
   (below), so they come with shared memory (RFC 0005). A Board's
@@ -603,10 +616,10 @@ Whatever the caller, the system UI checks:
   the background may post notifications and update its widgets, nothing
   on screen.
 - **The templates and intents an app declares:** the manifest (RFC 0008)
-  lists the templates an app shows, the kinds of intent it sends, and its
-  widgets, glances and status icons; Packages gives the lists to the
-  system UI, which refuses the others and draws no record the app did
-  not declare.
+  lists the templates an app shows, the kinds of intent it sends, its
+  widgets, glances and status icons, and the picture sets its Boards
+  draw; Packages gives the lists to the system UI, which refuses the
+  others and draws no record the app did not declare.
 - **The header's icon** is the app's; the screens of layers 4 and 5 are
   never an app's.
 - **An app's screens are never drawn while the device is locked.**
@@ -636,11 +649,12 @@ too:
 - **an app answers within 200 ms** an event that needs a new screen, so
   it is drawn in the key's own redraw; this is the apps' contract;
 - switching apps and returning Home take the full refresh the visual
-  design waits for; on a screen changed in place, a Board's, a full
-  refresh that is due also comes with a redraw that answers the owner's
-  own move or option, while nothing is typed: never with a cursor step,
-  nor with an Update nobody's key caused (RFC 0019, the rule for every
-  screen). An app never asks for one;
+  design waits for, as does any change of screen when one is due; on a
+  Board, changed in place, a full refresh that is due also comes with a
+  redraw that answers the owner's own move or option, while nothing is
+  typed: never with a cursor step, nor with an Update nobody's key
+  caused (RFC 0019 has the rule, and its open questions). An app never
+  asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -755,7 +769,7 @@ them, for installed native apps.
 9. **The Board, its picture sets and typed line, and a Confirm's
    answers,** first for Chess, a native built-in app; before them,
    background jobs in the library (RFC 0023) and clearing ghosts on a
-   screen changed in place (RFC 0019).
+   Board (RFC 0019).
 
 ### Changes to other RFCs
 
@@ -797,8 +811,8 @@ ask on the system's permission sheets.
 Its second amendment of 2026-12-22 (the Board, picture sets, a Board's
 typed line, a Confirm's answers) changed three more at once, in place:
 RFC 0010, a read-only folder for a built-in native app's files;
-RFC 0019, clearing ghosts on a screen changed in place, and a Board's
-keys; RFC 0023, background jobs.
+RFC 0019, clearing ghosts on a Board and a canvas, a Board's keys,
+and an Open questions section; RFC 0023, background jobs.
 
 ## Rules it follows
 
@@ -875,8 +889,9 @@ keys; RFC 0023, background jobs.
   message per key, but typing slowly costs two refreshes per key: the
   letter, then the app's candidates 1 to 2 s later.
 - **An invitation as a prompt a service raises over any screen,** as
-  the permission sheets are. It would reach the owner in any app, but
-  only the open app shows a screen: the invitation comes as a
+  the permission sheets are. It would reach the owner in any app, but it
+  would serve one kind of invitation; an app's sheet with answers
+  serves a calendar's invitations too. The invitation comes as a
   notification, which opens the app, on its own sheet.
 
 ## Costs and risks
@@ -910,19 +925,33 @@ keys; RFC 0023, background jobs.
   multiple of a picture's cell.
 - **A Board's line sends a message at each key,** and the app answers
   each; one unanswered at a time keeps it bounded.
-- **Picture sets take manifest room:** about 1.5 KB of its 2 KB with
-  them.
+- **Picture sets take manifest room:** about 0.1 KB for each set, of
+  the 2 KB the system UI reads.
 
 ## Open questions
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
+- **Which order sets the catalogue levels** (above, Templates): the
+  headline, the chart and the header's tag at 6 and the Board at 7.
+  Options: the design's order, in which their amendments merged, and
+  the system UI announces a level only once every block at or below it
+  is built (a Board built before the headline and the chart waits for
+  them before apps may use it); or the code's order, in which each is
+  built, and the numbers here follow it.
 - **A Confirm's answers on an older system UI:** by the rule, what a
   Confirm with answers adds are new fields, so an older system UI skips
-  them and draws a plain Confirm, which may lose an answer. Options: they come with the Board's level, 7, which the app
-  checks before it sends them; a number of their own in Welcome, as
-  the icons have; or the rule stands, and an app that cannot tell sends
-  a plain Confirm or a Choice.
+  them and draws a plain Confirm, which may lose an answer. Options:
+  they come with the Board's level, which the app checks before it
+  sends them; a number of their own in Welcome, as the icons have; or
+  the rule stands, and an app that cannot tell sends a plain Confirm or
+  a Choice.
+- **An app's sheet with answers beside the system's own:** it is drawn
+  in the permission sheets' layout (RFC 0019), so an app could show a
+  sheet that looks like a system prompt. Options: nothing more, since
+  native apps are trusted and the answer goes only to the app; the
+  system UI writes the app's name in the sheet's heading; or the
+  system's own sheets have a heading no app may use.
 - **Where a chart sits:** first among a Detail's items, under the
   headline, as a block of its own; or anywhere among the items, as an
   item is (a battery's figures above its history).

@@ -71,8 +71,8 @@ Named as on Linux, with the Filesystem Hierarchy Standard's meanings:
 
 **A built-in native app's own files,** such as the picture sets a Board
 draws ([RFC 0037](0037-apps-and-the-system-ui.md)), live in a read-only
-folder of the app's own in the firmware, which the system UI reads.
-Which path it takes is open (Open questions).
+folder of the app's own in the firmware. Which path it takes is open
+(Open questions).
 
 ### Internal flash
 
@@ -194,4 +194,6 @@ firmware and the device data, and the owner's files on external storage.
   tree). Options: `/usr/lib/apps/<id>`, the folder built-in WebAssembly
   apps already have, so every built-in app's files are in one place; or
   `/usr/share/apps/<id>`, beside the fonts and icons, as data rather
-  than code.
+  than code; or beside the app's manifest under `/etc/apps`, so the
+  manifest and the files sit together, though `/etc` holds the
+  firmware's configuration.

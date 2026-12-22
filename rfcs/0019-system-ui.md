@@ -72,23 +72,23 @@ The system UI adapts to the screen that Board's description names
 The same building blocks work on both; apps do not know which screen they
 are on.
 
-**Clearing ghosts on e-paper** is the system UI's alone, with one rule
-for every screen:
+**Clearing ghosts on e-paper** is the system UI's alone:
 
 - **A full refresh is due** after the owner's number of partial ones,
   the same for every screen, a Board's too (5 until the owner's setting
   is built). It is taken when the screen changes, never while the owner
   types or reads.
-- **On a screen changed in place,** such as a Board
-  ([RFC 0037](0037-apps-and-the-system-ui.md)), or a canvas when it
-  comes, the screen does not change, so a due full refresh also comes
-  with a redraw that answers the owner's own move or option, while
-  nothing is typed (on a Board, its line empty). On a Board, that is a
-  move played or an option run; on a canvas, a pan or a zoom the app
-  answered. Never with a cursor or focus step, nor with a redraw nobody's
-  key caused: a game's reply, a move arriving, a position fix. A game
-  the other side ends gets its clean-up with the owner's next move or
-  option.
+- **On a Board** ([RFC 0037](0037-apps-and-the-system-ui.md)), and on a
+  canvas when it comes, the screen stays the same while it is changed
+  in place, so a due full refresh also comes with a redraw that answers
+  the owner's own move or option, while nothing is typed (on a Board,
+  its line empty). On a Board, that is a move played or an option run;
+  on a canvas, a pan or a zoom the app answered. Never with a cursor or
+  focus step, nor with a redraw nobody's key caused: a game's reply, a
+  move arriving, a position fix. A game the other side ends gets its
+  clean-up with the owner's next move or option. Whether other screens
+  changed in place count, and how the system UI tells a move played
+  from a piece picked up, is open (Open questions).
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
@@ -152,10 +152,14 @@ UI suggests this map; a device's description may name its own instead
 - **A Board's typed line** (RFC 0037) is a text field that keeps the
   keys while the board is shown and its cursor hidden: W, A, S, D, Q and
   E type, Find held with W, A, S or D moves the board's cursor, and
-  letters choose no option. It takes each key's Latin letter whatever
-  the keyboard's language, as a number field does; a digit or "-" takes
-  Alt. Each key is drawn at once and sent to the app at once, so the
-  app's answer comes in the key's own redraw.
+  letters choose no option. It ignores the keyboard's language: each
+  letter key types its Latin letter, never the digit printed on it, and
+  a digit or "-" is typed as in any text field (with Alt on the first
+  device's keyboard, where they are printed on letter keys). A chord the
+  system keeps, such as the one that opens the notification centre,
+  stays the system's: the line never takes the character it would type.
+  Each key is drawn at once and sent to the app at once, so the app's
+  answer comes in the key's own redraw.
 - **How the hints look,** a letter beside an option for one, is the visual
   design's.
 
@@ -238,7 +242,9 @@ The system UI draws, with the same building blocks:
   ([RFC 0015](0015-network.md)); location's says how precise
   ([RFC 0035](0035-location.md)). No app draws its own. An app's
   Confirm with up to three answers (RFC 0037), a game's invitation, is
-  drawn by the system UI in the same layout, over the app's screen.
+  drawn by the system UI in the same layout, over the app's screen;
+  whether anything tells it apart from the system's own sheets is open
+  (RFC 0037).
 
 ### Themes and fonts
 
@@ -292,8 +298,24 @@ The system UI draws, with the same building blocks:
   from outlines at run time instead is to be measured.
 - **The 44 px icons take flash too:** about 16 KB for the whole set,
   estimated; to be measured.
-- **A screen changed in place left open with nothing pressed** keeps
-  its ghosts until the owner's next move or option: a game the other
+- **A Board or a canvas left open with nothing pressed** keeps its
+  ghosts until the owner's next move or option: a game the other
   side ended, a map following the position.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).
+
+## Open questions
+
+- **Which screens changed in place clear their ghosts with the owner's
+  own move or option** (above, Clearing ghosts on e-paper). Options:
+  only a Board and a canvas; or every screen an Update changes in place
+  (a Grid, a Readout, Month, a Detail's levels), each with the events
+  that count for it, named in RFC 0037.
+- **How the system UI tells a move played from a piece picked up** on a
+  Board. A move made with the cursor is two squares chosen, each
+  answered by an Update, as a piece picked up is. Options: a square
+  chosen counts while another square is marked picked up, as do a move,
+  a text submitted and an option chosen; the template pairs squares
+  chosen with the cursor as it pairs taps, so every move played is sent
+  as a move; or every square chosen counts, so a piece picked up may
+  flash too.

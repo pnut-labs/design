@@ -242,8 +242,9 @@ Both reach a handler with every request.
   with it (RFC 0004).
 - **Stacks of at least 4 KB** (RFC 0007).
 - **Background jobs,** for an app's long work: a chess engine's
-  search, Files' copies, Notes' search, a map's tiles later. `pnut_job_submit_background()` queues a job as any other, but
-  the worker runs it below every program's priority, so keys and the
+  search, Files' copies, Notes' search, a map's tiles later.
+  `pnut_job_submit_background()` queues a job as any other, but the
+  worker runs it below every program's priority, so keys and the
   screen never wait for it, and returns to the normal priority before
   it hands the result back. It is per job, not per program: the same
   app's other jobs, its saves, run at the normal priority. The
