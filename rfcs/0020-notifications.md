@@ -39,9 +39,7 @@ Little, since screens are small:
   to three more actions,** each shown as a button with its key (a
   check-in that comes due: 1 sends OK, H adds an hour, X cancels;
   [RFC 0039](0039-mesh.md)); each calls one of the app's actions
-  (RFC 0008). How a press reaches a service that posted the
-  notification and owns what the action changes, as the mesh layer
-  owns the check-in, is open (Open questions). An action may need the
+  (RFC 0008), or is the service's own (below). An action may need the
   unlock: on a locked device it asks to unlock first, so nobody else
   can take it;
 - **a text for a locked screen,** with no names, shown there in place of
@@ -56,13 +54,22 @@ Little, since screens are small:
 
 What of it is shown, and where, is the visual design's choice.
 
+**A service's own action.** A service that posts a notification marks a
+keyed action as its own when what it changes is the service's, as the
+check-in is the mesh layer's. Notifications hands a press on it, with
+the action's name and data, to that service, on the connection it
+already has. No app starts, though the channel is an app's. So it works
+on a locked device, and before the first unlock, when the action needs
+no unlock.
+
 ### Channels and importance
 
 Each channel is declared in the manifest with a default importance, or
 added at run time, by the app or by the service that posts for it, with
 a name and a default importance, and removed with what it was for: a
-channel of its own for one Messages conversation, for one. The
-owner can change the importance of every channel:
+channel of its own for one Messages conversation, for one. An app has at
+most 32 channels, those added at run time with them. The owner can
+change the importance of every channel:
 
 | Importance | Does |
 |---|---|
@@ -133,6 +140,7 @@ Set for each device, in Board's description; to be measured:
 |---|---|
 | A notification's title | 100 characters |
 | A notification's text | 1,000 characters; the system UI shortens it to what the screen fits |
+| An app's channels, with those added at run time | 32 |
 | The shortest time between redraws for new notifications, on e-paper | 5 s |
 | How long the history is kept | 7 days |
 
@@ -142,6 +150,9 @@ Set for each device, in Board's description; to be measured:
   place. More in each one, but no room for it on a small screen.
 - **One button only,** as this RFC first said: less to draw, but a
   check-in that comes due has three answers, each with its key.
+- **A service's action passed on by the app** whose channel it is on.
+  Every action would be an app's, but the system UI would start that
+  app, on a locked device too, only to hand the press on.
 - **Allowing every app to post by default.** One question fewer, but the
   owner would first learn of a noisy app from its noise.
 - **Do not disturb as a single switch** with fixed exceptions. Simpler,
@@ -157,24 +168,3 @@ Set for each device, in Board's description; to be measured:
 - **Every app keeping its own connection** for its notifications costs
   power until the push RFC.
 - **The history** is private data about the owner, kept on the device.
-
-## Open questions
-
-- **How a press reaches the service that posted a notification:** the
-  check-in's 1, H and X change the mesh layer's check-in, not the app
-  whose channel it is on (RFC 0039), and 1 and H must work on a locked
-  device, before the first unlock too. Options:
-  - the action is the service's own: the service marks it so, and
-    Notifications hands the press (the action's name and data) to the
-    program that posted, on the connection it already has. No app
-    starts;
-  - the action stays the app's: the system UI starts the app *called*,
-    without a screen ([RFC 0037](0037-apps-and-the-system-ui.md)), on a
-    locked device too, and the app passes the press on (Messages, to the
-    mesh layer's CheckIn).
-- **How many channels an app may have,** with those added at run time:
-  the built code holds 8 for each app, and a channel for each Messages
-  conversation would pass that. Options: a cap for channels added at
-  run time beside the manifest's, such as 32 for each app (a guess); or
-  no cap of their own, each removed with what it was for, under one
-  limit for the device.

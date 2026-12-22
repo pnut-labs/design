@@ -108,8 +108,9 @@ the last position a missed check-in sends
   again.
 - **The mesh layer is such a caller,** as a service: it runs the
   schedules the owner armed by hand, and an app's armed through it. An
-  app's schedule needs the app's location permissions; which of them is
-  open (Open questions).
+  app's schedule that sends the position needs the app's permission for
+  location in the background (below), as if the app took the fixes
+  itself: they are taken while it is not on screen.
 - **While a share runs,** the status bar shows the sharing icon
   ([RFC 0019](0019-system-ui.md)), so the owner always sees that the
   position is going out. An app's own rule may be stricter: Maps
@@ -192,12 +193,6 @@ reads the receiver's few hundred bytes a second.
 
 ## Open questions
 
-- **Which location permission an app's schedule through the mesh layer
-  needs** ([RFC 0039](0039-mesh.md)): the layer, a service, takes the
-  fixes while the app is not on screen. Options: Location in the
-  background, as if the app took them itself; or approximate or precise
-  location alone, since the layer runs the schedule and the sharing icon
-  shows it.
 - **How a native app is asked for location,** and where the answer is
   kept until Packages keeps grants ([RFC 0009](0009-packages.md)), as
   for the Internet ([RFC 0015](0015-network.md)). Options: the app

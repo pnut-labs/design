@@ -63,9 +63,11 @@ for it (a setting, below):
 
 - **The owner's choice,** `radio.lora.app`, names the program the radio
   goes to, by its id (a mesh provider today: `org.pnut.mesh.mc`), or is
-  `off`. Settings › LoRa writes it, with three rows: MeshCore,
-  Meshtastic and Off. It is public, so the mesh layer and the providers
-  read it.
+  `off`. Settings › LoRa writes it, with a row each for MeshCore,
+  Meshtastic and Off, and one for each other program with `radio.lora`,
+  such as a raw LoRa or LoRaWAN app. The owner chooses there only: no
+  app raises a sheet for it. The setting is public, so the mesh layer
+  and the providers read it.
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
@@ -114,8 +116,10 @@ table in Radio, by name. The region is a setting, and **starts unset:**
 
 Before a send, Radio checks that nobody else is sending on the channel
 (the chip's channel activity detection), and waits while someone is, up
-to 4 s, as MeshCore does. What it does when the channel is still busy
-after that is open (Open questions). Every protocol gets the check, with
+to 4 s, as MeshCore does. When the channel is still busy after that,
+nothing is sent: Radio refuses the send as busy, and never sends it
+later by itself. A message is then marked "Radio busy" in Messages, to
+be sent again by hand (RFC 0039). Every protocol gets the check, with
 nothing to write. Later, for Diagnostics and any radio app: the noise
 floor, a packet's time on the air, and taking the radio back from a
 provider while Diagnostics runs.
@@ -217,6 +221,12 @@ kernel.
 - **A region assumed from the radio's band,** as this RFC first said:
   nothing to confirm, but the design's first start never assumes the
   region; the owner confirms it.
+- **An app asking for the LoRa radio on a sheet,** which writes the
+  owner's choice: one step fewer, but the choice would then be made in
+  two places.
+- **Sending on a channel still busy after the wait,** as if the check
+  had passed: no refusal to handle, but the packet would collide with
+  the one on the air.
 
 ## Costs and risks
 
@@ -231,15 +241,5 @@ kernel.
 - **The shared SPI bus:** a packet is a few hundred bytes; a screen
   refresh may delay it a little, not lose it.
 - **Waiting for a clear channel** delays a send by up to 4 s in a busy
-  mesh; the driver may need a call for channel activity detection.
-
-## Open questions
-
-- **Another program with `radio.lora` that is not a mesh provider,**
-  such as a raw LoRa or LoRaWAN app: may the owner choose it, and where.
-  Options: Settings › LoRa lists it as a row beside the meshes; or the
-  app asks for the radio on the system's own sheet, which writes the
-  choice.
-- **A channel still busy after the wait:** Options: Radio sends anyway,
-  as if the check had passed; or it refuses the send as busy, and the
-  caller tries again or reports a failure.
+  mesh, and a send may then be refused; the driver may need a call for
+  channel activity detection.

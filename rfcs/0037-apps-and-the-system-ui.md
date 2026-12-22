@@ -569,10 +569,12 @@ by hand (below, Sends nobody pressed for).
   timers come in a later RFC; [RFC 0028](0028-time.md) leaves them out,
   but for a service's quiet alarm); Telephony for a missed call. The
   notification is the app's (its icon, its channel, the owner's answer
-  for it, RFC 0020), and its actions start the app with a reason. So none
-  of the first apps needs to stay in the background.
+  for it, RFC 0020), and its actions start the app with a reason, but for
+  one the service marked as its own: a press on that goes to the service
+  (RFC 0020). So none of the first apps needs to stay in the background.
 - **The mesh layer posts for mesh data** ([RFC 0039](0039-mesh.md)):
-  data that arrives for an app waits in the app's inbox, and the layer
+  data that arrives for an app, from a contact the app deals with or as
+  a contact's first invitation, waits in the app's inbox, and the layer
   posts the app's notification on the app's channel, with the readable
   text: one per contact and app, or per thread. Opening it starts the
   app, which takes the data. So an app on the mesh need not stay in the
@@ -626,9 +628,10 @@ and schedules armed by hand (a position shared, the missed check-in;
 RFC 0039). For mesh data, an app may do the like in two cases, each
 armed by a person's key (RFC 0039):
 
-- **A schedule armed by hand:** an app with mesh data and the location
-  permissions arms a schedule through the mesh layer (Maps' "Share my
-  position too"); the layer runs it and shows the sharing icon
+- **A schedule armed by hand:** an app with mesh data and the permission
+  for location in the background ([RFC 0035](0035-location.md)) arms a
+  schedule that sends the position, through the mesh layer (Maps' "Share
+  my position too"); the layer runs it and shows the sharing icon
   ([RFC 0019](0019-system-ui.md)), and the owner stops it where it was
   armed.
 - **An exchange armed by hand:** starting or accepting something with
