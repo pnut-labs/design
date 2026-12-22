@@ -672,7 +672,7 @@ A send that failed is sent again only by hand: Messages' options for a
 message, an app's own action (Chess's Try again). Nothing keeps a failed
 send to try again later, but for the missed check-in, which was armed by
 hand: when the channel is busy, the mesh layer tries it again for about
-10 minutes (RFC 0039).
+10 minutes, and goes on with it after a restart (RFC 0039).
 
 ### Languages and formats
 

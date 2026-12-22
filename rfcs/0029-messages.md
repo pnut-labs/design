@@ -77,12 +77,14 @@ store grows (measured below).
     channel: not proof anyone read it). A mesh's failure reason is a
     short code in the reason's 64 bytes (`no-answer`, `switched`,
     `air-time`, `radio-busy`), which the system UI words in the owner's
-    language. After `switched` comes the name of the mesh or the
-    program that has the radio, cut to fit ("Switched to Meshtastic").
-    SMS's reasons stay as they are.
+    language. After `switched` come a space and the name of the mesh or
+    the program that has the radio, cut at a whole character to fit
+    ("Switched to Meshtastic"). SMS's reasons stay as they are.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
-    again. A message still queued is sent as usual.
+    again. One exception: the mesh layer goes on with a missed check-in,
+    and reports on the same message (RFC 0039). A message still queued
+    is sent as usual.
   - Coming in: **unread** until shown, then **read**.
 - **Text is UTF-8,** up to the limit below. Telephony delivers an SMS
   longer than that as several messages, in order. Pictures and other

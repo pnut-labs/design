@@ -62,11 +62,19 @@ already has. No app starts, though the channel is an app's. So it works
 on a locked device, and before the first unlock, when the action needs
 no unlock. Notifications knows the service by its program
 ([RFC 0006](0006-manager.md)), so a service that restarted gets the
-press on its new connection. While the service is not connected (it is
-restarting), Notifications keeps the press, the last one for each
-notification, and hands it over once the service is back. The wait ends
-after 1 minute (a guess), or when the notification goes: the press is
-then dropped, and a notification still there can be pressed again.
+press on its new connection.
+
+**While that service is restarting,** and so not connected, Notifications
+keeps the press, and the notification shows that it waits. It keeps the
+last one for each notification: the check-in's H, pressed twice
+meanwhile, adds one hour. Once the service is back, Notifications hands
+it the presses it kept before it answers any call on the new connection,
+so the service can act on them before it goes on with its work.
+
+The wait ends after 1 minute (a guess), when the manager marks the
+service `failed`, or when the notification goes. The press is then
+dropped, and a notification still there alerts again, as when it came,
+so the owner knows to press again.
 
 ### Channels and importance
 
@@ -163,6 +171,8 @@ Set for each device, in Board's description; to be measured:
 - **A press on a restarting service's action dropped at once,** the
   notification staying to be pressed again. Nothing to keep, but the
   owner may not see that the press did nothing.
+- **Such a press kept until the service is back,** however long that
+  takes. Never lost, but it could act long after the owner gave up on it.
 - **Allowing every app to post by default.** One question fewer, but the
   owner would first learn of a noisy app from its noise.
 - **Do not disturb as a single switch** with fixed exceptions. Simpler,
