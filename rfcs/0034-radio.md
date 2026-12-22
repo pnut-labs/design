@@ -69,17 +69,20 @@ for it (a setting, below):
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
-  a program, only for that program. For the built-in providers Radio
-  checks the permission by the caller's program, in the programs' table
-  ([RFC 0007](0007-services.md)); how an app is asked, and where its
+  a program, only for that program; while it is `off`, for none but
+  Diagnostics and the developer's shell. For the built-in providers
+  Radio checks the permission by the caller's program, in the programs'
+  table ([RFC 0007](0007-services.md)); how an app is asked, and where its
   answer is kept until Packages keeps grants, follows RFC 0035's open
   question on the same.
-- **Off** closes the provider's stream: every LoRa conversation goes
-  quiet, and the radio sleeps, about 8 mA less on the first device. What
-  Off means for other callers is open (Open questions).
+- **Off means off:** it closes the provider's stream, every LoRa
+  conversation goes quiet, and the radio stays asleep, about 8 mA less
+  on the first device, for every program, one with `radio.lora` too.
+  Only Diagnostics and the developer's shell may still open it.
 
 Another caller is told it is busy, and the `radio` topic says who has
-it, so an app can tell its user why it cannot listen.
+it, so an app can tell its user why it cannot listen; while LoRa is
+off, the choice, a public setting, says so.
 
 ### The region's rules
 
@@ -237,11 +240,6 @@ kernel.
   Options: Settings › LoRa lists it as a row beside the meshes; or the
   app asks for the radio on the system's own sheet, which writes the
   choice.
-- **What Off means for other callers,** such as a raw LoRa app or the
-  developer shell's `radio` command. Options: Off frees the radio for
-  the first caller with `radio.lora`, as before the choice existed; or
-  Off keeps it closed to everyone but Diagnostics and the shell, so the
-  radio stays asleep.
 - **A channel still busy after the wait:** Options: Radio sends anyway,
   as if the check had passed; or it refuses the send as busy, and the
   caller tries again or reports a failure.

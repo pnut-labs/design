@@ -241,8 +241,9 @@ Once Contacts exists, Messages (RFC 0029's app):
     contact can have nodes on both meshes.
   - **Incoming mesh messages show their hops,** in a conversation that
     mixes networks too.
-- **A reply goes to the number last written from;** the composer shows
-  which number, and Options changes it for the next message.
+- **A reply goes where the contact last wrote from:** their node on the
+  active mesh, or the number, whichever of these they wrote from last.
+  The send chip shows it, and changes it for the next message.
 - **A new message's recipient:** typing in To finds contacts as it is
   typed (Messages reads Contacts), or takes a number; a key opens the
   Phone and Contacts app's **pick a contact** to browse.
@@ -333,11 +334,6 @@ alerts nobody today. Then:
 
 ## Open questions
 
-- **A reply after a node's message,** in a joined conversation: "a
-  reply goes to the number last written from" (Messages, by contact)
-  speaks of numbers only. Options: the reply goes to whatever was last
-  written from, the contact's node on the active mesh when that was a
-  node; or it goes to the number, and the send chip changes it.
 - **Relations:** the boards show mother, brother and "emergency contact";
   the list is vCard's `RELATED` types (parent, child, sibling, spouse,
   friend, co-worker, contact) plus "other", unless the owner wants others.

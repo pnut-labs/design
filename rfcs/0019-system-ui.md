@@ -275,7 +275,8 @@ The system UI draws, with the same building blocks:
   small sizes of rows and headers, and at 44 px for a headline. The set
   carries a number, so an app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
-  (RFC 0017), chosen with the visual design.
+  (RFC 0017), and signs that apps' texts use, such as Chess's ♟
+  (RFC 0039), chosen with the visual design.
 - **Changing the theme, the language or the region** takes effect at once:
   the system UI and open apps' screens are drawn again.
 

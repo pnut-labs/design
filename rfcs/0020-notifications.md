@@ -39,8 +39,11 @@ Little, since screens are small:
   to three more actions,** each shown as a button with its key (a
   check-in that comes due: 1 sends OK, H adds an hour, X cancels;
   [RFC 0039](0039-mesh.md)); each calls one of the app's actions
-  (RFC 0008). An action may need the unlock: on a locked device it asks
-  to unlock first, so nobody else can take it;
+  (RFC 0008). How a press reaches a service that posted the
+  notification and owns what the action changes, as the mesh layer
+  owns the check-in, is open (Open questions). An action may need the
+  unlock: on a locked device it asks to unlock first, so nobody else
+  can take it;
 - **a text for a locked screen,** with no names, shown there in place of
   the title and text;
 - **whether it breaks through typing:** while the owner types in a
@@ -157,6 +160,18 @@ Set for each device, in Board's description; to be measured:
 
 ## Open questions
 
+- **How a press reaches the service that posted a notification:** the
+  check-in's 1, H and X change the mesh layer's check-in, not the app
+  whose channel it is on (RFC 0039), and 1 and H must work on a locked
+  device, before the first unlock too. Options:
+  - the action is the service's own: the service marks it so, and
+    Notifications hands the press (the action's name and data) to the
+    program that posted, on the connection it already has. No app
+    starts;
+  - the action stays the app's: the system UI starts the app *called*,
+    without a screen ([RFC 0037](0037-apps-and-the-system-ui.md)), on a
+    locked device too, and the app passes the press on (Messages, to the
+    mesh layer's CheckIn).
 - **How many channels an app may have,** with those added at run time:
   the built code holds 8 for each app, and a channel for each Messages
   conversation would pass that. Options: a cap for channels added at
