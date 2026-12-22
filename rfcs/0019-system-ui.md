@@ -89,18 +89,20 @@ are on.
   - an option, and a value or a text submitted;
   - a template's middle action, such as a stopwatch's Lap;
   - a Grid's cell chosen, and a Month's date chosen.
-- **What does not count:** a piece picked up, or changed for another; a
-  step, the cursor's, the focus's, a Detail's level or a chart's window;
-  and a redraw nobody's key caused: a game's reply, a move arriving, a
+- **What does not count:** a piece picked up, changed for another, or
+  put down with Back; a move, a square or a cell whose answer changes
+  nothing, such as a square where nothing can be played; a step, the
+  cursor's, the focus's, a Detail's level or a chart's window; and a
+  redraw nobody's key caused: a game's reply, a move arriving, a
   position fix. After those the refresh waits for the next action that
   counts, or the next screen. It never comes while the owner types (on a
   Board, its line must be empty). A game the other side ends gets its
   clean-up with the owner's next action that counts.
-- **On a Board, the app's answer tells** a piece moved or placed from one
-  picked up or changed for another, since a square chosen, or a move,
-  may be either (RFC 0037). While the answer still marks a square picked
-  up, the refresh waits; once it marks none, the refresh comes with it.
-  So in a draughts run it waits for the last jump.
+- **On a Board, the app's answer to a square chosen or a move tells** a
+  piece moved or placed from one picked up or changed for another, since
+  either event may be either (RFC 0037). While that answer still marks a
+  square picked up, the refresh waits; once it marks none, the refresh
+  comes with it. So in a draughts run it waits for the last jump.
 - **Apps never ask for a full refresh,** and have no field for one: an
   LCD has none, and the same app runs on both.
 
