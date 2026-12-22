@@ -300,7 +300,7 @@ event that is not by hand.**
   on any app screen, given with Show and changed with Update. Whose
   words go beside the time ("as of") is open (Open questions). It
   shares its place with the page number: on a screen with pages,
-  "tag · page". For any "as of". The Readout already has a tag of its
+  "tag · page". The Readout already has a tag of its
   own, a few words in the same place, of the same 16 bytes; what
   becomes of it is open (Open questions).
 - **Icons** are the system's set, named by the app (RFC 0019). The set
