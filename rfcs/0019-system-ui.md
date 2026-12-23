@@ -101,9 +101,9 @@ are on.
 - **It never comes while a text field has the keys,** an empty one too:
   a Form's text row, an Editor, a sheet's field. A line that has them
   for as long as its screen is there (a Board's, a Readout's, a
-  conversation's composer) holds it back only while text is being typed
-  in it: not once that is submitted, nor while a bubble has the focus
-  and a draft waits.
+  conversation's composer) holds it back only while there is typed text
+  in it: not while it is empty, nor once the text is submitted, nor
+  while a bubble has the focus and a draft waits.
 - **It does not wait for a pause:** it may come while the owner steers
   quickly, through screens or with moves on a Grid.
 - **On a Board, the app's answer to a square chosen or a move tells** a
@@ -302,9 +302,17 @@ own. All of them follow the same rules:
   up to the status bar. Then the reasons give way: the last one that
   takes more than a line is cut to one, with "…", then the one before
   it; then the last is left out, then the second. The first always
-  stays. The system's words are never cut, the hosts neither: if they
-  cannot all fit, no sheet comes, and the app does not get the
-  permission.
+  stays. Only then are hosts left out, and counted (next). The system's
+  other words are never cut: if they cannot all fit (for the internet,
+  with at least one host and the count), no sheet comes, and the app
+  does not get the permission.
+- **Hosts that do not fit are counted, never dropped in silence.** An
+  app may name up to 8 (RFC 0015). Each is on the sheet whole, not
+  shortened, or it is one of those the last line of the hosts counts:
+  "and 3 more", with the letter H at its end, as the answers have
+  theirs. H, or a tap on that line, opens a list of all the hosts, those
+  on the sheet too. Back there returns to the sheet, with nothing
+  answered.
 - **The answers** are Allow, Y, and Don't allow, N; notifications have a
   third (RFC 0020).
 - **No answer is highlighted when a sheet opens,** and Enter, E and the
@@ -325,16 +333,20 @@ own. All of them follow the same rules:
   text). A Busy asks nothing, and does not hold it back. One sheet comes
   at a time.
 - **Allow and Don't allow are kept,** and the question does not come
-  again, but, after Allow, for a host that an update adds (RFC 0015).
+  again, with one exception: after Allow, for a host that an update adds
+  (RFC 0015).
 - **Back answers nothing:** the app works without the permission, and
-  the question comes again only when the app is next opened.
+  the question comes again only when the owner next opens the app: each
+  time it is brought to the screen from Home, Menu, Recent apps or a
+  notification, kept in memory or not (RFC 0037, Permissions). The app's
+  next need in the same visit does not bring it.
 - **In Settings,** an app's permissions are under Notifications, on the
   app's own page, until apps have pages of their own. Each permission
   the manifest names has a row with its answer (Allowed, Not allowed,
-  Not asked), which opens the same sheet: so nothing is allowed there
-  without the hosts and the system's other lines, such as "Not
-  encrypted", in view. The owner can change an answer at any time, and
-  an app that runs is told.
+  Not asked), which opens the same sheet: so the hosts, with H for all
+  of them, and the system's other lines, such as "Not encrypted", are
+  there whenever something is allowed. The owner can change an answer at
+  any time, and an app that runs is told.
 
 ### Themes and fonts
 

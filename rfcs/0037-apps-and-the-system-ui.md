@@ -639,7 +639,12 @@ messages:
   answered*, and whether a sheet is coming. None is coming for an app
   that is not open (kept warm, or in a scheduled run): it has no screen
   to ask on. Nor is one after the owner closed the sheet with Back,
-  until the app is next opened (Open questions).
+  until they next open the app.
+- **The owner opens an app** each time they bring it to the screen from
+  Home, Menu, Recent apps or a notification, whether it starts then or
+  was kept warm. After a Back, the app's first Ask from then on brings
+  the sheet again; another Ask in the same visit does not. The app may
+  Ask at each need: the reply says whether a sheet is coming.
 - **Permission** brings the owner's answer to the sheet: allowed,
   denied, or not answered when they closed it with Back. It also comes
   when the owner changes the answer in Settings while the app runs.
@@ -1128,6 +1133,10 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   would serve one kind of invitation; an app's sheet with answers
   serves a calendar's invitations too. The invitation comes as a
   notification, which opens the app, on its own sheet.
+- **An app kept warm not counted as opened again,** after Back on a
+  permission's sheet, but only one that is started again. A short visit
+  to another app would not bring the question back, but when it comes
+  would depend on what stayed in memory, which the owner cannot see.
 
 ## Costs and risks
 
@@ -1173,18 +1182,14 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   shown and stopped where it was armed, and an exchange is bounded by
   the app's hourly cap.
 - **Reasons as lists take manifest room:** about 0.13 KB for each
-  permission with 3 of them, also of the 2 KB the system UI reads; to be
-  measured with the picture sets.
+  permission with 3 of them, also of the 2 KB the system UI reads, and
+  the internet's up to 8 hosts take more; to be measured with the
+  picture sets.
 
 ## Open questions
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
-- **When an app counts as next opened,** after Back on a permission's
-  sheet, if it was kept warm. Options: each time the owner brings it to
-  the screen again, from Home, Menu or Recent apps; or only when it is
-  started again, so that a short visit to another app does not bring the
-  question back.
 - **How an app tells that the system UI formats typed measures:** by the
   rule, a new member of a value raises no level, and an older system UI
   draws the value empty. Options: they come with the headline's level,

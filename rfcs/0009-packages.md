@@ -235,7 +235,7 @@ first needed**:
 - **An app that is not open cannot be asked for:** a call that needs a
   permission not yet decided is refused, and the owner gets a
   notification that the app wants it, unless they closed the question
-  with Back: it then waits until the app is next opened.
+  with Back: it then waits until they next open the app (RFC 0037).
 - **A refused permission is not asked for again:** calls that need it,
   and the app asking on its own, are answered at once with "denied".
   Only the owner can change it, in Settings.
@@ -261,7 +261,8 @@ first needed**:
 - `init` tells the app it was updated, and from which version; the app
   migrates its own data.
 - Permissions the new version adds are asked when needed; those it no
-  longer lists are dropped. A host it adds is asked about again
+  longer lists are dropped. A host it adds is asked about again if the
+  owner had allowed the app the internet, and not after Don't allow
   (RFC 0015).
 
 ### Removal

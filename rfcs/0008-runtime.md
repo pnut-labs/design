@@ -311,7 +311,7 @@ without breaking older readers.
 |---|---|
 | **Identity** | the id, in reverse-DNS form (`org.example.mesh`); the name, at most 32 bytes, and description; the version shown, and a version number that only goes up; the publisher; the icon |
 | **Code** | the module; the host API level; the memory it asks for: the most it will use, like Java's `-Xmx` (the SDK's tool writes the same maximum into the module); for a native app, the firmware build it was made for ([RFC 0009](0009-packages.md)) |
-| **Permissions** | each, posting notifications too, with the app's reasons, 1 to 3, shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)). A reason finishes the system's sentence, so it starts with a small letter and has no full stop and no line break; it is at most 40 characters in English, and a longer translation wraps or is cut. The SDK's tool refuses a permission named without a reason. The Internet's with the hosts the app talks to ([RFC 0015](0015-network.md) has their limits); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
+| **Permissions** | each, posting notifications too, with the app's reasons, 1 to 3, shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)). A reason finishes the system's sentence, so it starts with a small letter and has no full stop and no line break; it is at most 40 characters in English, and a longer translation wraps or is cut. The SDK's tool refuses a permission named without a reason. The Internet's with the hosts the app talks to, at most 8, or "any" ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
 | **Hardware** | what it **needs**: without it the app is not installed and does not start (a mesh app without a LoRa radio); what it **can use**: without it the app runs with that part off, and asks the runtime what is present (a music player without a network). Names come from Board's description |
 | **Actions** | each with its id, label and export, and whether other apps may call it |
 | **Intents it handles** | each verb and type, with the action that handles it |
@@ -365,13 +365,13 @@ The package file that carries the manifest, the module, the icon, the
 picture sets and the catalogues is designed in the Packages RFC.
 
 **Native apps' manifests** (RFC 0037) carry the same entries for the
-network's hosts, location, scheduled runs and picture sets. The hosts
-are shown on the Internet permission's sheet, and the library's fetch
-helper keeps to them ([RFC 0023](0023-service-library.md)). Whether and
-how the entries for the hosts and location are enforced is open (the
-Open questions of [RFC 0015](0015-network.md) and
-[RFC 0035](0035-location.md)); native apps' scheduled runs come later
-(above).
+network's hosts, location, scheduled runs and picture sets. The Internet
+permission's sheet names the hosts, and counts those it has no room for;
+the library's fetch helper keeps to them
+([RFC 0023](0023-service-library.md)). Whether and how the entries for
+the hosts and location are enforced is open (the Open questions of
+[RFC 0015](0015-network.md) and [RFC 0035](0035-location.md)); native
+apps' scheduled runs come later (above).
 
 ## Alternatives
 

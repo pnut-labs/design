@@ -109,8 +109,9 @@ own.
 - **A node matches by its mesh and its id,** whole: Match takes either a
   number or a node, so Messages and the mesh layer name a node's
   conversations and notifications by contact. A name matches nothing: a
-  new node that uses a contact's name is not theirs, and only that
-  contact's node screen says that there is one (RFC 0039).
+  new node that uses a contact's name, the one their own node sends or
+  their Show as, is not theirs, and only that contact's node screen says
+  that there is one (RFC 0039).
 
 ### The call history
 
@@ -161,8 +162,8 @@ own.
   sleep screen's emergency contacts), the Phone and Contacts app, and
   Messages: the built-in apps that need the whole list.
 - **Read, to know whose a node is:** the mesh layer (RFC 0039), for its
-  notifications, its node table and whose data reaches an app: List, Get
-  and Match, as Messages.
+  notifications, its node table, whether a new node uses a contact's
+  name, and whose data reaches an app: List, Get and Match, as Messages.
 - **Write:** the Phone and Contacts app and the system UI. Messages adds
   a contact through the Phone and Contacts app (below), not itself, a
   node too.
