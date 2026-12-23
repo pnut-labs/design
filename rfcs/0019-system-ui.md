@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -261,20 +261,58 @@ The system UI draws, with the same building blocks:
 - the **store** (RFC 0009);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
-  memory card ([RFC 0010](0010-file-layout.md)). The permission sheets
-  are the system's own, and share the layout the notifications
-  permission's sheet has today: over the screen, a heading in
-  capitals, a title naming the app and what it asks for, a short text,
-  and the answers, each with its letter. Each permission has its own
-  text and answers: the notifications permission's answers are
-  [RFC 0020](0020-notifications.md)'s; the Internet's text names the
-  hosts an app talks to, and says when its connection is not encrypted
-  ([RFC 0015](0015-network.md)); location's says how precise
-  ([RFC 0035](0035-location.md)). No app draws its own. An app's
+  memory card ([RFC 0010](0010-file-layout.md)). A permission's sheet
+  has rules of its own (below, Permission sheets). An app's
   Confirm with up to three answers (RFC 0037), a game's invitation, is
   drawn by the system UI in the same layout, over the app's screen,
   with the app's name in the heading: the system UI writes it, and the
   app cannot remove it.
+
+### Permission sheets
+
+An app's permission is asked on a sheet of the system's own, over the
+screen: the internet ([RFC 0015](0015-network.md)), location
+([RFC 0035](0035-location.md)), notifications
+([RFC 0020](0020-notifications.md)), LoRa and mesh data
+([RFC 0039](0039-mesh.md)), and those that come later. No app draws its
+own. All of them follow the same rules:
+
+- **What it says,** from the top: a heading in capitals, PERMISSION; one
+  sentence, "Weather wants to use the internet for:"; the app's reasons,
+  a bullet each ("The forecast", "Finding a place by name"); the
+  system's own lines for that permission, such as the hosts or how
+  precise a position is; and the answers. The app writes the bullets and
+  nothing else, in its manifest ([RFC 0008](0008-runtime.md)). On a
+  sheet too tall for the screen they are cut first; the system's words
+  are always whole.
+- **The answers** are Allow, Y, and Don't allow, N; notifications have a
+  third (RFC 0020).
+- **No answer is highlighted when a sheet opens,** and Enter and the
+  middle softkey do nothing until one is, by a steering key. An answer's
+  letter, or a tap on it, answers at once.
+- **A new sheet takes no key and no tap at first,** Back neither, until
+  the screen has shown it for 0.5 s: so one meant for the screen beneath
+  never answers it.
+- **Only a person allows:** a key from the developer's shell cannot
+  ([RFC 0027](0027-input.md)).
+- **When it comes:** an app asks just before it first needs the
+  permission, not as it opens (RFC 0037, Permissions), and the sheet
+  comes over that app's own screen; notifications', which a first post
+  brings, over whichever screen is in front. It waits while something
+  there waits for the owner: a sheet of the app's own, an open menu, a
+  text field that has the keys (a Board's line only while it holds
+  text). A Busy asks nothing, and does not hold it back. One sheet comes
+  at a time.
+- **Allow and Don't allow are kept,** and the question does not come
+  again, but for a host that an update adds (RFC 0015).
+- **Back answers nothing:** the app works without the permission, and
+  the question comes again only when the app is next opened.
+- **In Settings,** an app's permissions are under Notifications, on the
+  app's own page, until apps have pages of their own. Each permission
+  the manifest names has a row with its answer (Allowed, Not allowed,
+  Not asked), which opens the same sheet: so nothing is allowed there
+  without its hosts and its notices seen. The owner can change an answer
+  at any time, and an app that runs is told.
 
 ### Themes and fonts
 
@@ -319,6 +357,15 @@ The system UI draws, with the same building blocks:
   clean-up. The app would then be handling refresh.
 - **A count of its own for boards,** such as 10. A second count, for
   one kind of screen.
+
+- **Allow highlighted as a permission's sheet opens.** One key fewer, but
+  an Enter pressed for something else would allow it.
+- **One reason, in quotes,** in place of the list. Less to lay out, but
+  an app with two uses for a permission has to squeeze both into one
+  line.
+- **A permission closed with Back asked for again each time the app needs
+  it.** Nothing to remember, but an owner who said neither yes nor no
+  would be asked over and over.
 
 ## Costs and risks
 

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -119,8 +119,10 @@ the last position a missed check-in sends
 ### Who may know where the device is
 
 Three permissions ([RFC 0008](0008-runtime.md)), each asked when first
-needed, on the system UI's own sheet with the app's reason
-([RFC 0019](0019-system-ui.md)); no app draws a prompt of its own:
+needed, on the system UI's own sheet with the app's reasons
+([RFC 0019](0019-system-ui.md), Permission sheets). A native app asks
+with Ask ([RFC 0037](0037-apps-and-the-system-ui.md)), before its first
+call to Location:
 
 | Permission | Gives |
 |---|---|
@@ -134,9 +136,12 @@ rounding.
 - **The rough position stays rough:** no height, nothing finer than the
   grid. An app that needs more (a height, or a place to about 1 km)
   asks for precise location separately, on the system's own sheet, only
-  when the owner turns on what needs it; the app's reason says what it
-  sends ("sends your position to about 1 km, and your height"). Any
+  when the owner turns on what needs it; the app's reasons say what it
+  sends ("Sends your place to about 1 km", "Sends your height"). Any
   rounding of what the app sends on is the app's.
+- **The sheet for approximate location says how rough,** in the system's
+  own words, under the app's reasons: "To a few km, with no height, only
+  while it is on screen".
 - **Native apps name these permissions in their manifests** (RFC 0008).
   Nothing checks them yet: Location gives what a caller asks for, and
   native apps are trusted to ask only what their manifest names
@@ -193,13 +198,6 @@ reads the receiver's few hundred bytes a second.
 
 ## Open questions
 
-- **How a native app is asked for location,** and where the answer is
-  kept until Packages keeps grants ([RFC 0009](0009-packages.md)), as
-  for the Internet ([RFC 0015](0015-network.md)). Options: the app
-  asks the system UI, through its connection
-  ([RFC 0037](0037-apps-and-the-system-ui.md)), before its first call
-  to Location; or the system UI asks when the app is first opened, from
-  its manifest.
 - **Whether and how Location enforces a native app's grant,** while it
   gives what a caller asks for. Options: Location checks the caller's
   grant by the caller's identity

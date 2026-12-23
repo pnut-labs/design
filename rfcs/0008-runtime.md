@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-04
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -311,11 +311,11 @@ without breaking older readers.
 |---|---|
 | **Identity** | the id, in reverse-DNS form (`org.example.mesh`); the name and description; the version shown, and a version number that only goes up; the publisher; the icon |
 | **Code** | the module; the host API level; the memory it asks for: the most it will use, like Java's `-Xmx` (the SDK's tool writes the same maximum into the module); for a native app, the firmware build it was made for ([RFC 0009](0009-packages.md)) |
-| **Permissions** | each with the reason the app needs it, shown when the owner is asked; the Internet's with the hosts the app talks to ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)) |
+| **Permissions** | each, posting notifications too, with a list of the app's reasons, up to 3 of up to 40 characters each (a guess), shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)); the Internet's with the hosts the app talks to ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
 | **Hardware** | what it **needs**: without it the app is not installed and does not start (a mesh app without a LoRa radio); what it **can use**: without it the app runs with that part off, and asks the runtime what is present (a music player without a network). Names come from Board's description |
 | **Actions** | each with its id, label and export, and whether other apps may call it |
 | **Intents it handles** | each verb and type, with the action that handles it |
-| **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reason |
+| **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reasons, as a permission's |
 | **What it offers the system** | a messaging transport (Messages), widgets, notification channels; what they show is designed in the system UI's and Notifications' RFCs |
 | **Pictures** | the picture sets its Boards draw ([RFC 0037](0037-apps-and-the-system-ui.md)): each a name, its file (one strip of square cells), the cell's size in pixels, and a letter for each cell |
 | **Settings** | the schema: keys, types, defaults, ranges or choices, labels, groups. Settings stores the values; the screens that show them are designed with the system UI |
@@ -324,8 +324,8 @@ without breaking older readers.
 message id, looked up in the translation catalogues inside the package, in
 the format the i18n RFC chooses (gettext is the likely one). What a
 permission allows ("can send SMS") comes from the system's own
-catalogue, so an app cannot change how it reads; only the app's reason
-comes from the app.
+catalogue, so an app cannot change how it reads; only the app's reasons
+come from the app.
 
 An example, as written by the developer (the keys are illustrative; the
 `.proto` file sets them):
@@ -341,7 +341,7 @@ memory = "256K"
 
 [[permission]]
 name = "radio.lora"
-reason = "reason-lora"
+reasons = ["reason-lora"]
 
 [hardware]
 needs = ["lora"]
@@ -358,7 +358,7 @@ type = "text/plain"
 action = "share"
 
 [background]
-stay = "reason-background"
+stay = ["reason-background"]
 ```
 
 The package file that carries the manifest, the module, the icon, the

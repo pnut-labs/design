@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -71,6 +71,7 @@ Failures).
 | **Close** | leave: the app is done, or back was pressed on its first screen |
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
+| **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
 
 | To the app | When |
 |---|---|
@@ -80,6 +81,7 @@ Failures).
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
 | **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
 | **Result** | the answer to an intent the app sent |
+| **Permission** | the owner's answer to an Ask, or a change of it in Settings (below, Permissions) |
 | **Stop** | save and exit |
 
 **Who the app is.** An app's id is its service's name in the manager:
@@ -563,6 +565,36 @@ by hand (below, Sends nobody pressed for).
 - **A canvas** gets the keys and touches on it, as RFC 0019 and
   [RFC 0027](0027-input.md) say.
 
+### Permissions
+
+An app's permissions are asked on the system's own sheets. What a sheet
+says, when it comes and what its keys do is in
+[RFC 0019](0019-system-ui.md) (Permission sheets); the app's part is two
+messages:
+
+- **Ask** names one permission of the app's manifest (RFC 0008), just
+  before the app first needs it. The reply comes at once: *allowed* or
+  *denied*, as the owner answered before, with nothing shown; or *not
+  answered*, and whether a sheet is coming. None is coming for an app
+  that is not open (kept warm, or in a scheduled run): it has no screen
+  to ask on. Nor is one after the owner closed the sheet with Back,
+  until the app is next opened (Open questions).
+- **Permission** brings the owner's answer to the sheet: allowed,
+  denied, or not answered when they closed it with Back. It also comes
+  when the owner changes the answer in Settings while the app runs.
+- **Only *allowed* allows:** on anything else the app works without the
+  permission.
+- **Refused:** a permission the manifest does not name, or an Ask from a
+  connection that is no app's (`denied`), and an Ask that names none
+  (`invalid`).
+- **Native apps share one helper for it,** which takes nothing as
+  allowed until the system UI has said so in this run, and follows
+  Permission from then on. A WebAssembly app's calls are held by the
+  runtime and asked for through Packages
+  ([RFC 0009](0009-packages.md)), on the same sheets.
+- **Posting notifications** needs no Ask: an app's first post asks
+  ([RFC 0020](0020-notifications.md)).
+
 ### Moving between apps
 
 - **The system UI dispatches intents** (RFC 0008): it alone can start a
@@ -934,6 +966,12 @@ Its third amendment of 2026-12-22 came with the mesh layer
 the mesh layer posting for mesh data, and sends nobody pressed for. The
 other RFCs RFC 0039 changes are named there.
 
+Its amendment of 2026-12-23 (permissions asked with Ask, a headline
+replaced in place, a chart in another place's time, pictures that keep
+their colours, the Board as built) changed others at once, in place:
+RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
+0038 and 0039, each where its part belongs.
+
 ## Rules it follows
 
 - **Layers** ([RFC 0004](0004-layers.md)): apps are above the system UI,
@@ -1055,10 +1093,19 @@ other RFCs RFC 0039 changes are named there.
   shown and stopped where it was armed, and an exchange is bounded by
   the app's hourly cap.
 
+- **Reasons as lists take manifest room:** about 0.13 KB for each
+  permission with 3 of them, also of the 2 KB the system UI reads; to be
+  measured with the picture sets.
+
 ## Open questions
 
 - **The memory budget's values** for native apps: measured on the device,
   then decided.
+- **When an app counts as next opened,** after Back on a permission's
+  sheet, if it was kept warm. Options: each time the owner brings it to
+  the screen again, from Home, Menu or Recent apps; or only when it is
+  started again, so that a short visit to another app does not bring the
+  question back.
 - **How an app tells that the system UI formats typed measures:** by the
   rule, a new member of a value raises no level, and an older system UI
   draws the value empty. Options: they come with the headline's level,

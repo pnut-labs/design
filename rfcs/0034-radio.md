@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -74,9 +74,9 @@ for it (a setting, below):
   a program, only for that program; while it is `off`, for none but
   Diagnostics and the developer's shell. For the built-in providers
   Radio checks the permission by the caller's program, in the programs'
-  table ([RFC 0007](0007-services.md)); how an app is asked, and where its
-  answer is kept until Packages keeps grants, follows RFC 0035's open
-  question on the same.
+  table ([RFC 0007](0007-services.md)); an app is asked for it as for
+  any permission ([RFC 0037](0037-apps-and-the-system-ui.md),
+  Permissions).
 - **Off means off:** it closes the provider's stream, every LoRa
   conversation goes quiet, and the radio stays asleep, about 8 mA less
   on the first device, for every program, one with `radio.lora` too.
@@ -185,8 +185,9 @@ system UI asks when the radio is first used.
   and declare the kinds they need in their manifest (RFC 0008), so a
   device without one does not offer them. For LoRa it is `radio.lora`:
   the built-in providers have it, and Radio checks it by the caller's
-  program (above, One network at a time); how an app is asked follows
-  RFC 0035's open question.
+  program (above, One network at a time). The sheet's extra line, for an
+  app that may answer other phones by itself, is
+  [RFC 0039](0039-mesh.md)'s.
 - **The rules hold for everyone:** no caller, native or not, sends
   outside the region's rules; a native program that opened the driver
   itself would go around them, which RFC 0004's one owner per device

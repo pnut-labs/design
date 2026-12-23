@@ -288,6 +288,9 @@ web API.
   - a cap on the body's size, which the app gives with each fetch too:
     a larger body fails. Whether the helper has defaults for the
     deadline and the cap is open (Open questions);
+  - nothing before the owner has allowed the app the internet
+    (RFC 0015): the app gives the owner's answer with each fetch, and one
+    without it is refused before anything is sent;
   - only the hosts the app's manifest names (RFC 0015), for the URL and
     for each redirect: any other is refused before anything is sent to
     it, so the client checks a redirect's host as well as its address.

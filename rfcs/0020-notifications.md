@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-06
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -95,7 +95,11 @@ refused. The owner can change the importance of every channel:
 ### Asking whether an app may post
 
 Posting is a permission, asked for the first time an app posts
-(RFC 0009). The owner answers:
+(RFC 0009), on the system's own sheet, by the rules of every
+permission's ([RFC 0019](0019-system-ui.md), Permission sheets):
+"Podcasts wants to use notifications for:", then the app's reasons. So
+after Back nothing of the app's is posted, and nothing is asked, until
+the app is next opened. The owner answers:
 
 | Answer | Means |
 |---|---|

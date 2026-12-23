@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-04
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -227,25 +227,30 @@ first needed**:
 3. Packages records it and announces the change; the runtime passes the
    call on, or answers it with "denied".
 
-- **An app can ask ahead,** at any time while it is open: for example
-  for background work at its first run, after explaining why on its own
-  screen.
+- **The sheet, and what its answers and Back do,** are the same for every
+  permission ([RFC 0019](0019-system-ui.md), Permission sheets).
+- **An app asks on its own for what no call needs,** such as background
+  work: just before it first needs it, when the owner turns on what works
+  in the background, never as the app opens.
 - **An app that is not open cannot be asked for:** a call that needs a
   permission not yet decided is refused, and the owner gets a
-  notification that the app wants it.
+  notification that the app wants it, unless they closed the question
+  with Back: it then waits until the app is next opened.
 - **A refused permission is not asked for again:** calls that need it,
-  and the app asking ahead, are answered at once with "denied". Only the
-  owner can change it, in Settings.
+  and the app asking on its own, are answered at once with "denied".
+  Only the owner can change it, in Settings.
 - **Built-in apps ask like any other app;** the firmware grants them
   nothing in advance.
 - **Native apps run with full rights** (RFC 0002), which the owner is
   told when installing one. They still ask for the permissions their
-  manifest names, on the system's own sheets
-  ([RFC 0019](0019-system-ui.md)), such as the Internet
+  manifest names, on the same sheets, such as the Internet
   ([RFC 0015](0015-network.md)) and location
   ([RFC 0035](0035-location.md)): the owner consents, and sees what each
-  app asks for. Where the answer is kept, and whether and how it is
-  enforced, is open (the Open questions of RFC 0015 and RFC 0035).
+  app asks for. They ask through their connection to the system UI
+  ([RFC 0037](0037-apps-and-the-system-ui.md), Permissions), which keeps
+  the answers itself, in `/var/lib/ui`, until Packages keeps every app's
+  grants. Whether and how the answers are enforced is open (the Open
+  questions of RFC 0015 and RFC 0035).
 
 ### Updates
 
@@ -256,7 +261,8 @@ first needed**:
 - `init` tells the app it was updated, and from which version; the app
   migrates its own data.
 - Permissions the new version adds are asked when needed; those it no
-  longer lists are dropped.
+  longer lists are dropped. A host it adds is asked about again
+  (RFC 0015).
 
 ### Removal
 
