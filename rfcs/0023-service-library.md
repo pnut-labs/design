@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -276,7 +276,27 @@ web API.
   - the body written to a file when asked, beside the old one and
     renamed over it ([RFC 0011](0011-storage.md)), so a failed fetch
     never leaves half a file, nor replaces the last good one;
-  - a cancel that returns at once, without waiting for the worker.
+  - the body in pieces as it comes, when the app gives a handler for
+    them, called on the worker: into a file or not;
+  - a cancel that returns without waiting for the worker, but for a call
+    of that handler under way, which is short.
+
+  **A reply that looks right and is not** is stopped twice:
+  - **by the library:** an empty body is a failure, and so is one it can
+    tell was cut short, with fewer bytes than its Content-Length or
+    without its last chunk. The app gets an error, never half an answer.
+    A body with neither a length nor chunks ends where the server
+    closes, and a cut there cannot be told;
+  - **by the app,** before the old file is replaced: with a file, the
+    same handler sees each piece first, and is called once more at the
+    end. A refusal at any piece or at the end is the fetch's failure,
+    and the last good file stays. A Wi-Fi network's login page comes
+    with status 200, so only the app can tell it from its own content.
+
+  The app's own request headers go to the URL's own host and port only.
+  A redirect elsewhere is followed without them, also to another host
+  the manifest names, so that a key in one is not read by another
+  server.
 
   A fetch whose deadline passed, or that was cancelled, stops at the
   worker's next step: it connects to nothing more, reads no more, and
@@ -294,9 +314,12 @@ web API.
 - **The JSON reader** reads a reply a byte at a time as it comes, so a
   reply is never held whole: objects and arrays, nested, each value
   named by its path. A key or a value longer than its buffer is cut, and
-  marked so. Its memory is fixed, sized at build time (below, Memory and
-  Starting values). It grows from Radio's reader of an array of flat
-  objects, and Radio moves onto it.
+  marked so. A path has at most 8 levels, for every program: what lies
+  deeper is passed over, still checked as JSON, and the rest of the reply
+  is read; the object or array it was left out of is marked. Its memory
+  is fixed, sized at build time (below, Memory and Starting values). It
+  grows from Radio's reader of an array of flat objects, and Radio moves
+  onto it.
 
 ### Memory
 
@@ -422,8 +445,3 @@ Set for each program in the fragment; to be measured:
   ([RFC 0037](0037-apps-and-the-system-ui.md)); or the app's build puts
   them into its code, from the same manifest, and the helper takes them
   from there.
-- **How deep the JSON reader's path goes,** which sizes the memory it
-  holds. Options: one depth for every program, such as 8 levels, a
-  constant of the library like the key's and value's sizes; or a depth
-  each program sets at build time, in its fragment. Either way, set
-  from the replies the first apps read, then measured.
