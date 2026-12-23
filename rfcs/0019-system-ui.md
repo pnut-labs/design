@@ -134,7 +134,7 @@ chord means on screen is the system UI's, the same in every app. Input
 | **Function keys,** three | the options, the primary action, back, left to right |
 | **Function keys,** two | the options, back; the primary action is the steering's (below) |
 | **Alt and Enter** | the options, in a text field too |
-| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board with a typed line, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
+| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 
 - **A chord counts the modifier in effect,** however it came to be: held,
   tapped before the key, or locked.
@@ -164,9 +164,10 @@ UI suggests this map; a device's description may name its own instead
 - **Backspace only deletes** while typing, even in an empty field: held,
   it would otherwise delete the text and then leave the screen.
 - **A Board's typed line** (RFC 0037) is a text field that keeps the
-  keys while the board is shown and its cursor hidden: W, A, S, D, Q and
-  E type, Find held with W, A, S or D moves the board's cursor, and
-  letters choose no option. It ignores the keyboard's language: each
+  keys while the board is shown and its cursor hidden, though the owner
+  counts as typing only while it holds text. W, A, S, D, Q and E type,
+  Find held with W, A, S or D moves the board's cursor, and letters
+  choose no option. It ignores the keyboard's language: each
   letter key types its Latin letter, never the digit printed on it, and
   a digit or "-" is typed as in any text field (with Alt on the first
   device's keyboard, where they are printed on letter keys). The chord

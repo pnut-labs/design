@@ -317,7 +317,7 @@ without breaking older readers.
 | **Intents it handles** | each verb and type, with the action that handles it |
 | **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reasons, as a permission's |
 | **What it offers the system** | a messaging transport (Messages), widgets, notification channels; what they show is designed in the system UI's and Notifications' RFCs |
-| **Pictures** | the picture sets its Boards draw ([RFC 0037](0037-apps-and-the-system-ui.md)): each a name, its file (one strip of square cells), the cell's size in pixels, and a letter for each cell |
+| **Pictures** | the picture sets its Boards draw ([RFC 0037](0037-apps-and-the-system-ui.md)): each a name, its file (one strip of square cells), the cell's size in pixels, a letter for each cell, and whether the set keeps its colours in a dark theme |
 | **Settings** | the schema: keys, types, defaults, ranges or choices, labels, groups. Settings stores the values; the screens that show them are designed with the system UI |
 
 **Text is translated.** Every name, label and reason in the manifest is a

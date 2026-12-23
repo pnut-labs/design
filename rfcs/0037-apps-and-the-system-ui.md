@@ -273,7 +273,8 @@ by hand (below, Sends nobody pressed for).
   UI moves nothing on its own. W, A, S and D, or a swipe, is a move, sent
   to the app, a key held one move; the app answers each with an Update of
   the grid, at most one unanswered, and a move made meanwhile is sent once
-  that comes. The app owes that answer (below, Failures); a move still
+  that comes. The app owes that answer (below, Failures), until it opens
+  a sheet or another screen, which ends it as on a Board; a move still
   waiting is dropped when a Board's are (below). Only the cells that
   changed are redrawn, so a move costs one partial refresh. A tap on a
   cell sends it, and the app need not answer; an option's letter typed on
@@ -356,14 +357,16 @@ by hand (below, Sends nobody pressed for).
     drawn and moved at once, in the key's redraw, so no key is lost, and
     told to the app, which may answer with an Update (the line's words).
     Only its newest place is told: one not sent yet gives way to the
-    next, and none waits with the squares chosen (below). A Board with a
-    line opens with the cursor hidden and the line taking the keys;
-    Space shows the cursor and hides it again. W, A, S and D move it, a
-    held key repeating. While the line takes the keys (below), Find held
-    with W, A, S or D moves it, as Find steers in any field. Arrow keys,
-    a navigation's or a trackball move it where the device has them.
-    Enter or E chooses its square, as a tap on the square does (below).
-    A tap hides it.
+    next, and none waits with the squares chosen (below). **Space shows
+    the cursor and hides it again,** on every Board: while it is hidden,
+    Enter and E are the app's own action (the middle softkey's), which a
+    device with two function keys and no touch has no other key for. A
+    Board with a typed line (below) opens with it hidden, the line
+    taking the keys. W, A, S and D move it, a held key repeating. While
+    the line takes the keys, Find held with W, A, S or D moves it, as
+    Find steers in any field. Arrow keys, a navigation's or a trackball
+    move it where the device has them. Enter or E chooses its square, as
+    a tap on the square does (below). A tap hides it.
   - **Squares chosen, and drags:** a square chosen, by a tap or with the
     cursor, is sent as chosen. While the app marks a square picked up
     (the double frame, on one square at most), any other square chosen,
@@ -387,15 +390,18 @@ by hand (below, Sends nobody pressed for).
     serial.
   - **Those waiting are dropped** once the board they were chosen for is
     no longer in view: when the app opens a sheet (a promotion's Choice)
-    or shows another screen, and when "Waiting for *app*…" shows, after
-    3 s without the answer. A Text of the line still waiting (below) is
-    dropped too. A sheet or another screen also ends the answer owed,
-    whether it names the serial or not: the other side may resign while
-    a tap is on its way. So does a Show of the Board that names none,
-    such as the one that answers Shown.
+    or shows another screen, when an answer gives the board other rows
+    or columns, and when "Waiting for *app*…" shows, after 3 s without
+    the answer. A Text of the line still waiting (below) is dropped too.
+    A sheet or another screen also ends the answer owed, whether it
+    names the serial or not: the other side may resign while a tap is on
+    its way. So does a Show of the Board that names none, such as the
+    one that answers Shown.
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
-    down; below, Back). While the line holds text, it reads Clear.
+    down; below, Back). Any Update of the board that does not name the
+    square told answers it; that square stays owed its own answer. While
+    the line holds text, the softkey reads Clear.
   - **An Update** redraws only what changed: squares, marks, labels, the
     line, the tag. So a move is one partial refresh, with everything it
     changed. A Board adds no refresh field of its own, and none for a
@@ -419,10 +425,19 @@ by hand (below, Sends nobody pressed for).
   the line; a submitted Text waits for that answer too, in place of a
   live one waiting. Backspace deletes; Alt and Backspace, tapped,
   clears the line, and held goes Home, as on a Readout's line. While a
-  Board has a line, letters choose no option, and Space shows or hides
-  the cursor; with the cursor hidden, the line has the keys, and W, A,
-  S, D, Q and E type. The options open with the options softkey, or Alt
-  and Enter, and their letters work inside the open menu.
+  Board has a line, letters choose no option; with the cursor hidden,
+  the line has the keys, and W, A, S, D, Q and E type. The options open
+  with the options softkey, or Alt and Enter, and their letters work
+  inside the open menu.
+  - **The app takes a text off the line** once it is done with it (a
+    move played): its answer names the Text's serial and says so
+    (`clear`). What was typed since stays; a text the owner has cut into
+    since goes, all of it. After a sheet that ended the answer owed
+    (what to promote to), the next board may still name that serial. A
+    text the app cannot use stays, for the owner to mend.
+  - **A Board shown anew has an empty line,** after another screen of the
+    app's or after Home, and no event says so: the app forgets what was
+    typed when it answers Shown.
 - **Pictures** for a Board come from the app. It names its picture sets
   in its manifest ([RFC 0008](0008-runtime.md)): each a name, one file
   in the app's folder, a strip of square cells, a letter for each cell,
@@ -435,9 +450,14 @@ by hand (below, Sends nobody pressed for).
   files are in `/usr/lib/apps/<id>`, read-only
   ([RFC 0010](0010-file-layout.md)).
   - **On another screen,** the system UI scales the pixel art by whole
-    numbers only: the largest of 1×, 2× and 3× that fits, centred. On an
-    LCD, paper and ink take the theme's colours. A canvas, when it
-    comes, draws the same sets by the same rule.
+    numbers only: the largest of 1×, 2× and 3× that fits, centred. A
+    canvas, when it comes, draws the same sets by the same rule.
+  - **On a colour screen, paper and ink take the theme's colours,** so a
+    dark theme turns a light piece dark. A set whose colours have a
+    meaning (White's pieces and Black's) is marked in the manifest *keep
+    these colours*: a Board that draws it stays light, its squares and
+    marks too, while the rest of the screen goes dark. On e-paper the
+    mark changes nothing.
   - **The manifest** grows by about 0.1 KB for each set. Today's built
     manifest is at most about 1.4 KB of the 2 KB the system UI reads; to
     be measured again with the entries of the first amendment (hosts,
@@ -452,7 +472,11 @@ by hand (below, Sends nobody pressed for).
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
   cancels it, as on any sheet. The system UI writes the app's name in
   the sheet's heading, and the app cannot remove it, so the sheet is
-  told apart from the system's own. The answers come with the Board's
+  told apart from the system's own. One answer is focused as it opens,
+  the first or the one the app names: unlike a permission's sheet, it
+  asks only for the app that sent it. As on a permission's sheet, a new
+  one takes no key at first, Back neither (RFC 0019); shown again with
+  nothing changed, it is not new. The answers come with the Board's
   catalogue level, though they are new fields: an older system UI would
   skip them and draw a plain Confirm, which may lose an answer. So an
   app sends them only to a system UI that announces that level
@@ -805,6 +829,7 @@ too:
 | Failure | What the system UI does |
 |---|---|
 | **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **No memory for a Show** | it is refused, and the screen before it stays |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
@@ -1040,6 +1065,15 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
 - **Picture sets of the system's,** built in as the icons are. Nothing
   for an app to ship, but the system would carry pictures for games it
   does not run; an app ships its own.
+- **Every set in the theme's colours,** none kept. One rule, but in a
+  dark theme White's pieces look black.
+- **A dark board with the sides kept right.** Nothing light on a dark
+  screen, but the system would have to know which picture is whose.
+- **Back on a Board with a serial of its own,** which the answer names.
+  Exact, but an app that sends boards all the time would still be taken
+  for hung if it forgot it once.
+- **A Board's typed line kept over Home.** Nothing typed again, but the
+  text would come back beside a board that may have changed.
 - **A set for each screen size,** in place of whole-number scaling.
   Sharper on a screen of another size, but more for an app to draw and
   for its manifest to hold. It can join later without changing apps.
