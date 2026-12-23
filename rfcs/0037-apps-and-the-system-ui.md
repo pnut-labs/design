@@ -62,7 +62,7 @@ Failures).
 |---|---|
 | **Open** | the first message: the app's id, the catalogue level it was built for, what it can do (a canvas, images) |
 | **Show** | a whole screen: an id the app chooses, a template, its content, the focused item, the header's tag; or a sheet over the screen |
-| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, in place, a chart too; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line; a Board's squares, marks, labels and line |
+| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, headline or chart, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line; a Board's squares, marks, labels and line |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
 | **Text** | a long text block for an Editor, written down in chunks |
 | **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
@@ -106,11 +106,11 @@ back. A block or a field it does not know, inside a template it knows,
 is mostly skipped as the message is decoded, and the rest is drawn: a
 Detail without its headline, a value left empty. Two cases are answered
 `invalid` instead: a Show whose focus names a block it does not know (a
-chart), and an Update whose change it does not know (a chart's, the
-header's tag). So an app reads the level in Welcome before it sends a
-newer block, and below that level sends the same content in older ones,
-as text in a Detail's items. Icons are numbered apart (below,
-Templates).
+chart), and an Update whose change it does not know (a headline's, a
+chart's, the header's tag). So an app reads the level in Welcome before
+it sends a newer block, and below that level sends the same content in
+older ones, as text in a Detail's items. Icons are numbered apart
+(below, Templates).
 
 ### The life cycle
 
@@ -285,7 +285,11 @@ by hand (below, Sends nobody pressed for).
   system's set at 44 px, a large value (text, or a typed value: a
   measure, a number with its unit, a time, a duration; below, Languages
   and formats), a bold line under it, and up to 3 lines of text. One per
-  Detail; it takes no focus and sends nothing.
+  Detail; it takes no focus and sends nothing. An Update replaces it in
+  place, all of it: the focus, the scroll, an open menu or sheet and the
+  chart's window stay, so a new forecast does not disturb an owner who
+  is reading or choosing. A Detail shown without a headline gets one
+  only with a new Show.
 - **A chart** is new too: a block of a Detail's own, a line, bars or
   both, over time, for a forecast's hours, the battery's history, data
   used. It has an id, takes the focus as an item does, and is replaced
@@ -300,14 +304,21 @@ by hand (below, Sends nobody pressed for).
     one kind of typed value (a measure, a number with its unit, a size:
     below, Languages and formats), so the system UI writes their scale
     in the owner's units.
-  - **What it draws:** the axis labelled with times in the owner's
-    clock, the days the window spans named above it, a dotted line where
-    a day starts and a dot at now, and the app's few words at its top
-    right (where the data comes from). Under it come up to 3 notes for
-    the window shown, each a label over a value, drawn as the Detail's
-    items are. At most two windows have notes, so 6 in all: what fits
-    one message beside 12 items and a headline (below). A window without
-    notes shows none.
+  - **What it draws:** the axis labelled with times, the days the window
+    spans named above it, a dotted line where a day starts and a dot at
+    now, and the app's few words at its top right (where the data comes
+    from). Under it come up to 3 notes for the window shown, each a
+    label over a value, drawn as the Detail's items are. At most two
+    windows have notes, so 6 in all: what fits one message beside 12
+    items and a headline (below). A window without notes shows none.
+  - **Whose clock:** every time and day it writes is in the phone's
+    clock, unless the app names another place's: by its time zone's name
+    ("Asia/Kathmandu"), whose clock changes it then follows, or by an
+    offset from UTC. A day starts at midnight there; the dot at now does
+    not move. A zone the phone does not know is refused (`invalid`). The
+    system UI does not write whose clock it is: an app that names
+    another says so in its own words ("Times at Sample Ridge"), or the
+    owner reads them as the phone's.
   - **Its keys:** focused, A and D, or a tap on its left or right half,
     move the window back or on by its length, never past the first or
     the last. The system UI swaps the points and the notes at once, in
@@ -483,18 +494,19 @@ by hand (below, Sends nobody pressed for).
   (Versions, above), and they are built with the Board or before it.
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
-  3; Editor, Readout and Month with 4; Grid with 5. Day is not built
-  yet, so it has no level. A Detail's level, the item Update and
-  `submitted` are new fields, so they raise no level (Versions, above);
-  a Confirm's answers are too, but come with the Board's (above). The
-  levels follow the order in which the parts are built: a new template
-  or block takes the next level when its code is merged, parts built
-  together share one, and the numbers here follow the code. The
-  headline, the chart, the header's tag, the Board and the
-  Conversation's quiet notice are not built yet, so they have none. A
-  typed measure is a new member of a
-  value, so by the rule it raises no level, and an older system UI
-  draws such a value empty (Open questions).
+  3; Editor, Readout and Month with 4; Grid with 5; the headline, the
+  chart and the header's tag with 6. A headline's Update and a chart's
+  clock join level 6 rather than take one of their own, since no release
+  has it yet. Day is not built yet, so it has no level. A Detail's
+  level, the item Update and `submitted` are new fields, so they raise
+  no level (Versions, above); a Confirm's answers are too, but come with
+  the Board's (above). The levels follow the order in which the parts
+  are built: a new template or block takes the next level when its code
+  is merged, parts built together share one, and the numbers here follow
+  the code. The Board's code is not merged yet, and the Conversation's
+  quiet notice is not built, so they have none. A typed measure is a new
+  member of a value, so by the rule it raises no level, and an older
+  system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
   with an image), and the canvas. A picture is larger than a message
   (below), so they come with shared memory (RFC 0005). A Board's
@@ -1053,6 +1065,12 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   memory (above), and each app would draw its own axes and handle the
   keys. A chart block costs part of one message and no drawing in the
   app; if the canvas comes, a chart may move to it.
+- **A headline changed only by a new Show.** Nothing new, but a Show
+  closes an open menu and may move the focus: a forecast that arrives
+  while the owner chooses would make Enter open the wrong row.
+- **The system UI writing whose clock a chart is in.** No app could
+  forget it, but a zone is named after one large city, and only the app
+  knows what its place is called.
 - **A headline above a List.** A List's page is fixed at six rows, so a
   block above it would change the size of every page; a Detail scrolls
   items of any height.
