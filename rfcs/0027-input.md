@@ -175,6 +175,9 @@ and taps cannot be injected.
   developer's commands ([RFC 0030](0030-telephony.md),
   [RFC 0029](0029-messages.md)). A script run in the shell can type
   them too; they never dial.
+- **`notify answer` allows no app anything:** it refuses an app its
+  notifications, or has the owner asked again. Notifications takes Allow
+  and Allow quietly from the system UI alone.
 
 ## Rules it follows
 
@@ -210,7 +213,12 @@ and taps cannot be injected.
 - **On e-paper,** every key is a redraw; repeat and fast typing depend on
   gathering them.
 - **A test driven from the shell cannot allow a permission:** a person
-  allows it first, or the test starts with the answer kept.
+  allows it first, or the test starts with the answer kept. A developer
+  can still write the kept answer itself, a setting (`settings set`) or a
+  file: the shell has full rights
+  ([RFC 0012](0012-developer-access.md)). These rules keep a script from
+  answering the sheet for the owner; they do not guard the phone against
+  its developer.
 
 ## Open questions
 

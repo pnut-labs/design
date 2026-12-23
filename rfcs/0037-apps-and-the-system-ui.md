@@ -486,10 +486,9 @@ by hand (below, Sends nobody pressed for).
     these colours*: a Board that draws it stays light, its squares and
     marks too, while the rest of the screen goes dark. On e-paper the
     mark changes nothing.
-  - **The manifest** grows by about 0.1 KB for each set. Today's built
-    manifest is at most about 1.4 KB of the 2 KB the system UI reads; to
-    be measured again with the entries of the first amendment (hosts,
-    location, schedules).
+  - **The manifest** grows by about 0.1 KB for each set. The system UI
+    reads one as long as the format allows: 2.7 KB with 8 hosts and the
+    reasons as lists, before the picture sets.
 - **A Confirm with answers,** for any app: a sheet with a heading, a
   body and up to three answers (a game's invitation: Accept, Decline,
   Later; a calendar's). Each answer has the letter the app gives it,
@@ -1176,8 +1175,8 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   multiple of a picture's cell.
 - **A Board's line sends a message at each key,** and the app answers
   each; one unanswered at a time keeps it bounded.
-- **Picture sets take manifest room:** about 0.1 KB for each set, of
-  the 2 KB the system UI reads.
+- **Picture sets make manifests longer:** about 0.1 KB for each set,
+  which the system UI reads into memory whole each time it needs one.
 - **The quiet notice in a Conversation's Show:** the largest Show is a
   Conversation's, with about 110 bytes left of a message; the notice
   stands in for the composer, and its size is to be measured against
@@ -1185,10 +1184,10 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
 - **Sends armed by hand** go out while nobody presses a key: each is
   shown and stopped where it was armed, and an exchange is bounded by
   the app's hourly cap.
-- **Reasons as lists take manifest room:** about 0.13 KB for each
-  permission with 3 of them, also of the 2 KB the system UI reads, and
-  the internet's up to 8 hosts take more; to be measured with the
-  picture sets.
+- **Reasons as lists make them longer too:** about 0.13 KB for each
+  permission with 3 of them, and up to 0.5 KB for the internet's 8 hosts.
+  The longest a manifest can be is 2.7 KB, measured on the built format;
+  the longest of today's apps is under 0.3 KB.
 
 ## Open questions
 

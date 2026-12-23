@@ -75,6 +75,12 @@ use changes, or costs money, so they can wait for Wi-Fi.
   refuses a connection anywhere else. Native apps name them too, and the
   library's fetch helper keeps to them (below); whether and how they are
   enforced is open (Open questions).
+- **A host is a domain's name and nothing else:** lowercase letters,
+  digits and hyphens, in at least two labels parted by dots; or "any",
+  alone. The SDK's tool refuses anything else, and the system UI checks
+  again before it asks, since a name goes on the sheet and into the file
+  of answers. An app whose manifest has anything else there is never
+  asked about, and does not get the internet.
 - **The sheet names the hosts that fit,** each whole, and always says
   how many it leaves out: "and 3 more", with the letter H beside it. H
   opens a list of all of them, from where Back returns to the sheet with
@@ -86,8 +92,8 @@ use changes, or costs money, so they can wait for Wi-Fi.
   one, so every host can be read there at any time. For "any", the sheet
   says that it is any site.
 - **A host that an update adds is asked about again, if the owner had
-  allowed the app the internet:** that Allow is for the hosts the
-  manifest named then. With a new one it no longer counts, and the
+  allowed the app the internet:** that Allow is for the hosts its sheet
+  had, named or only counted. With a new one it no longer counts, and the
   question comes again, with the new list, before the app's next
   request. After Don't allow nothing is asked: the refusal covers the
   new host too, and the owner can change it in Settings. An update that
