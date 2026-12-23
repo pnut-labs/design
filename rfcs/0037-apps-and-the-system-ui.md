@@ -936,7 +936,7 @@ them, for installed native apps.
 | A new Confirm with answers takes no key | until drawn, and 0.5 s more |
 | A headline per Detail; its lines of text | 1; 3 |
 | A chart per Detail; its points; its notes | 1; 48; 3 per window, in at most two windows, so 6 in all |
-| A chart's own clock: a zone's name; an offset | 39 bytes; UTC−12 to UTC+14 |
+| A chart's own clock: a zone's name; an offset | 39 bytes; UTC−12 to UTC+14, in whole quarters of an hour |
 | The header's tag | 16 bytes of text, a time, or both |
 | A row's tag | 3 letters |
 | Icon sizes | 11 to 20 px, and 44 px |
