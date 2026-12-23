@@ -57,8 +57,8 @@ loop ([RFC 0023](0023-service-library.md)):
   UI's (RFC 0019); what is printed on the keys stays the driver's
   (RFC 0024).
 
-The moments of key presses, not which keys, are also mixed into the
-system's random numbers (RFC 0023, Crypto).
+The moments of key presses and touches, not which keys, are also mixed
+into the system's random numbers (RFC 0023, Crypto).
 
 ### The kinds of input
 

@@ -64,10 +64,10 @@ for it (a setting, below):
 - **The owner's choice,** `radio.lora.app`, names the program the radio
   goes to, by its id (a mesh provider today: `org.pnut.mesh.mc`), or is
   `off`. Settings › LoRa writes it, with a row each for MeshCore,
-  Meshtastic and Off, and one for each other program with `radio.lora`,
-  such as a raw LoRa or LoRaWAN app. The owner chooses there only: no
-  app raises a sheet for it. The setting is public, so the mesh layer
-  and the providers read it.
+  Meshtastic and Off, and one for each other program with `radio.lora`
+  that is no part of the system, such as a raw LoRa or LoRaWAN app. The
+  owner chooses there only: no app raises a sheet for it. The setting is
+  public, so the mesh layer and the providers read it.
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
@@ -100,7 +100,7 @@ Radio checks every packet before it is sent:
   length and configuration, counted per sub-band over the last hour. A
   packet over the sub-band's share is refused, with the seconds until it
   would fit (the error's `wait_s`, RFC 0023). The count is kept in memory
-  only: after a restart, which is rare, it starts at zero.
+  only: after a restart it starts at zero.
 
 The band plans (EU868 first; others as devices for them come) are a
 table in Radio, by name. The region is a setting, and **starts unset:**
@@ -122,9 +122,9 @@ to 4 s, as MeshCore does. When the channel is still busy after that,
 nothing is sent: Radio refuses the send as busy, and never sends it
 later by itself. Every protocol gets the check, with nothing to write.
 
-Until the LoRa driver can look whether somebody is sending, a build sends
-without the look, and says so in its log. The driver's part comes before
-any mesh program sends.
+Until the LoRa driver can check whether somebody is sending, a build
+sends without the check, and says so in its log. The driver's part comes
+before any mesh program sends.
 
 What follows a refusal is the caller's. On a mesh (RFC 0039), a message
 that did not go out is marked "Radio busy" in Messages, to be sent again

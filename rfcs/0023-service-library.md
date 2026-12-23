@@ -372,12 +372,12 @@ random bytes (`pnut_random()`): the chip's generator, with more mixed in.
   is all that feeds it.
 - **At start-up,** the ADC's noise source gives the first seed, before
   any key is made.
-- **While the phone is used,** movement, from the motion sensor
-  ([RFC 0036](0036-motion.md)), and the moments of key presses
-  ([RFC 0027](0027-input.md)) are mixed in.
+- **While the phone is used,** movement, whenever the motion sensor is on
+  ([RFC 0036](0036-motion.md)), and the moments of key presses and
+  touches ([RFC 0027](0027-input.md)) are mixed in.
 - **Mixed in, never instead:** none of this replaces the generator. A
-  phone lying still, or one without a motion sensor, makes keys all the
-  same, and a source that fails, or that somebody can foresee, takes
+  phone lying still, or one without a motion sensor, still makes its
+  keys, and a source that fails, or that somebody can foresee, takes
   nothing away.
 - **More for one key:** before the owner's mesh identity is made, the
   phone also asks them to shake it (RFC 0039).
@@ -534,8 +534,8 @@ Set for each program in the fragment; to be measured:
   build that links it.
 - **A sealed key file is only as safe as its secret,** weak until
   Security.
-- **Movement for random numbers costs current:** the motion sensor is
-  read while the phone is used; to be measured.
+- **How much randomness movement gives is not known:** nobody can
+  measure it on the device, so nothing counts on it.
 
 ## Open questions
 

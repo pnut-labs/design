@@ -60,8 +60,8 @@ does not know.
 
 Each setting carries its default, a label and a group, translated
 ([RFC 0017](0017-i18n.md)), and may be marked **public** (below). A
-secret that seals a key file is marked so, since a reset keeps it (Reset
-and backup).
+secret that seals a key file is marked so in its schema, since a reset
+keeps it (Reset and backup).
 
 | Owner | Registers | When |
 |---|---|---|
@@ -185,7 +185,7 @@ build this check keeps the rules; it keeps no native code out
 - **A reset keeps the secret that seals a key file** (above, Many keys,
   one secret), since every key in the file would be lost with it. So
   resetting the mesh's settings keeps the mesh identity: only Erase
-  everything, the factory reset, and New identity
+  everything (the factory reset) and New identity
   ([RFC 0039](0039-mesh.md)) remove it. Any other secret, a Wi-Fi
   passphrase for one, goes with the reset.
 - **Backup and restore,** to external storage or a computer, is a later

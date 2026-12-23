@@ -272,6 +272,8 @@ The system UI draws, with the same building blocks:
   built-in mesh provider's among them; an installed mesh provider has
   no settings screen until then;
 - the **store** (RFC 0009);
+- **Diagnostics,** which may open the LoRa radio while LoRa is off
+  (RFC 0034);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
   memory card ([RFC 0010](0010-file-layout.md)), shaking the phone
