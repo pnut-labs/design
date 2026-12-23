@@ -505,8 +505,9 @@ by hand (below, Sends nobody pressed for).
     typed, or the Backspace that mends it, would otherwise answer an
     invitation nobody has seen. The same sheet shown again, no text,
     answer or focus of it changed, is not new and is left as it is, so
-    an app that shows its state whole does not keep its answers from
-    being given.
+    an app that repeats it does not keep its answers from being given. A
+    Show of the screen beneath closes it, as any sheet, so one shown
+    after that is new; an Update of that screen leaves it open.
   - **The answers come with the Board's catalogue level,** though they
     are new fields: an older system UI would skip them and draw a plain
     Confirm, which may lose an answer. So an app sends them only to a
