@@ -392,6 +392,9 @@ by hand (below, Sends nobody pressed for).
     takes the keys; with text in the line, Enter submits that. So on a
     device with two function keys and no touch, the action is reached
     with Space, then Enter.
+  - **Without an action of the app's,** the middle softkey reads
+    "Select" and chooses the cursor's square, as Enter does. The label
+    goes while the cursor is hidden, when neither does anything.
   - **Squares chosen, and drags:** a square chosen, by a tap or with the
     cursor, is sent as chosen. While the app marks a square picked up
     (the double frame, on one square at most), any other square chosen,

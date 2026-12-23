@@ -89,6 +89,9 @@ are on.
   - an option, and a value or a text submitted, Calculator's Enter too;
   - a template's middle action, such as a stopwatch's Lap;
   - a Grid's cell chosen, and a Month's date chosen.
+
+  An option or a middle action counts while a piece is picked up too: it
+  is the owner's own action, and the piece stays picked up.
 - **What does not count:** a piece picked up, changed for another, or
   put down with Back; a move, a square or a cell whose answer changes
   nothing, such as a square where nothing can be played, or changes only

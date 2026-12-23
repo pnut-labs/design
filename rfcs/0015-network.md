@@ -79,9 +79,12 @@ use changes, or costs money, so they can wait for Wi-Fi.
   how many it leaves out: "and 3 more", with the letter H beside it. H
   opens a list of all of them, from where Back returns to the sheet with
   nothing answered (RFC 0019). So the owner knows that there are others,
-  and can read them before answering. The sheet opened from Settings is
-  the same one, so every host can be read there at any time. For "any",
-  the sheet says that it is any site.
+  and can read them before answering. They come in the manifest's order,
+  but where the sheet asks again because an update added some (below):
+  there the added ones come first, on the sheet and in H's list, since
+  the question is about them. The sheet opened from Settings is the same
+  one, so every host can be read there at any time. For "any", the sheet
+  says that it is any site.
 - **A host that an update adds is asked about again, if the owner had
   allowed the app the internet:** that Allow is for the hosts the
   manifest named then. With a new one it no longer counts, and the
@@ -155,6 +158,9 @@ measured:
 
 ## Alternatives
 
+- **The hosts always in the manifest's order on the sheet.** Simpler,
+  but after an update the new one, which the question is about, could be
+  among those only counted.
 - **The runtime carrying apps' traffic** in its own event loop. One step
   fewer, but TLS handshakes are heavy, and the runtime has one worker,
   shared with every app.
@@ -196,10 +202,6 @@ measured:
 
 ## Open questions
 
-- **Which hosts the sheet names, when not all fit.** Options: the first
-  ones in the manifest, whose order is the app's; or, when an update
-  added some, those first, since the question is about them: in the
-  manifest's order, a new host may be among those only counted.
 - **Whether and how native apps' hosts are enforced, and their
   connections logged:** native apps use sockets directly (above), so
   only the fetch helper keeps to their hosts, and Network logs none of
