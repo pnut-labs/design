@@ -156,15 +156,15 @@ and taps cannot be injected.
   being drawn.
 - **A marked key never calls, answers, sends tones, holds, sends an SMS,
   submits the SIM's PIN or PUK, or allows an app anything.** The system
-  UI's own screens refuse
-  it, and apps refuse an event that is not by hand (RFC 0037). On a call
-  screen a marked key may end or decline the call, step the call's
-  volume, move the focus over its tiles, and hide the keypad or close
-  the Call ended screen. It never answers, opens the keypad, sends a
-  tone, mutes or holds. On a permission's sheet
-  ([RFC 0019](0019-system-ui.md)) it may highlight an answer, choose
-  Don't allow, or go Back; Allow, and notifications' Allow quietly, take
-  a person's own key or tap.
+  UI's own screens refuse it, and apps refuse an event that is not by
+  hand (RFC 0037). On a call screen a marked key may end or decline the
+  call, step the call's volume, move the focus over its tiles, and hide
+  the keypad or close the Call ended screen. It never answers, opens the
+  keypad, sends a tone, mutes or holds. On a permission's sheet
+  ([RFC 0019](0019-system-ui.md)) it may choose Don't allow by its
+  letter, or go Back. It highlights no answer, since a person's Enter
+  after it would then choose one; Allow, and notifications' Allow
+  quietly, take a person's own key or tap.
 - So no key a script, test or agent types can make the device call or
   send anything, or allow an app anything, whatever screen is in front.
 - **The shell's own commands are not keys.** `telephony answer` and

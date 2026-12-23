@@ -71,13 +71,15 @@ use changes, or costs money, so they can wait for Wi-Fi.
   plays a stream asks too, though Audio fetches it
   ([RFC 0032](0032-audio.md)): the Radio app, for one.
 - **The hosts an app talks to** are named in its manifest, as domains
-  (a domain covers the names under it), or "any". The sheet shows them,
-  and Network refuses a connection anywhere else. When they do not all
-  fit, the sheet an app's ask brings names as many as do, each whole,
-  and counts the rest ("and 3 more"); opened from Settings, it lists
-  every host the app may use. Native apps name them too: the sheet shows
-  them, and the library's fetch helper keeps to them (below); whether
-  and how they are enforced is open (Open questions).
+  (a domain covers the names under it), or "any". Network refuses a
+  connection anywhere else. Native apps name them too, and the library's
+  fetch helper keeps to them (below); whether and how they are enforced
+  is open (Open questions).
+- **The sheet names every host,** each whole, the one opened from
+  Settings too, so none is allowed unseen. An app names at most 4, of
+  100 characters together: what the sheet has room for. One that needs
+  more asks for "any", and the sheet says that it is any site (Open
+  questions).
 - **A host that an update adds is asked about again:** the owner's Allow
   is for the hosts the sheet had then. With a new one it no longer
   counts, and the question comes again, with the new list, before the
@@ -180,6 +182,11 @@ measured:
 
 ## Open questions
 
+- **More than 4 hosts for one app.** Options: no, as above, so the owner
+  always sees every host, and an app that needs more asks for "any"; or
+  up to 8, the sheet naming those that fit and counting the rest ("and 3
+  more"), with a key that lists them all: the owner could then allow a
+  host without seeing it.
 - **A host added after Don't allow:** whether an update that adds one
   asks again then too. Options: no, the refusal covers every host, as a
   refused permission is not asked for again (RFC 0009); or yes, since

@@ -246,7 +246,7 @@ first needed**:
   manifest names, on the same sheets, such as the Internet
   ([RFC 0015](0015-network.md)) and location
   ([RFC 0035](0035-location.md)): the owner consents, and sees what each
-  app asks for. They ask through their connection to the system UI
+  app asks for. They ask with Ask, a message to the system UI
   ([RFC 0037](0037-apps-and-the-system-ui.md), Permissions), which keeps
   the answers itself, in `/var/lib/ui`, until Packages keeps every app's
   grants. Whether and how the answers are enforced is open (the Open

@@ -309,9 +309,9 @@ without breaking older readers.
 
 | Part | What it holds |
 |---|---|
-| **Identity** | the id, in reverse-DNS form (`org.example.mesh`); the name and description; the version shown, and a version number that only goes up; the publisher; the icon |
+| **Identity** | the id, in reverse-DNS form (`org.example.mesh`); the name, at most 32 bytes, and description; the version shown, and a version number that only goes up; the publisher; the icon |
 | **Code** | the module; the host API level; the memory it asks for: the most it will use, like Java's `-Xmx` (the SDK's tool writes the same maximum into the module); for a native app, the firmware build it was made for ([RFC 0009](0009-packages.md)) |
-| **Permissions** | each, posting notifications too, with a list of the app's reasons, up to 3 of up to 40 characters each (a guess), shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)); the Internet's with the hosts the app talks to ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
+| **Permissions** | each, posting notifications too, with the app's reasons, 1 to 3, shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)). A reason finishes the system's sentence, so it starts with a small letter and has no full stop and no line break; it is at most 40 characters in English, and a longer translation wraps or is cut. The SDK's tool refuses a permission named without a reason. The Internet's with the hosts the app talks to ([RFC 0015](0015-network.md) has their limits); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
 | **Hardware** | what it **needs**: without it the app is not installed and does not start (a mesh app without a LoRa radio); what it **can use**: without it the app runs with that part off, and asks the runtime what is present (a music player without a network). Names come from Board's description |
 | **Actions** | each with its id, label and export, and whether other apps may call it |
 | **Intents it handles** | each verb and type, with the action that handles it |

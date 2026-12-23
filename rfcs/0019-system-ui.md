@@ -140,9 +140,9 @@ chord means on screen is the system UI's, the same in every app. Input
 | Keys | Meaning |
 |---|---|
 | **Function keys,** three | the options, the primary action, back, left to right |
-| **Function keys,** two | the options, back; the primary action is the steering's (below) |
+| **Function keys,** two | the options, back; the primary action is the steering's (below); on a Board, whose cursor has Enter and E, once Space has hidden the cursor |
 | **Alt and Enter** | the options, in a text field too |
-| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
+| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board, with a typed line or without, either hides or shows the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 
 - **A chord counts the modifier in effect,** however it came to be: held,
   tapped before the key, or locked.
@@ -261,8 +261,8 @@ The system UI draws, with the same building blocks:
   in a field, a banner waits until they leave it, but for one marked to
   break through (RFC 0020). While any share of the device's position
   runs, the system's or one an app armed (RFC 0039), the status bar
-  shows the sharing icon, a solid place pin with a wave: first in the
-  header, before its other icons, and never left out for want of room;
+  shows the sharing icon, a solid place pin with a wave: first there,
+  before the other icons, and never left out for want of room;
 - **Settings,** including every app's settings, drawn from their schemas
   (RFC 0008). Until screens are drawn from schemas, the system's own
   pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
@@ -289,22 +289,33 @@ own. All of them follow the same rules:
 
 - **What it says,** from the top: a heading in capitals, PERMISSION; one
   sentence, "Weather wants to use the internet for:"; the app's reasons,
-  a bullet each ("The forecast", "Finding a place by name"); the
-  system's own lines for that permission, such as the hosts or how
-  precise a position is; and the answers. The app writes the bullets and
-  nothing else, in its manifest ([RFC 0008](0008-runtime.md)). On a
-  sheet too tall for the screen they are cut first; the system's words
-  are always whole.
+  a bullet each ("fetching the forecast", "finding a place by name");
+  the system's own lines for that permission, such as the hosts or how
+  rough a position is; and the answers.
+- **Whose words they are:** the app writes the bullets and nothing else,
+  in its manifest ([RFC 0008](0008-runtime.md)). Each line of a reason
+  has its bullet or is indented under it; the system's lines never are.
+  The app's name in the sentence is the manifest's, drawn as every name
+  is: a character that is invisible, or a letter that would pass for a
+  Latin one, shows as its bytes.
+- **Too tall for the screen,** the sheet first covers the app's title,
+  up to the status bar. Then the reasons give way: the last one that
+  takes more than a line is cut to one, with "…", then the one before
+  it; then the last is left out, then the second. The first always
+  stays. The system's words are never cut, the hosts neither: if they
+  cannot all fit, no sheet comes, and the app does not get the
+  permission.
 - **The answers** are Allow, Y, and Don't allow, N; notifications have a
   third (RFC 0020).
-- **No answer is highlighted when a sheet opens,** and Enter and the
-  middle softkey do nothing until one is, by a steering key. An answer's
-  letter, or a tap on it, answers at once.
+- **No answer is highlighted when a sheet opens,** and Enter, E and the
+  middle softkey do nothing until one is. The first step down highlights
+  the top answer, the first step up the bottom one. An answer's letter,
+  or a tap on it, answers at once, as soon as the sheet takes keys.
 - **A new sheet takes no key and no tap at first,** Back neither, until
   the screen has shown it for 0.5 s: so one meant for the screen beneath
   never answers it.
-- **Only a person allows:** a key from the developer's shell cannot
-  ([RFC 0027](0027-input.md)).
+- **Only a person allows:** a key from the developer's shell cannot, nor
+  can it highlight an answer ([RFC 0027](0027-input.md)).
 - **When it comes:** an app asks just before it first needs the
   permission, not as it opens (RFC 0037, Permissions), and the sheet
   comes over that app's own screen; notifications', which a first post
@@ -314,15 +325,16 @@ own. All of them follow the same rules:
   text). A Busy asks nothing, and does not hold it back. One sheet comes
   at a time.
 - **Allow and Don't allow are kept,** and the question does not come
-  again, but for a host that an update adds (RFC 0015).
+  again, but, after Allow, for a host that an update adds (RFC 0015).
 - **Back answers nothing:** the app works without the permission, and
   the question comes again only when the app is next opened.
 - **In Settings,** an app's permissions are under Notifications, on the
   app's own page, until apps have pages of their own. Each permission
   the manifest names has a row with its answer (Allowed, Not allowed,
   Not asked), which opens the same sheet: so nothing is allowed there
-  without its hosts and its notices seen. The owner can change an answer
-  at any time, and an app that runs is told.
+  without the hosts and the system's other lines, such as "Not
+  encrypted", in view. The owner can change an answer at any time, and
+  an app that runs is told.
 
 ### Themes and fonts
 
@@ -340,8 +352,9 @@ own. All of them follow the same rules:
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
   (RFC 0017), and signs that apps' texts use, such as Chess's ♟
   (RFC 0039), chosen with the visual design.
-- **Changing the theme, the language or the region** takes effect at once:
-  the system UI and open apps' screens are drawn again.
+- **Changing the theme** takes effect at once: the system UI and open
+  apps' screens are drawn again. A change of language or region restarts
+  the device (RFC 0037).
 
 ## Alternatives
 
@@ -370,7 +383,6 @@ own. All of them follow the same rules:
   clean-up. The app would then be handling refresh.
 - **A count of its own for boards,** such as 10. A second count, for
   one kind of screen.
-
 - **Allow highlighted as a permission's sheet opens.** One key fewer, but
   an Enter pressed for something else would allow it.
 - **One reason, in quotes,** in place of the list. Less to lay out, but

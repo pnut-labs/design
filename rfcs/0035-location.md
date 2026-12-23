@@ -137,11 +137,12 @@ rounding.
   grid. An app that needs more (a height, or a place to about 1 km)
   asks for precise location separately, on the system's own sheet, only
   when the owner turns on what needs it; the app's reasons say what it
-  sends ("Sends your place to about 1 km", "Sends your height"). Any
+  sends ("sending your place to about 1 km", "sending your height"). Any
   rounding of what the app sends on is the app's.
 - **The sheet for approximate location says how rough,** in the system's
-  own words, under the app's reasons: "To a few km, with no height, only
-  while it is on screen".
+  own words: "Weather wants to use your rough location for:", and under
+  the app's reasons, "To a few km, with no height, only while it is on
+  screen."
 - **Native apps name these permissions in their manifests** (RFC 0008).
   Nothing checks them yet: Location gives what a caller asks for, and
   native apps are trusted to ask only what their manifest names
