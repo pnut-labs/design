@@ -236,6 +236,10 @@ first needed**:
   permission not yet decided is refused, and the owner gets a
   notification that the app wants it, unless they closed the question
   with Back: it then waits until they next open the app (RFC 0037).
+  Posting notifications is the exception: an app's first post brings the
+  sheet over whichever screen is in front, whether the app is open or
+  not (RFC 0019). After Back, it too waits until they next open the app
+  (RFC 0020).
 - **A refused permission is not asked for again:** calls that need it,
   and the app asking on its own, are answered at once with "denied".
   Only the owner can change it, in Settings.
