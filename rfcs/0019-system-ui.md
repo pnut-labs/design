@@ -67,10 +67,44 @@ The system UI adapts to the screen that Board's description names
 | Colour | 1-bit, or a few greys | colour |
 | Redrawing | slow: each action costs one redraw, changes are gathered into one, nothing moves | fast: transitions may move |
 | Long lists | page | scroll |
-| Ghosting | a full refresh after every few partial ones; the owner sets how many | — |
+| Ghosting | a full refresh after every few partial ones; the owner sets how many (below) | — |
 
 The same building blocks work on both; apps do not know which screen they
 are on.
+
+**Clearing ghosts on e-paper** is the system UI's alone:
+
+- **A full refresh is due** after the owner's number of partial ones,
+  the same on every screen (5 until the owner's setting is built). It
+  is taken when the screen changes.
+- **On a screen changed in place,** where the owner stays (a Board, a
+  Grid, a Readout, Month
+  ([RFC 0037](0037-apps-and-the-system-ui.md)), a canvas when it comes,
+  any other), a due full refresh also comes with a redraw that answers
+  the owner's next own action. These count:
+  - a move, on a Board or a Grid; on a canvas, a pan or a zoom the app
+    answered;
+  - a piece placed on a Board: a square chosen after which no piece is
+    left picked up, as in reversi;
+  - an option, and a value or a text submitted;
+  - a template's middle action, such as a stopwatch's Lap;
+  - a Grid's cell chosen, and a Month's date chosen.
+- **What does not count:** a piece picked up, changed for another, or
+  put down with Back; a move, a square or a cell whose answer changes
+  nothing, such as a square where nothing can be played; a step, the
+  cursor's, the focus's, a Detail's level or a chart's window; and a
+  redraw nobody's key caused: a game's reply, a move arriving, a
+  position fix. After those the refresh waits for the next action that
+  counts, or the next screen. It never comes while the owner types (on a
+  Board, its line must be empty). A game the other side ends gets its
+  clean-up with the owner's next action that counts.
+- **On a Board, the app's answer to a square chosen or a move tells** a
+  piece moved or placed from one picked up or changed for another, since
+  either event may be either (RFC 0037). While that answer still marks a
+  square picked up, the refresh waits; once it marks none, the refresh
+  comes with it. So in a draughts run it waits for the last jump.
+- **Apps never ask for a full refresh,** and have no field for one: an
+  LCD has none, and the same app runs on both.
 
 ### Input
 
@@ -100,7 +134,7 @@ chord means on screen is the system UI's, the same in every app. Input
 | **Function keys,** three | the options, the primary action, back, left to right |
 | **Function keys,** two | the options, back; the primary action is the steering's (below) |
 | **Alt and Enter** | the options, in a text field too |
-| **Space; Shift and Space** | outside a text field: the next page; the previous one |
+| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board with a typed line, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 
 - **A chord counts the modifier in effect,** however it came to be: held,
   tapped before the key, or locked.
@@ -129,6 +163,16 @@ UI suggests this map; a device's description may name its own instead
   never given to commands, so an option's letter never moves the screen.
 - **Backspace only deletes** while typing, even in an empty field: held,
   it would otherwise delete the text and then leave the screen.
+- **A Board's typed line** (RFC 0037) is a text field that keeps the
+  keys while the board is shown and its cursor hidden: W, A, S, D, Q and
+  E type, Find held with W, A, S or D moves the board's cursor, and
+  letters choose no option. It ignores the keyboard's language: each
+  letter key types its Latin letter, never the digit printed on it, and
+  a digit or "-" is typed as in any text field (with Alt on the first
+  device's keyboard, where they are printed on letter keys). The chord
+  that opens the notification centre stays the system's: the line never
+  takes the character it would type. Each key is drawn at once and sent
+  to the app at once, so the app's answer comes in the key's own redraw.
 - **How the hints look,** a letter beside an option for one, is the visual
   design's.
 
@@ -140,13 +184,19 @@ system UI draws them:
 
 | Building blocks | For |
 |---|---|
-| **Lists** | rows with a title, details, an icon, a value, a mark, a switch; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
+| **Lists** | rows with a title, details, an icon, a value, a mark, a switch, a tag of up to 3 letters; a row greyed, as a quiet network's is; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
 | **Forms** | text, numbers, choices, dates and times, switches |
 | **Text and images** | text with simple styling, pictures, progress |
 | **Headlines and charts** | the one value a screen is about, large, with its icon; values over time as a line and bars, moved through by the system UI ([RFC 0037](0037-apps-and-the-system-ui.md)) |
+| **Boards** | a game of pieces on squares: pictures the app ships, its marks, a cursor the system UI moves, typed moves (RFC 0037) |
 | **Actions** | the primary action, options, confirmations |
 | **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
+- **A conversation's quiet notice** stands in for its composer while its
+  network cannot send (another mesh on, another program, named, with the
+  radio, LoRa off, airplane mode, no region), with the reason's line and
+  a key to act on it, such as Switch ([RFC 0039](0039-mesh.md),
+  RFC 0037).
 - **A screen is a tree of blocks,** each with an id. An app changes a
   screen by sending only the blocks that changed.
 - **Events come back as events** (RFC 0005): a row opened, a value
@@ -193,9 +243,21 @@ The system UI draws, with the same building blocks:
 - the **lock screen** and unlocking (RFC 0014);
 - the **home screen** and the **list of apps**, which opens an app through
   its `open` action (RFC 0008);
-- the **status bar** and the **notifications** on screen;
+- the **status bar** and the **notifications** on screen. A
+  notification's keyed actions, up to three
+  ([RFC 0020](0020-notifications.md)), are drawn as buttons with their
+  keys, and its keys work while it is shown; on a locked device it
+  shows its text for a locked screen, with no names, and an action that
+  needs the unlock asks for it first. While the owner types in a field,
+  a banner waits until they leave it, but for one marked to break
+  through (RFC 0020). While any share of the device's position runs,
+  the system's or one an app armed (RFC 0039), the status bar shows the
+  sharing icon;
 - **Settings,** including every app's settings, drawn from their schemas
-  (RFC 0008);
+  (RFC 0008). Until screens are drawn from schemas, the system's own
+  pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
+  built-in mesh provider's among them; an installed mesh provider has
+  no settings screen until then;
 - the **store** (RFC 0009);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
@@ -208,7 +270,11 @@ The system UI draws, with the same building blocks:
   [RFC 0020](0020-notifications.md)'s; the Internet's text names the
   hosts an app talks to, and says when its connection is not encrypted
   ([RFC 0015](0015-network.md)); location's says how precise
-  ([RFC 0035](0035-location.md)). No app draws its own.
+  ([RFC 0035](0035-location.md)). No app draws its own. An app's
+  Confirm with up to three answers (RFC 0037), a game's invitation, is
+  drawn by the system UI in the same layout, over the app's screen,
+  with the app's name in the heading: the system UI writes it, and the
+  app cannot remove it.
 
 ### Themes and fonts
 
@@ -219,11 +285,13 @@ The system UI draws, with the same building blocks:
   packs (RFC 0017); a default theme comes with the firmware.
 - **Icons:** one set, the system's, which apps name (RFC 0037). It grows
   with what apps need, in the set's own style and original art: weather
-  conditions, by day and night where they differ. Each icon comes in the
+  conditions, by day and night where they differ; a sharing icon for the
+  status bar, while the position is shared. Each icon comes in the
   small sizes of rows and headers, and at 44 px for a headline. The set
   carries a number, so an app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
-  (RFC 0017), chosen with the visual design.
+  (RFC 0017), and signs that apps' texts use, such as Chess's ♟
+  (RFC 0039), chosen with the visual design.
 - **Changing the theme, the language or the region** takes effect at once:
   the system UI and open apps' screens are drawn again.
 
@@ -238,6 +306,19 @@ The system UI draws, with the same building blocks:
   have to handle e-paper, keys and touch on its own, and look different.
 - **Designing the look in the RFCs.** One place for everything, but the
   look changes far more often than how the system works.
+- **Clearing ghosts only when the screen changes,** on a screen changed
+  in place too. Nothing new, but a long game or map session builds up
+  ghosting for its whole length.
+- **Clearing them with any redraw a key or a tap caused,** while nothing
+  is typed. Simpler, but the flash can come on a cursor step, a piece
+  picked up, Space, or a Backspace that empties the line.
+- **Clearing them with any redraw while nothing is typed.** A game's
+  reply would flash while the owner reads it, and a map left open on a
+  bike every few position fixes.
+- **An app marking a natural break** (a game over, a new area) for the
+  clean-up. The app would then be handling refresh.
+- **A count of its own for boards,** such as 10. A second count, for
+  one kind of screen.
 
 ## Costs and risks
 
@@ -247,7 +328,10 @@ The system UI draws, with the same building blocks:
   is the way out, and costs a redraw each time.
 - **Fonts take flash** for every size and script; whether to render them
   from outlines at run time instead is to be measured.
-- **The 44 px icons take flash too:** about 16 KB for the whole set,
-  estimated; to be measured.
+- **The 44 px icons take flash too:** about 10 KB for the whole set,
+  measured on the built set.
+- **A screen changed in place, left open with nothing pressed,** keeps
+  its ghosts until the owner's next action of those that clear them
+  (above): a game the other side ended, a map following the position.
 - **A fault in the system UI** takes every screen with it, until the
   manager restarts it ([RFC 0006](0006-manager.md)).

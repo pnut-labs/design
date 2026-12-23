@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-18
-- **Last changed:** 2026-11-18
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -70,11 +70,17 @@ From the boards, unchanged:
 | Show as | 64 bytes |
 | Phone numbers, each with a kind (mobile, home, work, other) and one the default | 8, of 32 bytes, as typed |
 | Email addresses, each with a kind | 4, of 128 bytes |
-| LoRa nodes: the mesh (MeshCore, Meshtastic) and the node's id there | 4, of 64 bytes |
+| LoRa nodes: the mesh, named by its provider's id ([RFC 0039](0039-mesh.md)), and the node's id there | 4, of 64 bytes |
 | Favourite | yes or no |
 | On My card only: emergency contacts, each a contact and a relation | 4 |
 | Its UID (vCard's, made when it is created) | 48 bytes |
 | Its revision (vCard's `REV`), the time of the last change | — |
+
+**Any mesh:** a node's mesh is its provider's id, as a string, so a
+third mesh needs no change to the interface; it replaces the two values
+the interface had (MeshCore, Meshtastic). A node's id is RFC 0039's: a
+MeshCore node's public key in hex, a Meshtastic node's number (in a
+form RFC 0039 leaves open).
 
 A contact is at most about 2 KB encoded, and fits one message of the
 service library's 4 KB ([RFC 0023](0023-service-library.md)). Up to
@@ -100,6 +106,9 @@ own.
 - **Several contacts with one number:** Match gives the first, by Show
   as, and says that there are more, which the Phone and Contacts app
   shows as the offer to merge.
+- **A node matches by its mesh and its id,** whole: Match takes either a
+  number or a node, so Messages and the mesh layer name a node's
+  conversations and notifications by contact.
 
 ### The call history
 
@@ -130,7 +139,7 @@ own.
 | **Edit** | Single fields of a contact (Show as, a number added, Favourite), named in a field mask, the rest untouched; for the Emergency contact switch, which changes My card from a contact's screen, and for Messages' Add to contacts. |
 | **Delete** | A contact. It also leaves My card's emergency contacts. |
 | **Find** | Contacts whose Show as or names hold a text, a page at a time; for Contacts' Sym and for Messages' To. |
-| **Match** | A number to a contact: its id and Show as, and whether more contacts share the number. |
+| **Match** | A number, or a mesh and a node's id, to a contact: its id and Show as, and whether more contacts share it. |
 | **Calls** | The call history, a page at a time, newest first. |
 | **Forget call** | One call, or all of them. |
 
@@ -149,8 +158,12 @@ own.
 - **Read everything:** the system UI (banners, the incoming call, the
   sleep screen's emergency contacts), the Phone and Contacts app, and
   Messages: the built-in apps that need the whole list.
+- **Read, to know whose a node is:** the mesh layer (RFC 0039), for its
+  notifications, its node table and whose data reaches an app: List, Get
+  and Match, as Messages.
 - **Write:** the Phone and Contacts app and the system UI. Messages adds
-  a contact through the Phone and Contacts app (below), not itself.
+  a contact through the Phone and Contacts app (below), not itself, a
+  node too.
 - **Other apps** see no contact, only the one the owner picks through the
   intent **pick a contact** ([RFC 0008](0008-runtime.md)), which the
   Phone and Contacts app handles and answers with that contact.
@@ -194,8 +207,8 @@ On RFC 0037's templates:
 |---|---|
 | Contacts: My card, Favourites, then letter groups | List, with views |
 | Recent | List |
-| A contact; My card | Detail, with options (Message ▸ via…, Edit, Share, Delete) |
-| Edit contact (2 pages) | Form |
+| A contact; My card | Detail, with options (Message ▸ via…, Edit, Share, Delete); a node's row has a chevron and opens its thread with E, as a contact with only a node does |
+| Edit contact (2 pages) | Form; its nodes shown, added and changed there, each with its mesh |
 | A number's kind, a relation | Choice |
 | Dial: the digits typed, matching contacts below | List with a live field (RFC 0037's dialler) |
 
@@ -217,18 +230,28 @@ Once Contacts exists, Messages (RFC 0029's app):
 - **Names conversations:** Show as and initials instead of the number;
   an unknown number grouped as above.
 - **One conversation per contact:** the conversations of a contact's
-  numbers (and its LoRa nodes, once those have transports) show as one,
-  their messages in the order they were stored, which ids keep across
-  conversations (RFC 0029). The store does not change: it keeps a
-  conversation per transport and peer, and the app joins them.
-- **A reply goes to the number last written from;** the composer shows
-  which number, and Options changes it for the next message.
+  numbers and its LoRa nodes show as one, their messages in the order
+  they were stored, which ids keep across conversations (RFC 0029). The
+  store does not change: it keeps a conversation per transport and
+  peer, and the app joins them.
+  - **All** joins them; the LoRa view keeps one row per mesh.
+  - **In a joined conversation,** of a contact's meshes only the active
+    one is offered to send; the quiet mesh's messages stay, with their
+    "via" mark.
+  - **The send chip names the protocol** ("MeshCore ▸"), not "LoRa": a
+    contact can have nodes on both meshes.
+  - **Incoming mesh messages show their hops,** in a conversation that
+    mixes networks too.
+- **A reply goes where the contact last wrote from:** their node on the
+  active mesh, or the number, whichever of these they wrote from last.
+  The send chip shows it, and changes it for the next message.
 - **A new message's recipient:** typing in To finds contacts as it is
   typed (Messages reads Contacts), or takes a number; a key opens the
   Phone and Contacts app's **pick a contact** to browse.
 - **Add to contacts** in an unknown number's options opens this app's
   Edit, the number filled in, through the chain; back returns to the
-  thread.
+  thread. A node heard, from a thread or Nodes, is added the same way,
+  the node filled in.
 - **A contact's notification** ([RFC 0020](0020-notifications.md)) shows
   Show as too.
 
@@ -312,9 +335,6 @@ alerts nobody today. Then:
 
 ## Open questions
 
-- **A LoRa node's id** on each mesh (MeshCore's public key or its prefix,
-  Meshtastic's node number) is fixed when the mesh stacks are built; the
-  field holds either, with its mesh.
 - **Relations:** the boards show mother, brother and "emergency contact";
   the list is vCard's `RELATED` types (parent, child, sibling, spouse,
   friend, co-worker, contact) plus "other", unless the owner wants others.

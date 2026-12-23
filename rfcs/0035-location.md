@@ -18,10 +18,11 @@ data across switch-offs. It runs in the **sensors** program
 ## Problem
 
 RFC 0007 lists Location among the services. Apps want positions (maps, a
-tracker, a mesh app sharing its place), Time takes the satellites' time
-([RFC 0028](0028-time.md)), and focus modes may follow places later
-([RFC 0020](0020-notifications.md)). No RFC says what Location offers,
-who may ask, or how it keeps the receiver's cost down.
+tracker), the mesh layer shares one ([RFC 0039](0039-mesh.md)), Time
+takes the satellites' time ([RFC 0028](0028-time.md)), and focus modes
+may follow places later ([RFC 0020](0020-notifications.md)). No RFC
+says what Location offers, who may ask, or how it keeps the receiver's
+cost down.
 
 The first device has a u-blox MIA-M10Q (GPS, GLONASS, Galileo, BeiDou)
 on a UART, on a rail that is switched off when unused. Its NuttX driver
@@ -94,6 +95,26 @@ not read them.
   on in its power-saving mode where the chip has one.
 - **A Current with a recent enough position** is answered from it,
   without switching the receiver on.
+
+### Positions on a schedule
+
+A caller may ask for positions on a schedule that goes on while the
+screen sleeps and no app is open: a position shared every 10 minutes,
+the last position a missed check-in sends
+([RFC 0039](0039-mesh.md)), later Maps' recording.
+
+- **Each fix wakes the device** at its time and the receiver with it, a
+  hot start when the last fix is recent (above), and lets both sleep
+  again.
+- **The mesh layer is such a caller,** as a service: it runs the
+  schedules the owner armed by hand, and an app's armed through it. An
+  app's schedule that sends the position needs the app's permission for
+  location in the background (below), as if the app took the fixes
+  itself: they are taken while it is not on screen.
+- **While a share runs,** the status bar shows the sharing icon
+  ([RFC 0019](0019-system-ui.md)), so the owner always sees that the
+  position is going out. An app's own rule may be stricter: Maps
+  follows the position only while it is open.
 
 ### Who may know where the device is
 
