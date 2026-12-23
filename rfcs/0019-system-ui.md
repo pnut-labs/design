@@ -86,18 +86,26 @@ are on.
     answered;
   - a piece placed on a Board: a square chosen after which no piece is
     left picked up, as in reversi;
-  - an option, and a value or a text submitted;
+  - an option, and a value or a text submitted, Calculator's Enter too;
   - a template's middle action, such as a stopwatch's Lap;
   - a Grid's cell chosen, and a Month's date chosen.
 - **What does not count:** a piece picked up, changed for another, or
   put down with Back; a move, a square or a cell whose answer changes
-  nothing, such as a square where nothing can be played; a step, the
-  cursor's, the focus's, a Detail's level or a chart's window; and a
-  redraw nobody's key caused: a game's reply, a move arriving, a
-  position fix. After those the refresh waits for the next action that
-  counts, or the next screen. It never comes while the owner types (on a
-  Board, its line must be empty). A game the other side ends gets its
-  clean-up with the owner's next action that counts.
+  nothing, such as a square where nothing can be played, or changes only
+  the words of a Board's line, such as why it cannot; a switch turned in
+  a Form; a step, the cursor's, the focus's, a Detail's level or a
+  chart's window; and a redraw nobody's key caused: a game's reply, a
+  move arriving, a position fix. After those the refresh waits for the
+  next action that counts, or the next screen. A game the other side
+  ends gets its clean-up with the owner's next action that counts.
+- **It never comes while a text field has the keys,** an empty one too:
+  a Form's text row, an Editor, a sheet's field. A line that has them
+  for as long as its screen is there (a Board's, a Readout's, a
+  conversation's composer) holds it back only while text is being typed
+  in it: not once that is submitted, nor while a bubble has the focus
+  and a draft waits.
+- **It does not wait for a pause:** it may come while the owner steers
+  quickly, through screens or with moves on a Grid.
 - **On a Board, the app's answer to a square chosen or a move tells** a
   piece moved or placed from one picked up or changed for another, since
   either event may be either (RFC 0037). While that answer still marks a
@@ -354,6 +362,9 @@ own. All of them follow the same rules:
 - **Clearing them with any redraw while nothing is typed.** A game's
   reply would flash while the owner reads it, and a map left open on a
   bike every few position fixes.
+- **A due refresh held until the keys pause.** No long flash among quick
+  moves, when a few are played before the screen shows them, but one
+  more rule of timing; to be tried if the flash annoys on the device.
 - **An app marking a natural break** (a game over, a new area) for the
   clean-up. The app would then be handling refresh.
 - **A count of its own for boards,** such as 10. A second count, for

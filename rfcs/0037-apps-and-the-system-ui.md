@@ -823,15 +823,9 @@ too:
   design waits for, as does any change of screen when one is due (after
   5 partial ones, on every screen); on a screen changed in place (a
   Board, a Grid, a Readout, Month, a canvas), a due one also comes with
-  a redraw that answers the owner's next own action: a move, a piece
-  placed, an option, a value or a text submitted, a middle action, a
-  Grid's cell or a Month's date chosen. Never while typing, never with
-  a piece picked up, changed for another or put down with Back, nor with
-  a move, a square or a cell whose answer changes nothing, nor with a
-  step (the cursor's, the focus's, a level's, a chart's window), nor with
-  an Update nobody's key caused. On a Board, whether the app's answer to a
-  square chosen or a move still marks a square picked up tells which it
-  was (RFC 0019 has the rule). An app never asks for one;
+  the answer to the owner's next own action. Which actions count, and
+  when it waits, is [RFC 0019](0019-system-ui.md)'s (Clearing ghosts on
+  e-paper). An app never asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
