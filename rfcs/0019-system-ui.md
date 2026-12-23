@@ -324,7 +324,8 @@ own. All of them follow the same rules:
   or a tap on it, answers at once, as soon as the sheet takes keys.
 - **A new sheet takes no key and no tap at first,** Back neither, until
   the screen has shown it for 0.5 s: so one meant for the screen beneath
-  never answers it.
+  never answers it. Nor does a key held down: a sheet takes a press, not
+  its repeats.
 - **Only a person allows:** a key from the developer's shell cannot, nor
   can it highlight an answer ([RFC 0027](0027-input.md)).
 - **When it comes:** an app asks just before it first needs the
