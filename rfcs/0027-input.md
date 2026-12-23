@@ -136,6 +136,9 @@ the **owner's languages** (RFC 0017), not from the keyboard:
   any key do so instead.
 - **Touch and function keys** do nothing until it is unlocked, so a
   device carried in a pocket stays still.
+- **The key that answers a call, and a notification's keys**
+  ([RFC 0020](0020-notifications.md)), are held for 1 s; a short press
+  does nothing, since a key may be pressed in a pocket.
 - **Unlocking itself,** a PIN or a password, is typed as everywhere else
   ([RFC 0014](0014-security.md)).
 

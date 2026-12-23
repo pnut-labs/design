@@ -255,13 +255,14 @@ The system UI draws, with the same building blocks:
 - the **status bar** and the **notifications** on screen. A
   notification's keyed actions, up to three
   ([RFC 0020](0020-notifications.md)), are drawn as buttons with their
-  keys, and its keys work while it is shown; on a locked device it
-  shows its text for a locked screen, with no names, and an action that
-  needs the unlock asks for it first. While the owner types in a field,
-  a banner waits until they leave it, but for one marked to break
-  through (RFC 0020). While any share of the device's position runs,
-  the system's or one an app armed (RFC 0039), the status bar shows the
-  sharing icon;
+  keys, and its keys work while it is shown. On a locked device it shows
+  its text for a locked screen, with no names, its keys are held, and an
+  action that needs the unlock asks for it first. While the owner types
+  in a field, a banner waits until they leave it, but for one marked to
+  break through (RFC 0020). While any share of the device's position
+  runs, the system's or one an app armed (RFC 0039), the status bar
+  shows the sharing icon, a solid place pin with a wave: first in the
+  header, before its other icons, and never left out for want of room;
 - **Settings,** including every app's settings, drawn from their schemas
   (RFC 0008). Until screens are drawn from schemas, the system's own
   pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
@@ -332,10 +333,10 @@ own. All of them follow the same rules:
   packs (RFC 0017); a default theme comes with the firmware.
 - **Icons:** one set, the system's, which apps name (RFC 0037). It grows
   with what apps need, in the set's own style and original art: weather
-  conditions, by day and night where they differ; a sharing icon for the
-  status bar, while the position is shared. Each icon comes in the
-  small sizes of rows and headers, and at 44 px for a headline. The set
-  carries a number, so an app can tell whether a name will draw.
+  conditions, by day and night where they differ; the sharing icon of
+  the status bar (above). Each icon comes in the small sizes of rows and
+  headers, and at 44 px for a headline. The set carries a number, so an
+  app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
   (RFC 0017), and signs that apps' texts use, such as Chess's ♟
   (RFC 0039), chosen with the visual design.

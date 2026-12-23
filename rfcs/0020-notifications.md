@@ -39,9 +39,10 @@ Little, since screens are small:
   to three more actions,** each shown as a button with its key (a
   check-in that comes due: 1 sends OK, H adds an hour, X cancels;
   [RFC 0039](0039-mesh.md)); each calls one of the app's actions
-  (RFC 0008), or is the service's own (below). An action may need the
-  unlock: on a locked device it asks to unlock first, so nobody else
-  can take it;
+  (RFC 0008), or is the service's own (below). On a locked device an
+  action's key is held, not pressed ([RFC 0027](0027-input.md)). An
+  action may need the unlock: it then asks to unlock first, so nobody
+  else can take it;
 - **a text for a locked screen,** with no names, shown there in place of
   the title and text;
 - **whether it breaks through typing:** while the owner types in a
@@ -167,6 +168,9 @@ Set for each device, in Board's description; to be measured:
 
 - **Rich notifications,** with pictures, progress and replies typed in
   place. More in each one, but no room for it on a small screen.
+- **A press enough on a locked device too.** Quicker, but a key pressed
+  in a pocket would take an action: a check-in would say that the owner
+  is fine when they are not.
 - **One button only,** as this RFC first said: less to draw, but a
   check-in that comes due has three answers, each with its key.
 - **A service's action passed on by the app** whose channel it is on.
