@@ -210,14 +210,15 @@ person's own key or tap made it (RFC 0027). A key from the developer's
 shell, or an event the system UI makes with no key in hand (a draw, a
 timer's echo), is not by hand; a field left unset reads false. **An app
 never places a call, answers one, sends tones or sends a message on an
-event that is not by hand.**
+event that is not by hand,** but in two cases of mesh data, each armed
+by hand (below, Sends nobody pressed for).
 
 | Template | For | Events to the app |
 |---|---|---|
 | **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |
 | **Detail** (with options and submenus, levels, a headline and a chart) | a contact, an event, a reminder; a volume; a forecast | row opened, option chosen, value changed (a level stepped, a chart's window moved), back |
 | **Form** | a new event, a timer, an alarm | value changed, text (submitted, or the row left), row opened, back |
-| **Conversation** | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
+| **Conversation** (with a quiet notice) | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
 | **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in); read-only: middle action, back |
 | **Choice** (sheet or screen) | one of several | choice made; back, or cancelled as a sheet |
 | **Confirm** (sheet) | deleting, leaving with changes; an invitation, with up to three answers | confirmed, or the answer chosen; cancelled |
@@ -230,6 +231,20 @@ event that is not by hand.**
 | **Grid** | a board's game, a table of short values | move, cell chosen, middle action, option chosen, back |
 | **Board** | a game of pieces on squares: chess, draughts, reversi | square chosen, move (from and to), cursor moved, text (at each key, or submitted), middle action, option chosen, back |
 
+- **A row's tag and a greyed row,** for any List: a tag of up to 3
+  letters beside a row's title, such as a network's ("MC", "MT"), and a
+  row drawn greyed, such as a conversation whose network is quiet
+  ("Meshtastic · off"), which still opens. Both are new fields of a row,
+  so they raise no level (Versions, above).
+- **The quiet notice** is a new block of a Conversation, in place of its
+  composer, while the conversation's network cannot send: one notice
+  for every quiet case, each with its own line (the other mesh is on,
+  another program, named, has the radio, LoRa is off, airplane mode, no
+  region), and an option to act on it, such as Switch. The messages
+  above it stay readable. Later, for positions: a status strip over a
+  Conversation ("Sharing · every 10 min · till 18:00") and a card bubble
+  (a position, with its distance and direction), each a new block, which
+  takes a level when it is built.
 - **Readout** is new to the catalogue: large monospaced lines, a hint, an
   optional row of keys for touch, letter keys typing digits. A running
   time is a typed value the system UI counts itself from its start, and
@@ -445,12 +460,13 @@ event that is not by hand.**
   3; Editor, Readout and Month with 4; Grid with 5. Day is not built
   yet, so it has no level. A Detail's level, the item Update and
   `submitted` are new fields, so they raise no level (Versions, above);
-  a Confirm's answers are too, but come with the Board's (above).
-  The levels follow the order in which the parts are
-  built: a new template or block takes the next level when its code is
-  merged, parts built together share one, and the numbers here follow
-  the code. The headline, the chart, the header's tag and the Board are
-  not built yet, so they have none. A typed measure is a new member of a
+  a Confirm's answers are too, but come with the Board's (above). The
+  levels follow the order in which the parts are built: a new template
+  or block takes the next level when its code is merged, parts built
+  together share one, and the numbers here follow the code. The
+  headline, the chart, the header's tag, the Board and the
+  Conversation's quiet notice are not built yet, so they have none. A
+  typed measure is a new member of a
   value, so by the rule it raises no level, and an older system UI
   draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
@@ -577,15 +593,24 @@ event that is not by hand.**
   ([RFC 0029](0029-messages.md) already posts one per conversation);
   Time for alarms, reminders and a calendar event's alerts, from wake
   timers an app registers with their channel, title and action (Time's
-  timers come in a later RFC; [RFC 0028](0028-time.md) leaves them out); Telephony for a missed call. The
+  timers come in a later RFC; [RFC 0028](0028-time.md) leaves them out,
+  but for a service's quiet alarm); Telephony for a missed call. The
   notification is the app's (its icon, its channel, the owner's answer
-  for it, RFC 0020), and its actions start the app with a reason. So none
-  of the first apps needs to stay in the background.
+  for it, RFC 0020), and its actions start the app with a reason, but for
+  one the service marked as its own: a press on that goes to the service
+  (RFC 0020). So none of the first apps needs to stay in the background.
+- **The mesh layer posts for mesh data** ([RFC 0039](0039-mesh.md)):
+  data that arrives for an app, from a contact the app deals with or as
+  a contact's invitation, at most one in 30 days, waits in the app's
+  inbox, and the layer posts the app's notification on the app's
+  channel, with the readable text: one per contact and app, or per
+  thread. Opening it starts the app, which takes the data. So an app on
+  the mesh need not stay in the background either.
 - **Staying in the background** (RFC 0008) is for later apps that must
-  listen, such as a mesh app.
-- **Later, mesh readings:** what mesh stations broadcast (weather, for
-  one) reaches other apps through the mesh layer's own RFC, not yet
-  written, with [RFC 0034](0034-radio.md).
+  listen, such as an installed mesh provider.
+- **Mesh readings:** what mesh stations broadcast (weather, for one)
+  reaches apps through the mesh layer's node table (RFC 0039), with
+  [RFC 0034](0034-radio.md)'s radio: listen only.
 - **Scheduled runs** (RFC 0008) apply to native apps too, later: the
   system UI starts the app *called* with the reason *scheduled run*,
   timed with the device's other wake-ups; it does its work (Weather
@@ -620,6 +645,34 @@ event that is not by hand.**
   and a widget may give a line for the sleep screen, of the app's own
   text, 24 bytes at most, for declared widgets only and off until the
   owner adds it.
+
+### Sends nobody pressed for
+
+An app sends on a person's key or tap (above). On a mesh, the system
+sends by itself in two classes only, each shown and each stopped by the
+owner: upkeep while a mesh is on (receipts, tries, adverts, relaying),
+and schedules armed by hand (a position shared, the missed check-in;
+RFC 0039). For mesh data, an app may do the like in two cases, each
+armed by a person's key (RFC 0039):
+
+- **A schedule armed by hand:** an app with mesh data and the permission
+  for location in the background ([RFC 0035](0035-location.md)) arms a
+  schedule that sends the position, through the mesh layer (Maps' "Share
+  my position too"); the layer runs it and shows the sharing icon
+  ([RFC 0019](0019-system-ui.md)), and the owner stops it where it was
+  armed.
+- **An exchange armed by hand:** starting or accepting something with
+  one contact by hand (a game) lets the app, until it ends, ask that
+  contact for its state when the two sides disagree, and answer that
+  contact's own such request, with no key pressed: Chess asks for the
+  move list when a position check fails, and answers the other phone's,
+  within the app's hourly cap. Nothing else goes without a key.
+
+A send that failed is sent again only by hand: Messages' options for a
+message, an app's own action (Chess's Try again). Nothing keeps a failed
+send to try again later, but for the missed check-in, which was armed by
+hand: when the channel is busy, the mesh layer tries it again for about
+10 minutes, and goes on with it after a restart (RFC 0039).
 
 ### Languages and formats
 
@@ -786,6 +839,7 @@ them, for installed native apps.
 | A headline per Detail; its lines of text | 1; 3 |
 | A chart per Detail; its points; its notes | 1; 48; 3 per window, in at most two windows, so 6 in all |
 | The header's tag | 16 bytes of text, a time, or both |
+| A row's tag | 3 letters |
 | Icon sizes | 11 to 20 px, and 44 px |
 | A sleep-screen line, later | 24 bytes |
 | Apps in a chain | 3 |
@@ -827,6 +881,9 @@ them, for installed native apps.
    answers,** first for Chess, a native built-in app; before them,
    background jobs in the library (RFC 0023) and clearing ghosts on
    screens changed in place (RFC 0019).
+10. **A row's tag, greyed rows and the quiet notice,** first for
+    Messages' LoRa view and threads (RFC 0039); later the status strip
+    and the card bubble, with positions.
 
 ### Changes to other RFCs
 
@@ -871,6 +928,11 @@ RFC 0008, the manifest's picture sets; RFC 0009, their files in the
 package; RFC 0010, the read-only folder of a built-in native app's
 files; RFC 0019, clearing ghosts on screens changed in place, and a
 Board's keys; RFC 0023, background jobs.
+
+Its third amendment of 2026-12-22 came with the mesh layer
+([RFC 0039](0039-mesh.md)): a row's tag, greyed rows, the quiet notice,
+the mesh layer posting for mesh data, and sends nobody pressed for. The
+other RFCs RFC 0039 changes are named there.
 
 ## Rules it follows
 
@@ -985,6 +1047,13 @@ Board's keys; RFC 0023, background jobs.
   each; one unanswered at a time keeps it bounded.
 - **Picture sets take manifest room:** about 0.1 KB for each set, of
   the 2 KB the system UI reads.
+- **The quiet notice in a Conversation's Show:** the largest Show is a
+  Conversation's, with about 110 bytes left of a message; the notice
+  stands in for the composer, and its size is to be measured against
+  that.
+- **Sends armed by hand** go out while nobody presses a key: each is
+  shown and stopped where it was armed, and an exchange is bounded by
+  the app's hourly cap.
 
 ## Open questions
 

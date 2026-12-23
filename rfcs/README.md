@@ -80,3 +80,4 @@ An accepted RFC becomes code, and the code's reference documentation
 | [0036](0036-motion.md) | Motion | Accepted |
 | [0037](0037-apps-and-the-system-ui.md) | Apps and the system UI | Accepted |
 | [0038](0038-contacts.md) | Contacts | Accepted |
+| [0039](0039-mesh.md) | The mesh layer | Draft |

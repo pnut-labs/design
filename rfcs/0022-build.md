@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-10-09
+- **Last changed:** 2026-12-22
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -100,6 +100,14 @@ the code (RFC 0003):
 | **`qemu`** | Espressif's QEMU, running the ESP32-S3's instruction set | the runtime and the kernel on the real processor, without a device |
 
 More devices are more targets.
+
+**A simulated LoRa radio.** The `sim` target runs the radios program
+with a stand-in for the LoRa radio: two running copies of the simulator
+hear each other's packets, through Radio's own interface
+([RFC 0034](0034-radio.md)). So anyone writing a mesh provider
+([RFC 0039](0039-mesh.md)) tests it, and the mesh layer, without the
+device, one phone against another. Today the simulator has no radios
+program.
 
 ### Tests
 
