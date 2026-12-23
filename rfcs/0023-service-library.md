@@ -14,8 +14,8 @@ time out and reconnect, caller identity, readiness, and memory from fixed
 pools. For native apps it also fetches from the internet: an HTTP
 client, a fetch helper and a JSON reader; and it runs long work as
 background jobs, below every program. For every program it gives one
-crypto library and sealed key files. Its client and service code
-is generated from the `.proto` files.
+crypto library, with the random numbers keys are made of, and sealed key
+files. Its client and service code is generated from the `.proto` files.
 Its NuttX-specific parts sit behind small interfaces, so it builds on
 Linux for tests. This RFC fixes the library's shape; its details (the
 header's fields, the status codes, the values) are a first proposal,
@@ -177,11 +177,14 @@ Its `text` is short, at most 63 bytes; a longer one is cut at a
 character's start. The code tells programs which error of the status's
 kind it was; the text is for the log and developers, never shown on a
 screen, where text is translated ([RFC 0017](0017-i18n.md)), and never
-carries the user's data ([RFC 0026](0026-log.md)). A server gives it with
-the generated `*_fail()`; a caller's handler receives it beside the
-status, when the server gave one. A detail that does not decode is
-dropped, and the status stands. Every method's room for its answer
-(below) counts it.
+carries the user's data ([RFC 0026](0026-log.md)). Its `wait_s` says in
+how many seconds asking again may succeed, where the service knows, as
+for the hour's air time used up ([RFC 0034](0034-radio.md)); 0 when it
+does not. A server gives the detail with the generated `*_fail()`, or
+with `*_fail_wait()` when it has a wait to give; a caller's handler
+receives it beside the status, when the server gave one. A detail that
+does not decode is dropped, and the status stands. Every method's room
+for its answer (below) counts it.
 
 ### Services
 
@@ -359,6 +362,26 @@ first for the mesh layer ([RFC 0039](0039-mesh.md)):
 - **Checked on published vectors** (NIST's for AES, RFC 3610's for CCM)
   in the unit tests.
 
+**What a random byte is made of.** Keys, seeds and nonces are made of
+random bytes (`pnut_random()`): the chip's generator, with more mixed in.
+
+- **The generator is not trusted alone.** Espressif vouches for the first
+  device's only while Wi-Fi or Bluetooth is on, or while the ADC's noise
+  source is, which MCUboot ([RFC 0013](0013-firmware-updates.md)) turns
+  off before it starts the firmware. Otherwise an oscillator of the chip
+  is all that feeds it.
+- **At start-up,** the ADC's noise source gives the first seed, before
+  any key is made.
+- **While the phone is used,** movement, from the motion sensor
+  ([RFC 0036](0036-motion.md)), and the moments of key presses
+  ([RFC 0027](0027-input.md)) are mixed in.
+- **Mixed in, never instead:** none of this replaces the generator. A
+  phone lying still, or one without a motion sensor, makes keys all the
+  same, and a source that fails, or that somebody can foresee, takes
+  nothing away.
+- **More for one key:** before the owner's mesh identity is made, the
+  phone also asks them to shake it (RFC 0039).
+
 WebAssembly apps get the same through the runtime later
 ([RFC 0008](0008-runtime.md)).
 
@@ -374,8 +397,13 @@ A program's keys in **one file**, sealed with XChaCha20-Poly1305 under
   the device's secrets are few (24 in all). The mesh layer's identities
   and private channel keys are the first; Passwords and the
   Authenticator ([RFC 0018](0018-authenticator.md)) may use it too.
+- **The first save waits** some seconds after a new secret is set:
+  Settings writes it to the flash about a second after it answers
+  (RFC 0025), and a power cut in between would leave a file whose secret
+  is lost.
 - **Erased by Erase everything,** the factory reset
-  ([RFC 0010](0010-file-layout.md)).
+  ([RFC 0010](0010-file-layout.md)). A reset of the program's settings to
+  their defaults leaves the secret, and so the keys (RFC 0025).
 - **As weak as the secret** that seals it: until Security derives
   Settings' key ([RFC 0014](0014-security.md)), whoever reads the flash
   can open it, as Wi-Fi's passwords ([RFC 0031](0031-wifi.md)). The
@@ -467,6 +495,11 @@ Set for each program in the fragment; to be measured:
   only AES-128, and Meshtastic's DMs need AES-256 (RFC 0039).
 - **Each key a Settings secret of its own:** nothing new, but the device
   holds 24 secrets in all, Wi-Fi may take 16, and Settings has no lists.
+- **Keys made of movement alone:** nothing of the chip's to trust, but a
+  phone lying still has none, and nobody can say how much a shake holds.
+- **Keys made of the chip's noise alone:** nothing to mix, but every key
+  would rest on one source, with no second one if it is weaker than
+  believed.
 
 ## Costs and risks
 
@@ -501,6 +534,8 @@ Set for each program in the fragment; to be measured:
   build that links it.
 - **A sealed key file is only as safe as its secret,** weak until
   Security.
+- **Movement for random numbers costs current:** the motion sensor is
+  read while the phone is used; to be measured.
 
 ## Open questions
 

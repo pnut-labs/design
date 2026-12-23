@@ -72,11 +72,12 @@ for it (a setting, below):
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
   a program, only for that program; while it is `off`, for none but
-  Diagnostics and the developer's shell. For the built-in providers
-  Radio checks the permission by the caller's program, in the programs'
-  table ([RFC 0007](0007-services.md)); an app is asked for it as for
-  any permission ([RFC 0037](0037-apps-and-the-system-ui.md),
-  Permissions).
+  Diagnostics, which is a part of the system UI, and the developer's
+  shell. The built-in providers and the system UI have the permission in
+  the programs' table ([RFC 0007](0007-services.md)), and `Services.Who`
+  ([RFC 0006](0006-manager.md)) tells Radio whether its caller does; an
+  app is asked for it as for any permission
+  ([RFC 0037](0037-apps-and-the-system-ui.md), Permissions).
 - **Off means off:** it closes the provider's stream, every LoRa
   conversation goes quiet, and the radio stays asleep, about 8 mA less
   on the first device, for every program, one with `radio.lora` too.
@@ -97,8 +98,9 @@ Radio checks every packet before it is sent:
   the antenna's gain (Board's description gives each antenna's).
 - **Air time:** each packet's time on the air, worked out from its
   length and configuration, counted per sub-band over the last hour. A
-  packet over the sub-band's share is refused, with the time from which
-  it would fit.
+  packet over the sub-band's share is refused, with the seconds until it
+  would fit (the error's `wait_s`, RFC 0023). The count is kept in memory
+  only: after a restart, which is rare, it starts at zero.
 
 The band plans (EU868 first; others as devices for them come) are a
 table in Radio, by name. The region is a setting, and **starts unset:**
@@ -119,6 +121,10 @@ Before a send, Radio checks that nobody else is sending on the channel
 to 4 s, as MeshCore does. When the channel is still busy after that,
 nothing is sent: Radio refuses the send as busy, and never sends it
 later by itself. Every protocol gets the check, with nothing to write.
+
+Until the LoRa driver can look whether somebody is sending, a build sends
+without the look, and says so in its log. The driver's part comes before
+any mesh program sends.
 
 What follows a refusal is the caller's. On a mesh (RFC 0039), a message
 that did not go out is marked "Radio busy" in Messages, to be sent again
@@ -184,10 +190,10 @@ system UI asks when the radio is first used.
 - **Apps** need the permission to use radios, asked when first needed,
   and declare the kinds they need in their manifest (RFC 0008), so a
   device without one does not offer them. For LoRa it is `radio.lora`:
-  the built-in providers have it, and Radio checks it by the caller's
-  program (above, One network at a time). The sheet's extra line, for an
-  app that may answer other phones by itself, is
-  [RFC 0039](0039-mesh.md)'s.
+  the built-in providers have it, and so does the system UI, for
+  Diagnostics; Radio checks it by the caller's program (above, One
+  network at a time). The sheet's extra line, for an app that may answer
+  other phones by itself, is [RFC 0039](0039-mesh.md)'s.
 - **The rules hold for everyone:** no caller, native or not, sends
   outside the region's rules; a native program that opened the driver
   itself would go around them, which RFC 0004's one owner per device
@@ -236,6 +242,8 @@ kernel.
 - **Sending on a channel still busy after the wait,** as if the check
   had passed: no refusal to handle, but the packet would collide with
   the one on the air.
+- **The hour's air time kept on flash:** the count would outlast a
+  restart, at the cost of a write for every packet sent.
 
 ## Costs and risks
 
@@ -247,8 +255,10 @@ kernel.
 - **Air time is counted, not measured:** from each packet's length and
   configuration, by the chip maker's formula, rounded up, so that an
   error keeps within the law.
+- **A restart forgets the hour's air time:** a phone that sent much just
+  before one could send more than the hour's share in that hour.
 - **The shared SPI bus:** a packet is a few hundred bytes; a screen
   refresh may delay it a little, not lose it.
 - **Waiting for a clear channel** delays a send by up to 4 s in a busy
-  mesh, and a send may then be refused; the driver may need a call for
-  channel activity detection.
+  mesh, and a send may then be refused. Until the driver can look at the
+  channel, nothing is checked, and packets may collide.

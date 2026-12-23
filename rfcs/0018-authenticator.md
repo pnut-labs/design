@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-10-05
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -87,7 +87,7 @@ Two kinds, and the owner chooses when a credential is created:
 | Part | What |
 |---|---|
 | **The core:** the FIDO2, OpenPGP, PIV and TOTP applets | canokey-core, in a fork in the pnut-labs organisation, like the NuttX forks (RFC 0003): pinned to a version until a newer one is tested and verified |
-| **The port** | the project's: runs inside Security; the core's wait for the user's presence becomes the confirmation on the screen; randomness and timing from NuttX |
+| **The port** | the project's: runs inside Security; the core's wait for the user's presence becomes the confirmation on the screen; timing from NuttX; random numbers from the service library ([RFC 0023](0023-service-library.md), Crypto) |
 | **USB** | the project's NuttX drivers, HID now and CCID later, feeding the core |
 | **Bluetooth LE and NFC** | the project's: canokey-core has no Bluetooth transport, and its NFC code is written for one particular NFC chip |
 

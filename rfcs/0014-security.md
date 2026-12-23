@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-10-05
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -57,6 +57,9 @@ only after the owner unlocks it.
   USB has it, and is left with guessing the PIN.
 - **NuttX has no driver for the HMAC unit;** one is added in the NuttX
   fork ([RFC 0003](0003-repositories.md)).
+- **Every key made at random** is made of the system's random numbers
+  ([RFC 0023](0023-service-library.md), Crypto): the chip's generator,
+  which is not trusted alone, with more mixed in.
 
 ### What is encrypted
 

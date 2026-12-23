@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-11-13
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -66,6 +66,11 @@ are asked for, at the slowest rate that serves every caller:
 - **The raw readings** (accelerometer, gyroscope) are the Sensors
   service's, for games and tools. This changes RFC 0007, which gave
   Sensors the other sensors only.
+- **Random numbers take movement too:** while the device is used, and
+  while its owner shakes it for a new mesh identity
+  ([RFC 0039](0039-mesh.md)), the motion sensor's readings are mixed into
+  the system's random numbers ([RFC 0023](0023-service-library.md),
+  Crypto).
 
 ### Steps
 
