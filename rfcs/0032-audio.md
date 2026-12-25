@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-12
-- **Last changed:** 2026-12-13
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -212,7 +212,9 @@ the stream, so it goes on whichever app is open.
   background, the app needs the permission to stay running
   (RFC 0008). A stream from the network is Audio's once asked for, and
   plays on after its app is left or stopped: the app need not stay in
-  the background for it.
+  the background for it. The app that asks for one needs the Internet
+  permission first ([RFC 0015](0015-network.md)), as if it fetched the
+  stream itself.
 - **The media volume** may be set by any caller, for now
   (SetMediaVolume).
 - **Recording** needs the microphone permission, asked when first needed

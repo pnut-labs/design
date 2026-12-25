@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-06
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -39,9 +39,10 @@ Little, since screens are small:
   to three more actions,** each shown as a button with its key (a
   check-in that comes due: 1 sends OK, H adds an hour, X cancels;
   [RFC 0039](0039-mesh.md)); each calls one of the app's actions
-  (RFC 0008), or is the service's own (below). An action may need the
-  unlock: on a locked device it asks to unlock first, so nobody else
-  can take it;
+  (RFC 0008), or is the service's own (below). On a locked device the
+  key of every notification's action is held for about 1 s, not pressed
+  ([RFC 0027](0027-input.md)). An action may need the unlock: it then
+  asks to unlock first, so nobody else can take it;
 - **a text for a locked screen,** with no names, shown there in place of
   the title and text;
 - **whether it breaks through typing:** while the owner types in a
@@ -95,7 +96,11 @@ refused. The owner can change the importance of every channel:
 ### Asking whether an app may post
 
 Posting is a permission, asked for the first time an app posts
-(RFC 0009). The owner answers:
+(RFC 0009), on the system's own sheet, by the rules of every
+permission's ([RFC 0019](0019-system-ui.md), Permission sheets):
+"Podcasts wants to use notifications for:", then the app's reasons. So
+after Back nothing of the app's is posted, and nothing is asked, until
+the owner next opens the app. The owner answers:
 
 | Answer | Means |
 |---|---|
@@ -163,6 +168,12 @@ Set for each device, in Board's description; to be measured:
 
 - **Rich notifications,** with pictures, progress and replies typed in
   place. More in each one, but no room for it on a small screen.
+- **A press enough on a locked device too.** Quicker, but a key pressed
+  in a pocket would take an action: a check-in would say that the owner
+  is fine when they are not.
+- **Only the check-in's keys held there.** One press is enough for the
+  others, but a pocket presses their keys too, and the owner would have
+  to know which notification wants which.
 - **One button only,** as this RFC first said: less to draw, but a
   check-in that comes due has three answers, each with its key.
 - **A service's action passed on by the app** whose channel it is on.

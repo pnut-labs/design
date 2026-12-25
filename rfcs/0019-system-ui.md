@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -86,18 +86,29 @@ are on.
     answered;
   - a piece placed on a Board: a square chosen after which no piece is
     left picked up, as in reversi;
-  - an option, and a value or a text submitted;
+  - an option, and a value or a text submitted, Calculator's Enter too;
   - a template's middle action, such as a stopwatch's Lap;
   - a Grid's cell chosen, and a Month's date chosen.
+
+  An option or a middle action counts while a piece is picked up too: it
+  is the owner's own action, and the piece stays picked up.
 - **What does not count:** a piece picked up, changed for another, or
   put down with Back; a move, a square or a cell whose answer changes
-  nothing, such as a square where nothing can be played; a step, the
-  cursor's, the focus's, a Detail's level or a chart's window; and a
-  redraw nobody's key caused: a game's reply, a move arriving, a
-  position fix. After those the refresh waits for the next action that
-  counts, or the next screen. It never comes while the owner types (on a
-  Board, its line must be empty). A game the other side ends gets its
-  clean-up with the owner's next action that counts.
+  nothing, such as a square where nothing can be played, or changes only
+  the words of a Board's line, such as why it cannot; a switch turned in
+  a Form; a step, the cursor's, the focus's, a Detail's level or a
+  chart's window; and a redraw nobody's key caused: a game's reply, a
+  move arriving, a position fix. After those the refresh waits for the
+  next action that counts, or the next screen. A game the other side
+  ends gets its clean-up with the owner's next action that counts.
+- **It never comes while a text field has the keys,** an empty one too:
+  a Form's text row, an Editor, a sheet's field. A line that has them
+  for as long as its screen is there (a Board's, a Readout's, a
+  conversation's composer) holds it back only while there is typed text
+  in it: not while it is empty, nor once the text is submitted, nor
+  while a bubble has the focus and a draft waits.
+- **It does not wait for a pause:** it may come while the owner steers
+  quickly, through screens or with moves on a Grid.
 - **On a Board, the app's answer to a square chosen or a move tells** a
   piece moved or placed from one picked up or changed for another, since
   either event may be either (RFC 0037). While that answer still marks a
@@ -132,9 +143,9 @@ chord means on screen is the system UI's, the same in every app. Input
 | Keys | Meaning |
 |---|---|
 | **Function keys,** three | the options, the primary action, back, left to right |
-| **Function keys,** two | the options, back; the primary action is the steering's (below) |
+| **Function keys,** two | the options, back; the primary action is the steering's (below); on a Board, whose cursor has Enter and E, once Space has hidden the cursor |
 | **Alt and Enter** | the options, in a text field too |
-| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board with a typed line, Space shows or hides the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
+| **Space; Shift and Space** | outside a text field: the next page; the previous one. On a Board, with a typed line or without, either hides or shows the board's cursor ([RFC 0037](0037-apps-and-the-system-ui.md)) |
 
 - **A chord counts the modifier in effect,** however it came to be: held,
   tapped before the key, or locked.
@@ -164,9 +175,10 @@ UI suggests this map; a device's description may name its own instead
 - **Backspace only deletes** while typing, even in an empty field: held,
   it would otherwise delete the text and then leave the screen.
 - **A Board's typed line** (RFC 0037) is a text field that keeps the
-  keys while the board is shown and its cursor hidden: W, A, S, D, Q and
-  E type, Find held with W, A, S or D moves the board's cursor, and
-  letters choose no option. It ignores the keyboard's language: each
+  keys while the board is shown and its cursor hidden, though the owner
+  counts as typing only while it holds text. W, A, S, D, Q and E type,
+  Find held with W, A, S or D moves the board's cursor, and letters
+  choose no option. It ignores the keyboard's language: each
   letter key types its Latin letter, never the digit printed on it, and
   a digit or "-" is typed as in any text field (with Alt on the first
   device's keyboard, where they are printed on letter keys). The chord
@@ -246,35 +258,102 @@ The system UI draws, with the same building blocks:
 - the **status bar** and the **notifications** on screen. A
   notification's keyed actions, up to three
   ([RFC 0020](0020-notifications.md)), are drawn as buttons with their
-  keys, and its keys work while it is shown; on a locked device it
-  shows its text for a locked screen, with no names, and an action that
-  needs the unlock asks for it first. While the owner types in a field,
-  a banner waits until they leave it, but for one marked to break
-  through (RFC 0020). While any share of the device's position runs,
-  the system's or one an app armed (RFC 0039), the status bar shows the
-  sharing icon;
+  keys, and its keys work while it is shown. On a locked device it shows
+  its text for a locked screen, with no names, its keys are held, and an
+  action that needs the unlock asks for it first. While the owner types
+  in a field, a banner waits until they leave it, but for one marked to
+  break through (RFC 0020). While any share of the device's position
+  runs, the system's or one an app armed (RFC 0039), the status bar
+  shows the sharing icon, a solid place pin with a wave: first there,
+  before the other icons, and never left out for want of room;
 - **Settings,** including every app's settings, drawn from their schemas
   (RFC 0008). Until screens are drawn from schemas, the system's own
   pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
   built-in mesh provider's among them; an installed mesh provider has
   no settings screen until then;
 - the **store** (RFC 0009);
+- **Diagnostics,** which may open the LoRa radio while LoRa is off
+  (RFC 0034);
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
-  memory card ([RFC 0010](0010-file-layout.md)). The permission sheets
-  are the system's own, and share the layout the notifications
-  permission's sheet has today: over the screen, a heading in
-  capitals, a title naming the app and what it asks for, a short text,
-  and the answers, each with its letter. Each permission has its own
-  text and answers: the notifications permission's answers are
-  [RFC 0020](0020-notifications.md)'s; the Internet's text names the
-  hosts an app talks to, and says when its connection is not encrypted
-  ([RFC 0015](0015-network.md)); location's says how precise
-  ([RFC 0035](0035-location.md)). No app draws its own. An app's
+  memory card ([RFC 0010](0010-file-layout.md)), shaking the phone
+  before a mesh identity is made (RFC 0039). A permission's sheet
+  has rules of its own (below, Permission sheets). An app's
   Confirm with up to three answers (RFC 0037), a game's invitation, is
   drawn by the system UI in the same layout, over the app's screen,
   with the app's name in the heading: the system UI writes it, and the
   app cannot remove it.
+
+### Permission sheets
+
+An app's permission is asked on a sheet of the system's own, over the
+screen: the internet ([RFC 0015](0015-network.md)), location
+([RFC 0035](0035-location.md)), notifications
+([RFC 0020](0020-notifications.md)), LoRa and mesh data
+([RFC 0039](0039-mesh.md)), and those that come later. No app draws its
+own. All of them follow the same rules:
+
+- **What it says,** from the top: a heading in capitals, PERMISSION; one
+  sentence, "Weather wants to use the internet for:"; the app's reasons,
+  a bullet each ("fetching the forecast", "finding a place by name");
+  the system's own lines for that permission, such as the hosts or how
+  rough a position is; and the answers.
+- **Whose words they are:** the app writes the bullets and nothing else,
+  in its manifest ([RFC 0008](0008-runtime.md)). Each line of a reason
+  has its bullet or is indented under it; the system's lines never are.
+  The app's name in the sentence is the manifest's, drawn as every name
+  is: a character that is invisible, or a letter that would pass for a
+  Latin one, shows as its bytes.
+- **Too tall for the screen,** the sheet first covers the app's title,
+  up to the status bar. Then the reasons give way: the last one that
+  takes more than a line is cut to one, with "…", then the one before
+  it; then the last is left out, then the second. The first always
+  stays. Only then are hosts left out, and counted (next). The system's
+  other words are never cut: if they cannot all fit (for the internet,
+  with at least one host and the count), no sheet comes, and the app
+  does not get the permission.
+- **Hosts that do not fit are counted, never dropped in silence.** An
+  app may name up to 8 (RFC 0015). Each is on the sheet whole, not
+  shortened, or it is one of those the last line of the hosts counts:
+  "and 3 more", with the letter H at its end, as the answers have
+  theirs. H, or a tap on that line, opens a list of all the hosts, those
+  on the sheet too. Back there returns to the sheet, with nothing
+  answered.
+- **The answers** are Allow, Y, and Don't allow, N; notifications have a
+  third (RFC 0020).
+- **No answer is highlighted when a sheet opens,** and Enter, E and the
+  middle softkey do nothing until one is. The first step down highlights
+  the top answer, the first step up the bottom one. An answer's letter,
+  or a tap on it, answers at once, as soon as the sheet takes keys.
+- **A new sheet takes no key and no tap at first,** Back neither, until
+  the screen has shown it for 0.5 s: so one meant for the screen beneath
+  never answers it. Nor does a key held down: a sheet takes a press, not
+  its repeats.
+- **Only a person allows:** a key from the developer's shell cannot, nor
+  can it highlight an answer ([RFC 0027](0027-input.md)).
+- **When it comes:** an app asks just before it first needs the
+  permission, not as it opens (RFC 0037, Permissions), and the sheet
+  comes over that app's own screen; notifications', which a first post
+  brings, over whichever screen is in front. It waits while something
+  there waits for the owner: a sheet of the app's own, an open menu, a
+  text field that has the keys (a Board's line only while it holds
+  text). A Busy asks nothing, and does not hold it back. One sheet comes
+  at a time.
+- **Allow and Don't allow are kept,** and the question does not come
+  again, with one exception: after Allow, for a host that an update adds
+  (RFC 0015).
+- **Back answers nothing:** the app works without the permission, and
+  the question comes again only when the owner next opens the app: each
+  time it is brought to the screen from Home, Menu, Recent apps or a
+  notification, kept in memory or not (RFC 0037, Permissions). The app's
+  next need in the same visit does not bring it.
+- **In Settings,** an app's permissions are under Notifications, on the
+  app's own page, until apps have pages of their own. Each permission
+  the manifest names has a row with its answer (Allowed, Not allowed,
+  Not asked), which opens the same sheet: so the hosts, with H for all
+  of them, and the system's other lines, such as "Not encrypted", are
+  there whenever something is allowed. The owner can change an answer at
+  any time, and an app that runs is told.
 
 ### Themes and fonts
 
@@ -285,15 +364,16 @@ The system UI draws, with the same building blocks:
   packs (RFC 0017); a default theme comes with the firmware.
 - **Icons:** one set, the system's, which apps name (RFC 0037). It grows
   with what apps need, in the set's own style and original art: weather
-  conditions, by day and night where they differ; a sharing icon for the
-  status bar, while the position is shared. Each icon comes in the
-  small sizes of rows and headers, and at 44 px for a headline. The set
-  carries a number, so an app can tell whether a name will draw.
+  conditions, by day and night where they differ; the sharing icon of
+  the status bar (above). Each icon comes in the small sizes of rows and
+  headers, and at 44 px for a headline. The set carries a number, so an
+  app can tell whether a name will draw.
 - **Fonts:** one default family, covering Latin, Cyrillic and Greek
   (RFC 0017), and signs that apps' texts use, such as Chess's ♟
   (RFC 0039), chosen with the visual design.
-- **Changing the theme, the language or the region** takes effect at once:
-  the system UI and open apps' screens are drawn again.
+- **Changing the theme** takes effect at once: the system UI and open
+  apps' screens are drawn again. A change of language or region restarts
+  the device (RFC 0037).
 
 ## Alternatives
 
@@ -315,10 +395,21 @@ The system UI draws, with the same building blocks:
 - **Clearing them with any redraw while nothing is typed.** A game's
   reply would flash while the owner reads it, and a map left open on a
   bike every few position fixes.
+- **A due refresh held until the keys pause.** No long flash among quick
+  moves, when a few are played before the screen shows them, but one
+  more rule of timing; to be tried if the flash annoys on the device.
 - **An app marking a natural break** (a game over, a new area) for the
   clean-up. The app would then be handling refresh.
 - **A count of its own for boards,** such as 10. A second count, for
   one kind of screen.
+- **Allow highlighted as a permission's sheet opens.** One key fewer, but
+  an Enter pressed for something else would allow it.
+- **One reason, in quotes,** in place of the list. Less to lay out, but
+  an app with two uses for a permission has to squeeze both into one
+  line.
+- **A permission closed with Back asked for again each time the app needs
+  it.** Nothing to remember, but an owner who said neither yes nor no
+  would be asked over and over.
 
 ## Costs and risks
 

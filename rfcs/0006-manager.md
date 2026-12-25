@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-03
-- **Last changed:** 2026-10-30
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -153,9 +153,12 @@ each call with the app's identity (RFC 0004).
   UI and the system program only. `nxinit`'s socket itself checks no
   caller; the flat build makes no stronger promise
   ([RFC 0014](0014-security.md)).
-- **A program says which services it runs** in a table in `/etc`,
-  `pnut/programs` ([RFC 0007](0007-services.md)), which the module reads
-  at start.
+- **A program says which services it runs,** and which permissions it
+  has, in a table in `/etc`, `pnut/programs`
+  ([RFC 0007](0007-services.md)), which the module reads at start. A
+  service that needs a permission of its caller names it in `Who`, whose
+  answer says whether the caller has it; a command typed in a developer's
+  shell has every one.
 
 ### What the manager does not do
 

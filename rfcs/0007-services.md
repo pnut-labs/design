@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-03
-- **Last changed:** 2026-11-13
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -192,15 +192,21 @@ program runs without it.
 
 The table is in the firmware, as `/etc/pnut/programs`: one line per
 program, its name as the manager knows it, then the services it runs,
-named as their settings' owner ([RFC 0025](0025-settings.md)). A service
-is one program's.
+named as their settings' owner ([RFC 0025](0025-settings.md)), then its
+permissions, each with a `+` before it. A service is one program's.
 Settings lets a program reach only its services' settings, so moving a
 service to another program is a change of this table alone.
 
+**A program's permissions** are for a service that lets only some
+programs in, as Radio does with `radio.lora` ([RFC 0034](0034-radio.md)):
+it names no program in its own code, but asks `Services.Who` whether its
+caller has the permission ([RFC 0006](0006-manager.md)).
+
 ```
-# program     services
+# program     services, +permissions
 system        states settings power time notifications log board
 telephony     telephony
+ui            ui input +radio.lora
 ```
 
 - **Telephony runs alone.** It is the most complex service and the most

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -64,16 +64,40 @@ use changes, or costs money, so they can wait for Wi-Fi.
 ### Permissions and hosts
 
 - **Internet** is a permission, asked for when first needed, like every
-  other ([RFC 0009](0009-packages.md)), before the app's first request.
-  The system UI asks on its own sheet, laid out as every permission's
-  sheet is ([RFC 0019](0019-system-ui.md)), with the app's reason and
-  its hosts. No app draws a prompt of its own.
-- **The hosts an app talks to** are named in its manifest, as domains
-  (a domain covers the names under it), or "any". The prompt shows them,
-  and Network refuses a connection anywhere else. Native apps name them
-  too: the sheet shows them, and the library's fetch helper keeps to
-  them (below); whether and how they are enforced is open (Open
-  questions).
+  other ([RFC 0009](0009-packages.md)), before the app's first request,
+  on the system's own sheet ([RFC 0019](0019-system-ui.md), Permission
+  sheets), with the app's reasons and its hosts. A native app asks for
+  it with Ask ([RFC 0037](0037-apps-and-the-system-ui.md)). An app that
+  plays a stream asks too, though Audio fetches it
+  ([RFC 0032](0032-audio.md)): the Radio app, for one.
+- **The hosts an app talks to** are named in its manifest, at most 8,
+  as domains (a domain covers the names under it), or "any". Network
+  refuses a connection anywhere else. Native apps name them too, and the
+  library's fetch helper keeps to them (below); whether and how they are
+  enforced is open (Open questions).
+- **A host is a domain's name and nothing else:** lowercase letters,
+  digits and hyphens, in at least two labels parted by dots; or "any",
+  alone. The SDK's tool refuses anything else, and the system UI checks
+  again before it asks, since a name goes on the sheet and into the file
+  of answers. An app whose manifest has anything else there is never
+  asked about, and does not get the internet.
+- **The sheet names the hosts that fit,** each whole, and always says
+  how many it leaves out: "and 3 more", with the letter H beside it. H
+  opens a list of all of them, from where Back returns to the sheet with
+  nothing answered (RFC 0019). So the owner knows that there are others,
+  and can read them before answering. They come in the manifest's order,
+  but where the sheet asks again because an update added some (below):
+  there the added ones come first, on the sheet and in H's list, since
+  the question is about them. The sheet opened from Settings is the same
+  one, so every host can be read there at any time. For "any", the sheet
+  says that it is any site.
+- **A host that an update adds is asked about again, if the owner had
+  allowed the app the internet:** that Allow is for the hosts its sheet
+  had, named or only counted. With a new one it no longer counts, and the
+  question comes again, with the new list, before the app's next
+  request. After Don't allow nothing is asked: the refusal covers the
+  new host too, and the owner can change it in Settings. An update that
+  only drops hosts asks nothing.
 - **Every connection is logged:** which app, which host, when. The owner
   sees it in Settings. Native apps' connections are not: they use
   sockets directly (below), past Network (Open questions).
@@ -103,8 +127,9 @@ native apps use sockets directly (above). Neither has TLS yet.
 Meanwhile:
 
 - **Native apps fetch with the library's fetch helper**
-  ([RFC 0023](0023-service-library.md)): a deadline, a size cap, and
-  only the hosts the manifest names. For native apps its host check
+  ([RFC 0023](0023-service-library.md)): a deadline, a size cap, only
+  the hosts the manifest names, and nothing before the owner has allowed
+  the app the internet. For native apps its host check
   guards against mistakes, not intent ([RFC 0002](0002-build-mode.md)).
   It is shaped like the HTTP requests above, so WebAssembly apps get the
   same calls through Network later.
@@ -139,6 +164,9 @@ measured:
 
 ## Alternatives
 
+- **The hosts always in the manifest's order on the sheet.** Simpler,
+  but after an update the new one, which the question is about, could be
+  among those only counted.
 - **The runtime carrying apps' traffic** in its own event loop. One step
   fewer, but TLS handshakes are heavy, and the runtime has one worker,
   shared with every app.
@@ -149,6 +177,12 @@ measured:
 - **Sockets only.** General, but every app would carry its own HTTP.
 - **No list of hosts.** One permission fewer, but the owner could not see
   or limit where an app connects.
+- **At most 4 hosts for one app,** what the sheet has room for. The owner
+  would always see every host, but an app that needs more would have to
+  ask for "any".
+- **A host added after Don't allow asked about too,** since the app may
+  now need the internet for something else. But an owner who said no
+  would be asked again because of an update.
 
 ## Costs and risks
 
@@ -156,6 +190,9 @@ measured:
   to Network, then to the runtime.
 - **A list of domains is coarse:** "any" gives an app the whole
   internet, and a domain covers all the names under it.
+- **The owner may allow a host without having seen it,** when the sheet
+  has no room for all: the count and H tell them that there are more,
+  and nothing makes them look.
 - **The connection log** is private data about the owner, kept on the
   device.
 - **Tying sockets to one link** relies on NuttX's `SO_BINDTODEVICE`,
@@ -171,13 +208,6 @@ measured:
 
 ## Open questions
 
-- **How a native app's first request is asked for,** and where the
-  answer is kept until Packages keeps grants (RFC 0009). Options: the
-  fetch helper asks the system UI, through the app's connection
-  ([RFC 0037](0037-apps-and-the-system-ui.md)), before the first send
-  (a scheduled run has no screen to ask on: its fetch then fails, and
-  the app asks the next time it is open); or the system UI asks when
-  the app is first opened, from its manifest.
 - **Whether and how native apps' hosts are enforced, and their
   connections logged:** native apps use sockets directly (above), so
   only the fetch helper keeps to their hosts, and Network logs none of

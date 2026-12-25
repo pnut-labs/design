@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -59,7 +59,9 @@ does not know.
 | **secret** | a maximum length; stored encrypted (below) |
 
 Each setting carries its default, a label and a group, translated
-([RFC 0017](0017-i18n.md)), and may be marked **public** (below).
+([RFC 0017](0017-i18n.md)), and may be marked **public** (below). A
+secret that seals a key file is marked so in its schema, since a reset
+keeps it (Reset and backup).
 
 | Owner | Registers | When |
 |---|---|---|
@@ -111,7 +113,10 @@ the owner registers its schema, if it fits the declaration.
 - **Values stay in memory** while the device runs, in fixed pools
   (RFC 0023); a read is answered from memory.
 - **Writes are gathered:** a burst of changes makes one write, a moment
-  later, on the program's worker, since a littlefs commit is slow.
+  later, on the program's worker, since a littlefs commit is slow. So a
+  change is answered about a second before it is on the flash, and a
+  program that counts on the flash waits first, as before the first save
+  of a sealed key file ([RFC 0023](0023-service-library.md)).
 
 ### Changes
 
@@ -177,6 +182,12 @@ build this check keeps the rules; it keeps no native code out
 - **From the system UI, the device's owner can reset** a service's or an
   app's settings to their defaults; a factory reset erases them all
   (RFC 0010).
+- **A reset keeps the secret that seals a key file** (above, Many keys,
+  one secret), since every key in the file would be lost with it. So
+  resetting the mesh's settings keeps the mesh identity: only Erase
+  everything (the factory reset) and New identity
+  ([RFC 0039](0039-mesh.md)) remove it. Any other secret, a Wi-Fi
+  passphrase for one, goes with the reset.
 - **Backup and restore,** to external storage or a computer, is a later
   RFC.
 
@@ -215,6 +226,9 @@ To be measured:
   could not connect until the owner's first unlock after a restart.
 - **Keys unregistered,** any owner writing any key. Nothing to declare,
   but no screens could be drawn, and typos would make new settings.
+- **A reset that makes a new mesh identity,** the sealing secret gone
+  with the rest. Nothing to mark, but a reset meant for a preset would
+  make the owner a stranger to every friend's phone.
 
 ## Costs and risks
 

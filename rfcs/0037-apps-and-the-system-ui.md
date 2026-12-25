@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -62,7 +62,7 @@ Failures).
 |---|---|
 | **Open** | the first message: the app's id, the catalogue level it was built for, what it can do (a canvas, images) |
 | **Show** | a whole screen: an id the app chooses, a template, its content, the focused item, the header's tag; or a sheet over the screen |
-| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, in place, a chart too; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line; a Board's squares, marks, labels and line |
+| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, headline or chart, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line; a Board's squares, marks, labels and line |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
 | **Text** | a long text block for an Editor, written down in chunks |
 | **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
@@ -71,6 +71,7 @@ Failures).
 | **Close** | leave: the app is done, or back was pressed on its first screen |
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
+| **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
 
 | To the app | When |
 |---|---|
@@ -80,6 +81,7 @@ Failures).
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
 | **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
 | **Result** | the answer to an intent the app sent |
+| **Permission** | the owner's answer to an Ask, or a change of it in Settings (below, Permissions) |
 | **Stop** | save and exit |
 
 **Who the app is.** An app's id is its service's name in the manager:
@@ -104,11 +106,11 @@ back. A block or a field it does not know, inside a template it knows,
 is mostly skipped as the message is decoded, and the rest is drawn: a
 Detail without its headline, a value left empty. Two cases are answered
 `invalid` instead: a Show whose focus names a block it does not know (a
-chart), and an Update whose change it does not know (a chart's, the
-header's tag). So an app reads the level in Welcome before it sends a
-newer block, and below that level sends the same content in older ones,
-as text in a Detail's items. Icons are numbered apart (below,
-Templates).
+chart), and an Update whose change it does not know (a headline's, a
+chart's, the header's tag). So an app reads the level in Welcome before
+it sends a newer block, and below that level sends the same content in
+older ones, as text in a Detail's items. Icons are numbered apart
+(below, Templates).
 
 ### The life cycle
 
@@ -271,7 +273,8 @@ by hand (below, Sends nobody pressed for).
   UI moves nothing on its own. W, A, S and D, or a swipe, is a move, sent
   to the app, a key held one move; the app answers each with an Update of
   the grid, at most one unanswered, and a move made meanwhile is sent once
-  that comes. The app owes that answer (below, Failures); a move still
+  that comes. The app owes that answer (below, Failures), until it opens
+  a sheet or another screen, which ends it, as on a Board; a move still
   waiting is dropped when a Board's are (below). Only the cells that
   changed are redrawn, so a move costs one partial refresh. A tap on a
   cell sends it, and the app need not answer; an option's letter typed on
@@ -282,7 +285,13 @@ by hand (below, Sends nobody pressed for).
   system's set at 44 px, a large value (text, or a typed value: a
   measure, a number with its unit, a time, a duration; below, Languages
   and formats), a bold line under it, and up to 3 lines of text. One per
-  Detail; it takes no focus and sends nothing.
+  Detail; it takes no focus and sends nothing. An Update replaces all of
+  it in place: the focus, an open menu or sheet, how far the screen is
+  scrolled and the chart's window stay, and only what changed is drawn
+  again. So a new forecast does not disturb an owner who is reading or
+  choosing. Its height is the same whatever it holds, so nothing under
+  it moves. A Detail shown without a headline takes none in an Update
+  (`invalid`): it gets one with a new Show.
 - **A chart** is new too: a block of a Detail's own, a line, bars or
   both, over time, for a forecast's hours, the battery's history, data
   used. It has an id, takes the focus as an item does, and is replaced
@@ -297,14 +306,27 @@ by hand (below, Sends nobody pressed for).
     one kind of typed value (a measure, a number with its unit, a size:
     below, Languages and formats), so the system UI writes their scale
     in the owner's units.
-  - **What it draws:** the axis labelled with times in the owner's
-    clock, the days the window spans named above it, a dotted line where
-    a day starts and a dot at now, and the app's few words at its top
-    right (where the data comes from). Under it come up to 3 notes for
-    the window shown, each a label over a value, drawn as the Detail's
-    items are. At most two windows have notes, so 6 in all: what fits
-    one message beside 12 items and a headline (below). A window without
-    notes shows none.
+  - **What it draws:** the axis labelled with times, the days the window
+    spans named above it, a dotted line where a day starts and a dot at
+    now, and the app's few words at its top right (where the data comes
+    from). Under it come up to 3 notes for the window shown, each a
+    label over a value, drawn as the Detail's items are. At most two
+    windows have notes, so 6 in all: what fits one message beside 12
+    items and a headline (below). A window without notes shows none.
+  - **Whose clock:** every time and day it writes is in the phone's
+    clock, unless the app gives another place's, for a forecast there: a
+    zone by its IANA name ("Asia/Kathmandu"), whose summer time then
+    starts and ends among the points as it does there
+    ([RFC 0028](0028-time.md) has the table); or, where the app does not
+    know the zone, an offset from UTC, the same for every point. A day
+    starts at midnight there, and with a point a day, the points are
+    that calendar's days. Now is an instant, so its dot does not move. A
+    time in the headline or the tag stays in the phone's clock. A zone
+    the phone does not know, or an offset no zone has, is refused
+    (`invalid`). The system UI does not write whose clock it is: an app
+    that gives another place's says so in its own words ("Times at
+    Sample Ridge"), at the chart's top right or in a note, or the owner
+    reads them as the phone's.
   - **Its keys:** focused, A and D, or a tap on its left or right half,
     move the window back or on by its length, never past the first or
     the last. The system UI swaps the points and the notes at once, in
@@ -354,14 +376,25 @@ by hand (below, Sends nobody pressed for).
     drawn and moved at once, in the key's redraw, so no key is lost, and
     told to the app, which may answer with an Update (the line's words).
     Only its newest place is told: one not sent yet gives way to the
-    next, and none waits with the squares chosen (below). A Board with a
-    line opens with the cursor hidden and the line taking the keys;
-    Space shows the cursor and hides it again. W, A, S and D move it, a
-    held key repeating. While the line takes the keys (below), Find held
-    with W, A, S or D moves it, as Find steers in any field. Arrow keys,
-    a navigation's or a trackball move it where the device has them.
-    Enter or E chooses its square, as a tap on the square does (below).
-    A tap hides it.
+    next, and none waits with the squares chosen (below). W, A, S and D
+    move it, a held key repeating. While a typed line (below) takes the
+    keys, Find held with W, A, S or D moves it, as Find steers in any
+    field. Arrow keys, a navigation's or a trackball move it where the
+    device has them. Enter or E chooses its square, as a tap on the
+    square does (below).
+  - **Space hides the cursor and shows it again,** on any Board, with a
+    line or without, as Shift and Space does: once however long it is
+    held, and the app is told as of a step, no square while it is
+    hidden. A Board with a line opens with it hidden, the line taking
+    the keys. A tap hides it too, and Space or the next steering key
+    shows it on the square tapped. While it is hidden, Enter is the
+    app's action, as the middle softkey is, and so is E where no line
+    takes the keys; with text in the line, Enter submits that. So on a
+    device with two function keys and no touch, the action is reached
+    with Space, then Enter.
+  - **Without an action of the app's,** the middle softkey reads
+    "Select" and chooses the cursor's square, as Enter does. The label
+    goes while the cursor is hidden, when neither does anything.
   - **Squares chosen, and drags:** a square chosen, by a tap or with the
     cursor, is sent as chosen. While the app marks a square picked up
     (the double frame, on one square at most), any other square chosen,
@@ -390,10 +423,13 @@ by hand (below, Sends nobody pressed for).
     dropped too. A sheet or another screen also ends the answer owed,
     whether it names the serial or not: the other side may resign while
     a tap is on its way. So does a Show of the Board that names none,
-    such as the one that answers Shown.
+    such as the one that answers Shown. Those waiting are dropped also
+    when the app sends a Board of other rows or columns, whose squares
+    they are not; that alone does not end the answer owed.
   - **The right softkey** reads the app's label ("Cancel") and still
     sends Back, which a Board may answer with an Update (a piece put
-    down; below, Back). While the line holds text, it reads Clear.
+    down; below, Typing, keys and back). While the line holds text, it
+    reads Clear.
   - **An Update** redraws only what changed: squares, marks, labels, the
     line, the tag. So a move is one partial refresh, with everything it
     changed. A Board adds no refresh field of its own, and none for a
@@ -417,10 +453,19 @@ by hand (below, Sends nobody pressed for).
   the line; a submitted Text waits for that answer too, in place of a
   live one waiting. Backspace deletes; Alt and Backspace, tapped,
   clears the line, and held goes Home, as on a Readout's line. While a
-  Board has a line, letters choose no option, and Space shows or hides
-  the cursor; with the cursor hidden, the line has the keys, and W, A,
-  S, D, Q and E type. The options open with the options softkey, or Alt
-  and Enter, and their letters work inside the open menu.
+  Board has a line, letters choose no option; with the cursor hidden,
+  the line has the keys, and W, A, S, D, Q and E type. The options open
+  with the options softkey, or Alt and Enter, and their letters work
+  inside the open menu.
+  - **The app takes a text off the line** (`clear`) once it has played
+    it, by the serial it was told under, also after a sheet it asked
+    something in first (what to promote to). What was typed since stays,
+    and is sent next; a text the owner has cut into since goes whole, as
+    what stands there mends a move already played. A text the app cannot
+    play stays, for the owner to mend.
+  - **A Show of the same screen keeps the line.** After another screen of
+    the app's, or after Home, it is empty, and no event says so: the app
+    forgets what was typed when it answers Shown.
 - **Pictures** for a Board come from the app. It names its picture sets
   in its manifest ([RFC 0008](0008-runtime.md)): each a name, one file
   in the app's folder, a strip of square cells, a letter for each cell,
@@ -433,13 +478,17 @@ by hand (below, Sends nobody pressed for).
   files are in `/usr/lib/apps/<id>`, read-only
   ([RFC 0010](0010-file-layout.md)).
   - **On another screen,** the system UI scales the pixel art by whole
-    numbers only: the largest of 1×, 2× and 3× that fits, centred. On an
-    LCD, paper and ink take the theme's colours. A canvas, when it
-    comes, draws the same sets by the same rule.
-  - **The manifest** grows by about 0.1 KB for each set. Today's built
-    manifest is at most about 1.4 KB of the 2 KB the system UI reads; to
-    be measured again with the entries of the first amendment (hosts,
-    location, schedules).
+    numbers only: the largest of 1×, 2× and 3× that fits, centred. A
+    canvas, when it comes, draws the same sets by the same rule.
+  - **On a colour screen, paper and ink take the theme's colours,** so a
+    dark theme turns a light piece dark. A set whose colours have a
+    meaning (White's pieces and Black's) is marked in the manifest *keep
+    these colours*: a Board that draws it stays light, its squares and
+    marks too, while the rest of the screen goes dark. On e-paper the
+    mark changes nothing.
+  - **The manifest** grows by about 0.1 KB for each set. The system UI
+    reads one as long as the format allows: 2.7 KB with 8 hosts and the
+    reasons as lists, before the picture sets.
 - **A Confirm with answers,** for any app: a sheet with a heading, a
   body and up to three answers (a game's invitation: Accept, Decline,
   Later; a calendar's). Each answer has the letter the app gives it,
@@ -450,25 +499,37 @@ by hand (below, Sends nobody pressed for).
   ([RFC 0019](0019-system-ui.md)) and sends the answer chosen; Back
   cancels it, as on any sheet. The system UI writes the app's name in
   the sheet's heading, and the app cannot remove it, so the sheet is
-  told apart from the system's own. The answers come with the Board's
-  catalogue level, though they are new fields: an older system UI would
-  skip them and draw a plain Confirm, which may lose an answer. So an
-  app sends them only to a system UI that announces that level
-  (Versions, above), and they are built with the Board or before it.
+  told apart from the system's own. One answer is focused as it opens,
+  the first or the one the app names: unlike a permission's sheet, it
+  asks only for the app that sent it.
+  - **New, it takes no key and no tap,** Back neither, until the screen
+    has shown it for 0.5 s, as a permission's sheet does: a move being
+    typed, or the Backspace that mends it, would otherwise answer an
+    invitation nobody has seen. The same sheet shown again, no text,
+    answer or focus of it changed, is not new and is left as it is, so
+    an app that repeats it does not keep its answers from being given. A
+    Show of the screen beneath closes it, as any sheet, so one shown
+    after that is new; an Update of that screen leaves it open.
+  - **The answers come with the Board's catalogue level,** though they
+    are new fields: an older system UI would skip them and draw a plain
+    Confirm, which may lose an answer. So an app sends them only to a
+    system UI that announces that level (Versions, above), and they are
+    built with the Board or before it.
 - **Catalogue levels:** List, Detail, Confirm, Empty and Busy came with
   level 1; Conversation with 2; Form, Choice, Date, Time and Number with
-  3; Editor, Readout and Month with 4; Grid with 5. Day is not built
-  yet, so it has no level. A Detail's level, the item Update and
-  `submitted` are new fields, so they raise no level (Versions, above);
-  a Confirm's answers are too, but come with the Board's (above). The
-  levels follow the order in which the parts are built: a new template
-  or block takes the next level when its code is merged, parts built
-  together share one, and the numbers here follow the code. The
-  headline, the chart, the header's tag, the Board and the
-  Conversation's quiet notice are not built yet, so they have none. A
-  typed measure is a new member of a
-  value, so by the rule it raises no level, and an older system UI
-  draws such a value empty (Open questions).
+  3; Editor, Readout and Month with 4; Grid with 5; the headline, the
+  chart and the header's tag with 6. A headline's Update and a chart's
+  clock join level 6 rather than take one of their own, since no release
+  has it yet. Day is not built yet, so it has no level. A Detail's
+  level, the item Update and `submitted` are new fields, so they raise
+  no level (Versions, above); a Confirm's answers are too, but come with
+  the Board's (above). The levels follow the order in which the parts
+  are built: a new template or block takes the next level when its code
+  is merged, parts built together share one, and the numbers here follow
+  the code. The Board's code is not merged yet, and the Conversation's
+  quiet notice is not built, so they have none. A typed measure is a new
+  member of a value, so by the rule it raises no level, and an older
+  system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
   with an image), and the canvas. A picture is larger than a message
   (below), so they come with shared memory (RFC 0005). A Board's
@@ -480,7 +541,8 @@ by hand (below, Sends nobody pressed for).
   sends only what changed. The system UI draws only what differs.
 - **An item of a Detail is changed in place** by an Update of that item,
   named by its id (never 0), without a whole Show: the focus stays where
-  it is, and a level the same as drawn draws nothing.
+  it is, and a level the same as drawn draws nothing. So are its
+  headline, which needs no id, as a Detail has one, and its chart.
 - **A message stays at most 4 KB** ([RFC 0023](0023-service-library.md)). A row is about 150 bytes
   within the limits the visual design sets (title, detail, value, icon,
   time), so twenty rows fit one message.
@@ -541,9 +603,13 @@ by hand (below, Sends nobody pressed for).
 - **Back is asked of the app first.** The system UI sends Back; the app
   answers with Show (its screen before), a Confirm sheet (a note with
   changes, a message half written), or Close (its first screen); on a
-  Board, also with an Update of the board (a piece put down). An
-  answer inside the key window (below, E-paper) is drawn in the same
-  redraw; a later one costs a second; none is a hang (below, Failures).
+  Board, also with an Update of the board that does not name the square,
+  move or Text still owed an answer, if there is one (a piece put down).
+  Back has no serial of its own, so any such board answers it, one the
+  app sent for another reason too: an app that sends boards is not hung.
+  What was told and is still unanswered stays owed. An answer inside the
+  key window (below, E-paper) is drawn in the same redraw; a later one
+  costs a second; none is a hang (below, Failures).
 - **Home is always the system's:** the key map's way Home (on a keyboard,
   Alt and Backspace held) never asks the app; the app becomes *behind*.
 - **The primary action is the app's** (the middle softkey; with two
@@ -562,6 +628,41 @@ by hand (below, Sends nobody pressed for).
   Templates).
 - **A canvas** gets the keys and touches on it, as RFC 0019 and
   [RFC 0027](0027-input.md) say.
+
+### Permissions
+
+An app's permissions are asked on the system's own sheets. What a sheet
+says, when it comes and what its keys do is in
+[RFC 0019](0019-system-ui.md) (Permission sheets); the app's part is two
+messages:
+
+- **Ask** names one permission of the app's manifest (RFC 0008), just
+  before the app first needs it. The reply comes at once: *allowed* or
+  *denied*, as the owner answered before, with nothing shown; or *not
+  answered*, and whether a sheet is coming. None is coming for an app
+  that is not open (kept warm, or in a scheduled run): it has no screen
+  to ask on. Nor is one after the owner closed the sheet with Back,
+  until they next open the app.
+- **The owner opens an app** each time they bring it to the screen from
+  Home, Menu, Recent apps or a notification, whether it starts then or
+  was kept warm. After a Back, the app's first Ask from then on brings
+  the sheet again; another Ask in the same visit does not. The app may
+  Ask at each need: the reply says whether a sheet is coming.
+- **Permission** brings the owner's answer to the sheet: allowed,
+  denied, or not answered when they closed it with Back. It also comes
+  when the owner changes the answer in Settings while the app runs.
+- **Only *allowed* allows:** on anything else the app works without the
+  permission.
+- **Refused:** a permission the manifest does not name, or an Ask from a
+  connection that is no app's (`denied`), and an Ask that names none
+  (`invalid`).
+- **Native apps share one helper for it,** which takes nothing as
+  allowed until the system UI has said so in this run, and follows
+  Permission from then on. A WebAssembly app's calls are held by the
+  runtime and asked for through Packages
+  ([RFC 0009](0009-packages.md)), on the same sheets.
+- **Posting notifications** needs no Ask: an app's first post asks
+  ([RFC 0020](0020-notifications.md)).
 
 ### Moving between apps
 
@@ -755,15 +856,9 @@ too:
   design waits for, as does any change of screen when one is due (after
   5 partial ones, on every screen); on a screen changed in place (a
   Board, a Grid, a Readout, Month, a canvas), a due one also comes with
-  a redraw that answers the owner's next own action: a move, a piece
-  placed, an option, a value or a text submitted, a middle action, a
-  Grid's cell or a Month's date chosen. Never while typing, never with
-  a piece picked up, changed for another or put down with Back, nor with
-  a move, a square or a cell whose answer changes nothing, nor with a
-  step (the cursor's, the focus's, a level's, a chart's window), nor with
-  an Update nobody's key caused. On a Board, whether the app's answer to a
-  square chosen or a move still marks a square picked up tells which it
-  was (RFC 0019 has the rule). An app never asks for one;
+  the answer to the owner's next own action. Which actions count, and
+  when it waits, is [RFC 0019](0019-system-ui.md)'s (Clearing ghosts on
+  e-paper). An app never asks for one;
 - **a changed widget, glance or status icon** is drawn only where it is
   on screen, as an Update nobody's key caused: gathered for 1 s, at most
   every 2 s; a status icon is quiet.
@@ -773,6 +868,7 @@ too:
 | Failure | What the system UI does |
 |---|---|
 | **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **There is no memory for a Show** | the Show is refused, and the screen before it stays, whatever its template; the app may show it again, or something smaller. On a Board, pictures there is no memory for are left out, and tried again with the app's next board |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
 | **The app exits before it opens** (its task gone on the services topic before Open) | the Busy goes at once; counted as a crash, as for a connection that closes |
@@ -836,8 +932,10 @@ them, for installed native apps.
 | Squares chosen and drags waiting on a Board, beside the one sent, at most | 8 |
 | A picture's scaling on another screen | 1×, 2× or 3× |
 | A Confirm's answers, at most | 3 |
+| A new Confirm with answers takes no key | until drawn, and 0.5 s more |
 | A headline per Detail; its lines of text | 1; 3 |
 | A chart per Detail; its points; its notes | 1; 48; 3 per window, in at most two windows, so 6 in all |
+| A chart's own clock: a zone's name; an offset | 39 bytes; UTC−12 to UTC+14, in whole quarters of an hour |
 | The header's tag | 16 bytes of text, a time, or both |
 | A row's tag | 3 letters |
 | Icon sizes | 11 to 20 px, and 44 px |
@@ -934,6 +1032,12 @@ Its third amendment of 2026-12-22 came with the mesh layer
 the mesh layer posting for mesh data, and sends nobody pressed for. The
 other RFCs RFC 0039 changes are named there.
 
+Its amendment of 2026-12-23 (permissions asked with Ask, a headline
+replaced in place, a chart in another place's time, pictures that keep
+their colours, the Board as built) changed others at once, in place:
+RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
+0038 and 0039, each where its part belongs.
+
 ## Rules it follows
 
 - **Layers** ([RFC 0004](0004-layers.md)): apps are above the system UI,
@@ -990,6 +1094,16 @@ other RFCs RFC 0039 changes are named there.
   memory (above), and each app would draw its own axes and handle the
   keys. A chart block costs part of one message and no drawing in the
   app; if the canvas comes, a chart may move to it.
+- **A headline changed only by a new Show.** Nothing new, but a Show
+  closes an open menu and may move the focus: a forecast that arrives
+  while the owner chooses would make Enter open the wrong row.
+- **Only an offset for a chart's clock.** No name to know, but on the
+  days a place changes its clock, the hours after the change would be
+  wrong; so a zone's name comes first, and the offset is for when it is
+  not known.
+- **The system UI writing whose clock a chart is in.** No app could
+  forget it, but a zone is named after one large city, and only the app
+  knows what its place is called.
 - **A headline above a List.** A List's page is fixed at six rows, so a
   block above it would change the size of every page; a Detail scrolls
   items of any height.
@@ -1002,6 +1116,15 @@ other RFCs RFC 0039 changes are named there.
 - **Picture sets of the system's,** built in as the icons are. Nothing
   for an app to ship, but the system would carry pictures for games it
   does not run; an app ships its own.
+- **Every set in the theme's colours,** none kept. One rule, but in a
+  dark theme White's pieces look black.
+- **A dark board with the sides kept right.** Nothing light on a dark
+  screen, but the system would have to know which picture is whose.
+- **Back on a Board with a serial of its own,** which the answer names.
+  Exact, but an app that sends boards all the time would still be taken
+  for hung if it forgot it once.
+- **A Board's typed line kept over Home.** Nothing typed again, but the
+  text would come back beside a board that may have changed.
 - **A set for each screen size,** in place of whole-number scaling.
   Sharper on a screen of another size, but more for an app to draw and
   for its manifest to hold. It can join later without changing apps.
@@ -1013,6 +1136,10 @@ other RFCs RFC 0039 changes are named there.
   would serve one kind of invitation; an app's sheet with answers
   serves a calendar's invitations too. The invitation comes as a
   notification, which opens the app, on its own sheet.
+- **An app kept warm not counted as opened again,** after Back on a
+  permission's sheet, but only one that is started again. A short visit
+  to another app would not bring the question back, but when it comes
+  would depend on what stayed in memory, which the owner cannot see.
 
 ## Costs and risks
 
@@ -1041,12 +1168,15 @@ other RFCs RFC 0039 changes are named there.
   measured on the built set.
 - **A typed measure on an older system UI** shows as an empty value, with
   no sign to the app (Open questions).
+- **A zone's name from elsewhere** may be an old one that the phone's
+  table does not have: the chart is refused, so an app asks the library
+  first, and gives the offset instead.
 - **Whole-number scaling** leaves a margin where a square is not a whole
   multiple of a picture's cell.
 - **A Board's line sends a message at each key,** and the app answers
   each; one unanswered at a time keeps it bounded.
-- **Picture sets take manifest room:** about 0.1 KB for each set, of
-  the 2 KB the system UI reads.
+- **Picture sets make manifests longer:** about 0.1 KB for each set,
+  which the system UI reads into memory whole each time it needs one.
 - **The quiet notice in a Conversation's Show:** the largest Show is a
   Conversation's, with about 110 bytes left of a message; the notice
   stands in for the composer, and its size is to be measured against
@@ -1054,6 +1184,10 @@ other RFCs RFC 0039 changes are named there.
 - **Sends armed by hand** go out while nobody presses a key: each is
   shown and stopped where it was armed, and an exchange is bounded by
   the app's hourly cap.
+- **Reasons as lists make them longer too:** about 0.13 KB for each
+  permission with 3 of them, and up to 0.5 KB for the internet's 8 hosts.
+  The longest a manifest can be is 2.7 KB, measured on the built format;
+  the longest of today's apps is under 0.3 KB.
 
 ## Open questions
 

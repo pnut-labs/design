@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-09
-- **Last changed:** 2026-12-16
+- **Last changed:** 2026-12-23
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -56,6 +56,9 @@ loop ([RFC 0023](0023-service-library.md)):
   languages, long presses. What a key or a chord means stays the system
   UI's (RFC 0019); what is printed on the keys stays the driver's
   (RFC 0024).
+
+The moments of key presses and touches, not which keys, are also mixed
+into the system's random numbers (RFC 0023, Crypto).
 
 ### The kinds of input
 
@@ -136,6 +139,9 @@ the **owner's languages** (RFC 0017), not from the keyboard:
   any key do so instead.
 - **Touch and function keys** do nothing until it is unlocked, so a
   device carried in a pocket stays still.
+- **The key that answers a call, and the keys of every notification's
+  actions** ([RFC 0020](0020-notifications.md)), are held for about 1 s;
+  a short press does nothing, since a key may be pressed in a pocket.
 - **Unlocking itself,** a PIN or a password, is typed as everywhere else
   ([RFC 0014](0014-security.md)).
 
@@ -152,19 +158,26 @@ and taps cannot be injected.
   with the key through holds, repeats and a press owed to a screen still
   being drawn.
 - **A marked key never calls, answers, sends tones, holds, sends an SMS,
-  or submits the SIM's PIN or PUK.** The system UI's own screens refuse
-  it, and apps refuse an event that is not by hand (RFC 0037). On a call
-  screen a marked key may end or decline the call, step the call's
-  volume, move the focus over its tiles, and hide the keypad or close
-  the Call ended screen. It never answers, opens the keypad, sends a
-  tone, mutes or holds.
+  submits the SIM's PIN or PUK, or allows an app anything.** The system
+  UI's own screens refuse it, and apps refuse an event that is not by
+  hand (RFC 0037). On a call screen a marked key may end or decline the
+  call, step the call's volume, move the focus over its tiles, and hide
+  the keypad or close the Call ended screen. It never answers, opens the
+  keypad, sends a tone, mutes or holds. On a permission's sheet
+  ([RFC 0019](0019-system-ui.md)) it may choose Don't allow by its
+  letter, or go Back. It highlights no answer, since a person's Enter
+  after it would then choose one; Allow, and notifications' Allow
+  quietly, take a person's own key or tap.
 - So no key a script, test or agent types can make the device call or
-  send anything, whatever screen is in front.
+  send anything, or allow an app anything, whatever screen is in front.
 - **The shell's own commands are not keys.** `telephony answer` and
   `hangup`, `telephony pin` and `puk`, and `messages send` stay the
   developer's commands ([RFC 0030](0030-telephony.md),
   [RFC 0029](0029-messages.md)). A script run in the shell can type
   them too; they never dial.
+- **`notify answer` allows no app anything:** it refuses an app its
+  notifications, or has the owner asked again. Notifications takes Allow
+  and Allow quietly from the system UI alone.
 
 ## Rules it follows
 
@@ -199,6 +212,13 @@ and taps cannot be injected.
   packs.
 - **On e-paper,** every key is a redraw; repeat and fast typing depend on
   gathering them.
+- **A test driven from the shell cannot allow a permission:** a person
+  allows it first, or the test starts with the answer kept. A developer
+  can still write the kept answer itself, a setting (`settings set`) or a
+  file: the shell has full rights
+  ([RFC 0012](0012-developer-access.md)). These rules keep a script from
+  answering the sheet for the owner; they do not guard the phone against
+  its developer.
 
 ## Open questions
 
