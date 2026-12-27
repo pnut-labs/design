@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -106,8 +106,20 @@ with a stand-in for the LoRa radio: two running copies of the simulator
 hear each other's packets, through Radio's own interface
 ([RFC 0034](0034-radio.md)). So anyone writing a mesh provider
 ([RFC 0039](0039-mesh.md)) tests it, and the mesh layer, without the
-device, one phone against another. Today the simulator has no radios
-program.
+device, one phone against another.
+
+- **The air is a text file** in the build folder, so it needs no server
+  and no network. A tool prints its packets, sends some, and makes the
+  air worse: weaker signals, noise, packets lost or damaged. What is
+  lost follows from a seed, so a test sees the same each time.
+- **As on the air,** a packet is heard when its channel and settings fit,
+  whatever its coding rate, which a receiver reads from the packet, and
+  when its signal is strong enough. Two packets at once are both lost,
+  the stronger one too: harsher than the air.
+- **The region is not set at the start,** as on a new phone, so a
+  developer meets the refusal to send.
+- **Never on a device:** the stand-in is no option to turn on, and a
+  device's configuration that asks for it does not build.
 
 ### Tests
 

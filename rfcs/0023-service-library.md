@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -218,6 +218,12 @@ for its answer (below) counts it.
 
 - **Every request has a timeout,** 5 s unless the call says otherwise;
   a reply that comes later is dropped, and the caller got `timeout`.
+- **A stream given up before it opened** (cancelled, or timed out) is
+  ended at the service too: if the late answer says it was opened after
+  all, the client ends it at once. Until that answer comes or the
+  connection is lost, it counts among the client's calls under way. So
+  no service keeps what a stream took, such as the LoRa radio, for a
+  caller that has gone.
 - **When a service dies,** its connections drop (RFC 0005). The library
   reconnects with a growing delay, watching the service's state on the
   Service states topic, and tells the module when the connection is back,

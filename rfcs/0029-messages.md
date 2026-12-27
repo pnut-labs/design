@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -110,14 +110,16 @@ Each transport, when it registers, describes itself: a label
 text may hold for each kind of conversation (MeshCore: 160 bytes in a
 DM). It has a state, which it reports as it changes:
 
-- **ready:** it takes messages;
+- **ready:** it takes messages; while it has no stream open to take
+  them, it counts as waiting, and others are told so;
 - **waiting:** it cannot take them yet (no network), and they wait
   queued, as below;
 - **quiet,** a mesh transport's state, with a reason (another mesh or
   program has the radio, and which; LoRa is off, airplane mode, no
-  region): it refuses. A message sent to it fails at once with the
-  reason, and nothing waits for it. Messages still waiting when a
-  transport goes quiet fail too ("Switched to Meshtastic").
+  region): it refuses. A message sent to it is kept and fails at once
+  with the reason, and nothing waits for it. It stays quiet when its
+  program stops. Messages still waiting when a transport goes quiet fail
+  too ("Switched to Meshtastic").
 
 Then:
 
@@ -135,8 +137,15 @@ Then:
   - An app's transport comes from its manifest. Packages announces it
     at install (RFC 0009), and Messages asks Packages for the installed
     ones when it starts.
+  - A transport describes its group conversations again (kind, title,
+    public) at each registration: a store that an older firmware rewrote
+    may have lost what that firmware does not know.
   - When an app is removed, its transport goes. Its conversations stay,
-    read-only, and its queued messages fail with "transport removed".
+    to be read and deleted only, also after a restart, until a transport
+    of that name registers again; its queued messages fail with
+    "transport removed". The removal is answered once all of this is on
+    flash. Only the program that carries the transport may ask for it,
+    until Packages, which removes apps, gets a permission of its own.
 - **Delivering.**
   - A transport hands Messages a message it received: the peer, the
     sender if any, the text, the time it was sent, and a key. It comes
@@ -173,6 +182,9 @@ Then:
   - **Never another network by itself.** A message that failed stays
     failed on its transport. The owner may send it again, or send it
     over another (Send via SMS, for a contact with a number), by hand.
+    Sent again, it is the same message, in its old place in the
+    conversation. Messages cannot tell whose key asked: the program that
+    asks sees to it that it was the owner's (RFC 0037, `by_hand`).
   - The transport opens a stream, and Messages sends it what is queued,
     oldest first, as the transport gives credit
     ([RFC 0004](0004-layers.md), [RFC 0005](0005-communication.md)).
@@ -220,7 +232,8 @@ Then:
     a permission to read messages. To send over another transport, it
     needs a permission for that transport: sending SMS costs money. The
     permissions are named in Messages' `.proto` (RFC 0005); this RFC
-    fixes what each allows.
+    fixes what each allows. Which program carries which transport is a
+    permission too, one for each transport.
   - **A command typed in the developer's shell** may do what the system
     UI may, by the rule for the shell in [RFC 0025](0025-settings.md).
 - **Notifications.** Once Notifications exists, Messages posts one
@@ -287,6 +300,10 @@ Then:
   - statuses and marks of read are written as they come, not gathered,
     so a reset loses none. A message its transport had taken when the
     device reset shows as "not known to be sent".
+- **The firmware before can read the store.** A phone may go back to its
+  other image (RFC 0013), so a record gets new fields, and what an older
+  firmware must act on (a message gone) stays a record it knows. It may
+  show less: a long peer cut, a group without its title.
 - **littlefs commits an append whole when it syncs.** A record cut
   short, as by a crash between a write and its sync, fails its checksum
   when the logs are read at start, and its file is cut back to the last
@@ -340,7 +357,8 @@ Then:
     transport keeps the message, if it can (a mesh cannot: above).
   - **A group conversation keeps at most 300 messages** (a guess). Past
     that, its oldest are dropped first, read or not, so a busy public
-    channel cannot crowd out SMS.
+    channel cannot crowd out SMS. Which ones went is said in the write
+    that pushed them out, so they do not come back after a restart.
 - **The store has an interface of its own inside Messages,** so that
   another engine can replace the files later, such as SQLite where it
   writes fast, without a change to what transports and the system UI

@@ -520,14 +520,15 @@ by hand (below, Sends nobody pressed for).
   3; Editor, Readout and Month with 4; Grid with 5; the headline, the
   chart and the header's tag with 6. A headline's Update and a chart's
   clock join level 6 rather than take one of their own, since no release
-  has it yet. Day is not built yet, so it has no level. A Detail's
+  has it yet. The Board, a Confirm's answers and a Form of 13 to 16 rows
+  came with 7. Day is not built yet, so it has no level. A Detail's
   level, the item Update and `submitted` are new fields, so they raise
   no level (Versions, above); a Confirm's answers are too, but come with
   the Board's (above). The levels follow the order in which the parts
   are built: a new template or block takes the next level when its code
   is merged, parts built together share one, and the numbers here follow
-  the code. The Board's code is not merged yet, and the Conversation's
-  quiet notice is not built, so they have none. A typed measure is a new
+  the code. The Conversation's quiet notice is not built, so it has
+  none. A typed measure is a new
   member of a value, so by the rule it raises no level, and an older
   system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
@@ -572,8 +573,11 @@ by hand (below, Sends nobody pressed for).
   ReadText by that serial, the system UI keeping that copy until the next
   `edited` or until the app is done. `edited` comes after a pause in
   typing (2 s, at most every 10 s), on Done, and before the Editor is
-  left, covered or hidden, or the app is stopped. An intent's or action's data larger than Welcome holds comes as
-  its first chunk and total size, and the app reads the rest with Read.
+  left, covered or hidden, or the app is stopped. An Editor the app marks
+  live tells of it as it is typed, at most every 0.5 s, for a page that
+  counts what was typed (the digits of a node's key). An intent's or
+  action's data larger than Welcome holds comes as its first chunk and
+  total size, and the app reads the rest with Read.
   RFC 0008's 4 KB for an intent's data stays, and can grow later.
 - **A Conversation keeps at most 30 bubbles:** older pages keep coming
   (`page needed`, older) and the newest held are dropped for them; moving
@@ -927,6 +931,8 @@ them, for installed native apps.
 | A text block; a chunk | 32 KB; 3 KB |
 | A Conversation's bubbles kept | 30 |
 | An Editor's text told after a pause; at most | 2 s; every 10 s |
+| A live Editor's text told, at most | every 0.5 s |
+| A Form's rows, at most | 16; 12 below catalogue level 7 |
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
@@ -1038,6 +1044,11 @@ replaced in place, a chart in another place's time, pictures that keep
 their colours, the Board as built) changed others at once, in place:
 RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
 0038 and 0039, each where its part belongs.
+
+Its amendment of 2026-12-27 (no choice of links for an app, a Form's
+rows, an Editor told as it is typed) came with what building the
+simulated radio, the transports and the contacts' nodes settled: RFC
+0015, 0019, 0022, 0023, 0027, 0029, 0038 and 0039, in place.
 
 ## Rules it follows
 

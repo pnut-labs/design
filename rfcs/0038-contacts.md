@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-18
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -80,7 +80,9 @@ From the boards, unchanged:
 third mesh needs no change to the interface; it replaces the two values
 the interface had (MeshCore, Meshtastic). A node's id is RFC 0039's: a
 MeshCore node's public key in hex, a Meshtastic node's number (in a
-form RFC 0039 leaves open).
+form RFC 0039 leaves open). A MeshCore key is kept in small letters and
+shown in capitals. A link to a repeater or a room is taken as any node,
+until the mesh layer knows what kind of node it is.
 
 A contact is at most about 2 KB encoded, and fits one message of the
 service library's 4 KB ([RFC 0023](0023-service-library.md)). Up to
@@ -110,7 +112,8 @@ own.
   number or a node, so Messages and the mesh layer name a node's
   conversations and notifications by contact. A name matches nothing: a
   new node that uses a contact's name, the one their own node sends or
-  their Show as, is not theirs, and only that contact's node screen says
+  their Show as (compared without regard to capitals or to spaces around
+  it), is not theirs, and only that contact's node screen says
   that there is one (RFC 0039).
 
 ### The call history
@@ -158,12 +161,19 @@ own.
 
 ### Who may
 
+Three permissions, named in the interface, one for each method:
+`contacts.read` (List, Get, Find, Match, and the search by the digits
+typed so far), `contacts.calls` (the call history) and `contacts.write`
+(a change of either). `/etc/pnut/programs` says which program has which
+(RFC 0006).
+
 - **Read everything:** the system UI (banners, the incoming call, the
   sleep screen's emergency contacts), the Phone and Contacts app, and
   Messages: the built-in apps that need the whole list.
 - **Read, to know whose a node is:** the mesh layer (RFC 0039), for its
   notifications, its node table, whether a new node uses a contact's
-  name, and whose data reaches an app: List, Get and Match, as Messages.
+  name, and whose data reaches an app: `contacts.read` alone, as
+  Messages, so it may also search by the digits typed so far.
 - **Write:** the Phone and Contacts app and the system UI. Messages adds
   a contact through the Phone and Contacts app (below), not itself, a
   node too.
