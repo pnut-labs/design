@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -317,8 +317,9 @@ own. All of them follow the same rules:
   shortened, or it is one of those the last line of the hosts counts:
   "and 3 more", with the letter H at its end, as the answers have
   theirs. H, or a tap on that line, opens a list of all the hosts, those
-  on the sheet too. Back there returns to the sheet, with nothing
-  answered.
+  on the sheet too. A list of several pages says which one shows ("2/3"),
+  with S and W beside it, which turn them. Back there returns to the
+  sheet, with nothing answered.
 - **The answers** are Allow, Y, and Don't allow, N; notifications have a
   third (RFC 0020).
 - **No answer is highlighted when a sheet opens,** and Enter, E and the
@@ -344,9 +345,10 @@ own. All of them follow the same rules:
   (RFC 0015).
 - **Back answers nothing:** the app works without the permission, and
   the question comes again only when the owner next opens the app: each
-  time it is brought to the screen from Home, Menu, Recent apps or a
+  time they bring it to the screen from Home, Menu, Recent apps or a
   notification, kept in memory or not (RFC 0037, Permissions). The app's
-  next need in the same visit does not bring it.
+  next need in the same visit does not bring it, nor does another app
+  that opens it.
 - **In Settings,** an app's permissions are under Notifications, on the
   app's own page, until apps have pages of their own. Each permission
   the manifest names has a row with its answer (Allowed, Not allowed,

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -645,9 +645,10 @@ messages:
   until they next open the app.
 - **The owner opens an app** each time they bring it to the screen from
   Home, Menu, Recent apps or a notification, whether it starts then or
-  was kept warm. After a Back, the app's first Ask from then on brings
-  the sheet again; another Ask in the same visit does not. The app may
-  Ask at each need: the reply says whether a sheet is coming.
+  was kept warm. An app that another app opens (an intent) was not opened
+  by them. After a Back, the app's first Ask from then on brings the
+  sheet again; another Ask in the same visit does not. The app may Ask at
+  each need: the reply says whether a sheet is coming.
 - **Permission** brings the owner's answer to the sheet: allowed,
   denied, or not answered when they closed it with Back. It also comes
   when the owner changes the answer in Settings while the app runs.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-09
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -163,11 +163,12 @@ and taps cannot be injected.
   hand (RFC 0037). On a call screen a marked key may end or decline the
   call, step the call's volume, move the focus over its tiles, and hide
   the keypad or close the Call ended screen. It never answers, opens the
-  keypad, sends a tone, mutes or holds. On a permission's sheet
-  ([RFC 0019](0019-system-ui.md)) it may choose Don't allow by its
-  letter, or go Back. It highlights no answer, since a person's Enter
-  after it would then choose one; Allow, and notifications' Allow
-  quietly, take a person's own key or tap.
+  keypad, sends a tone, mutes or holds. On a permission's sheet ([RFC
+  0019](0019-system-ui.md)) it may choose Don't allow by its letter, go
+  Back, or open the list of hosts with H, which answers nothing. It
+  highlights no answer, since a person's Enter after it would then choose
+  one; Allow, and notifications' Allow quietly, take a person's own key
+  or tap.
 - So no key a script, test or agent types can make the device call or
   send anything, or allow an app anything, whatever screen is in front.
 - **The shell's own commands are not keys.** `telephony answer` and

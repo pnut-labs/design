@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-27
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -11,9 +11,9 @@
 A Network service owns connectivity and carries apps' traffic: HTTP(S)
 requests, TCP and UDP connections with TLS done for them, and downloads
 written straight into a file. Apps reach only the hosts their manifest
-names, each connection is logged, and the owner chooses for each app
-which links it may use. Until apps have TLS, their connections are plain
-HTTP, and the permission's sheet says so.
+names, over whichever link is up, and each connection is logged. Until
+apps have TLS, their connections are plain HTTP, and the permission's
+sheet says so.
 
 ## Problem
 
@@ -106,19 +106,16 @@ use changes, or costs money, so they can wait for Wi-Fi.
 
 ### Which links an app may use
 
-The internet permission covers every link. In Settings, the owner can
-choose for each app:
+Every link. An app has the internet or it does not: the permission covers
+Wi-Fi, mobile data and any link added later, and nobody chooses links for
+an app, on the sheet or in Settings. An app that moves much data keeps to
+Wi-Fi itself, since it is told what the link in use costs (above), as the
+Radio app does.
 
-- **which links:** Wi-Fi, mobile data, both, or any other link added
-  later;
-- **whether it may use the network in the background,** beside the
-  background permissions of RFC 0008, so an app may run in the
-  background yet stay offline there.
-
-Network keeps each app's connections to the links it may use; NuttX can
-tie a socket to one network interface (`SO_BINDTODEVICE`), which Network
-relies on. Native apps use sockets directly, and are not limited by
-this.
+In Settings, the owner can choose for each app **whether it may use the
+network in the background,** beside the background permissions of
+RFC 0008, so an app may run in the background yet stay offline there.
+Native apps use sockets directly, and are not limited by this.
 
 ### Until apps have TLS
 
@@ -164,6 +161,10 @@ measured:
 
 ## Alternatives
 
+- **The owner choosing links for each app,** in Settings, or "Wi-Fi only"
+  as a third answer on the sheet. It would keep a careless app off mobile
+  data, but asks every owner one more thing about every app, and the
+  sheet has little room.
 - **The hosts always in the manifest's order on the sheet.** Simpler,
   but after an update the new one, which the question is about, could be
   among those only counted.
@@ -195,9 +196,6 @@ measured:
   and nothing makes them look.
 - **The connection log** is private data about the owner, kept on the
   device.
-- **Tying sockets to one link** relies on NuttX's `SO_BINDTODEVICE`,
-  which NuttX describes mostly for UDP; that it holds for every protocol
-  is to be checked.
 - **TLS takes memory** for every open connection, and a handshake takes
   time; to be measured.
 - **Plain HTTP until TLS:** what an app sends and what it gets, the
