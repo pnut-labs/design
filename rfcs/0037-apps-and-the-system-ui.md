@@ -679,15 +679,13 @@ shake the phone, and the movement joins the system's random numbers
 system's own; how it goes is in [RFC 0039](0039-mesh.md) (What the owner
 sees). An app has two messages for it:
 
-- **Shake** asks for the screen, on a person's own key or tap, and names
-  what the key is for from the system's own list: the screen says it in
-  the system's words. The first is a mesh identity, for New identity in
-  Messages.
+- **Shake** asks for the screen. The first app to send it is Messages,
+  for New identity.
 - **Any open app may,** and no permission is asked: the app learns
   nothing of the movement, and Back always leaves the screen.
 - **The reply comes at once:** the screen is coming; or it is not shown,
   as on a device without a motion sensor that works, and the app has its
-  key made. While one is up, another is answered `busy`.
+  key made.
 - **Shaken** says how it ended: done, or skipped, and the app has its
   key made; or cancelled, and it makes none.
 
@@ -1244,3 +1242,15 @@ provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
   draws the value empty. Options: they come with the headline's level,
   which the app checks; a number of their own in Welcome, as the icons
   have; or the rule stands, and an app that cannot tell sends text.
+- **What the shake's screen says for an app's key** (A shake for a key,
+  above). Its one sentence of why is written for a mesh identity
+  ([RFC 0039](0039-mesh.md)). Options for any other key: the app names
+  what the key is for from a list of the system's, and the screen says
+  it in the system's words (recommended: no app writes on a screen of
+  the system's); or the app gives the sentence. To be settled before a
+  second app asks for the shake.
+- **Whether a Shake needs a person's own key or tap,** as a send does
+  (Sends nobody pressed for, above). Options: it does, and one sent
+  without is refused (recommended: no app puts the screen up by
+  itself); or any open app's Shake brings the screen, since Back always
+  leaves it.
