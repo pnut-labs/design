@@ -230,10 +230,11 @@ Then:
   `messages`.
 - **A topic, `messages`,** says that a conversation changed. It gives the
   conversation's id, how many messages are unread in all, and whether
-  the store is full. It also lists the transports and their states, so
-  a screen can say "Meshtastic · off". It gives no text and no peer,
-  since any native code can read a topic (RFC 0005). Its messages are
-  numbered, so a reader sees one it missed.
+  the store is full. It also lists the transports, each with its name,
+  its state and, for a quiet one, the reason, so a screen can say
+  "Meshtastic · off". It gives no text and no peer, since any native
+  code can read a topic (RFC 0005). Its messages are numbered, so a
+  reader sees one it missed.
 - **Reading.**
   - Conversations come in their order, a page at a time.
   - A conversation's messages come a page at a time.

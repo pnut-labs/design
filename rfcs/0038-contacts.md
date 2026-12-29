@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-18
-- **Last changed:** 2026-12-27
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -221,7 +221,7 @@ On RFC 0037's templates:
 | Contacts: My card, Favourites, then letter groups | List, with views |
 | Recent | List |
 | A contact; My card | Detail, with options (Message ▸ via…, Edit, Share, Delete); a node's row has a chevron and opens its thread with E, as a contact with only a node does |
-| Edit contact (2 pages) | Form; its nodes shown, added and changed there, each with its mesh |
+| Edit contact (2 pages) | Form; its nodes stand under the names, each with its mesh, and are added and changed there |
 | A number's kind, a relation | Choice |
 | Dial: the digits typed, matching contacts below | List with a live field (RFC 0037's dialler) |
 

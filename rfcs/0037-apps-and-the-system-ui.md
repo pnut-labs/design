@@ -832,8 +832,11 @@ hand: when the channel is busy, the mesh layer tries it again for about
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
   apps; plurals with `ngettext`. Strings with substitutions ("3 of 4")
   must be translated before they are filled in, which only the app can
-  do. The system UI translates its own: softkeys, pickers, its screens.
-  For WebAssembly apps the runtime translates, as RFC 0017 says.
+  do. The system UI translates its own: softkeys, pickers, its screens;
+  and what it shows of an app's manifest (RFC 0008), so that an app's
+  name is in the owner's language wherever the system writes it: Menu,
+  Settings, permission questions, notifications. For WebAssembly apps
+  the runtime translates, as RFC 0017 says.
 - **A change of language or region restarts the device:** Settings asks
   to confirm, then saves the change and restarts at once; cancelled,
   nothing changes. The device never runs with a change saved but not in
@@ -1071,6 +1074,11 @@ Its amendment of 2026-12-27 (no choice of links for an app, a Form's
 rows, an Editor told as it is typed) came with what building the
 simulated radio, the transports and the contacts' nodes settled: RFC
 0015, 0019, 0022, 0023, 0027, 0029, 0038 and 0039, in place.
+
+Its amendment of 2026-12-29 (a shake for any app's key, an app's name in
+the owner's language) came with what the mesh layer and MeshCore's
+provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
+0029, 0034, 0036, 0038 and 0039, in place.
 
 ## Rules it follows
 
