@@ -242,9 +242,9 @@ by hand (below, Sends nobody pressed for).
   so they raise no level (Versions, above).
 - **The quiet notice** is a new block of a Conversation, in place of its
   composer, while the conversation's network cannot send: one notice
-  for every quiet case, each with its own line (the other mesh is on,
-  another program, named, has the radio, LoRa is off, airplane mode, no
-  region), and an option to act on it, such as Switch. The messages
+  for every quiet case, each with its own line
+  ([RFC 0029](0029-messages.md) has the reasons), and an option to act
+  on it, such as Switch. The messages
   above it stay readable. Later, for positions: a status strip over a
   Conversation ("Sharing · every 10 min · till 18:00") and a card bubble
   (a position, with its distance and direction), each a new block, which

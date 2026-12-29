@@ -67,7 +67,8 @@ for it (a setting, below):
   Meshtastic and Off, and one for each other program with `radio.lora`
   that is no part of the system, such as a raw LoRa or LoRaWAN app. The
   owner chooses there only: no app raises a sheet for it. The setting is
-  public, so the mesh layer and the providers read it.
+  public, so the mesh layer reads it, and tells each provider whether to
+  open the radio (RFC 0039).
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names

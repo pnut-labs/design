@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-27
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -22,9 +22,9 @@ store grows (measured below).
 
 - **The store is named, but not designed.**
   [RFC 0007](0007-services.md) gives Messages "one store for SMS and mesh
-  messages; Telephony and mesh apps deliver into it", and
-  [RFC 0008](0008-runtime.md) and [RFC 0009](0009-packages.md) let an app
-  offer "a messaging transport". Nothing says:
+  messages", and [RFC 0008](0008-runtime.md) and
+  [RFC 0009](0009-packages.md) let an app offer "a messaging transport".
+  Nothing says:
   - what the store holds;
   - how a transport delivers into it, or takes what is to be sent;
   - how big it may grow, and how fast it writes;
@@ -74,12 +74,30 @@ store grows (measured below).
     the transport's reason.
   - **Delivered** says how: **acknowledged** (the other node's receipt)
     or **repeated** (another node passed it on, as on a Meshtastic
-    channel: not proof anyone read it). A mesh's failure reason is a
-    short code in the reason's 64 bytes (`no-answer`, `switched`,
-    `air-time`, `radio-busy`), which the system UI words in the owner's
-    language. After `switched` come a space and the name of the mesh or
-    the program that has the radio, cut at a whole character to fit
-    ("Switched to Meshtastic"). SMS's reasons stay as they are.
+    channel: not proof anyone read it).
+  - **Why a mesh's message failed** is a short code in the reason's 64
+    bytes, which the system UI words in the owner's language. SMS's
+    reasons stay as they are. The codes, those from `switched` on being
+    a quiet transport's reasons (below):
+
+    | Code | Why |
+    |---|---|
+    | `no-answer` | no receipt after its tries |
+    | `radio-busy` | the channel stayed busy |
+    | `air-time` | the hour's air time is used up |
+    | `not-sent` | it could not go for another cause, which the log names |
+    | `switched` | another mesh or program has the radio. After the code come a space and its name, cut at a whole character to fit ("Switched to Meshtastic") |
+    | `off` | LoRa is off |
+    | `airplane` | airplane mode |
+    | `no-region` | no region is confirmed |
+    | `no-identity` | the owner has no identity on this mesh yet |
+    | `keys-lost` | the owner's keys cannot be opened |
+    | `keys-newer` | a newer system wrote the owner's keys |
+
+  - **A failed message may still become delivered,** when its receipt
+    comes late (a mesh's, for 10 minutes: RFC 0039). Its mark changes,
+    and the conversation's "Couldn't send" goes, unless another of its
+    messages failed too.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. One exception: the mesh layer goes on with a missed check-in,
@@ -114,12 +132,10 @@ DM). It has a state, which it reports as it changes:
   them, it counts as waiting, and others are told so;
 - **waiting:** it cannot take them yet (no network), and they wait
   queued, as below;
-- **quiet,** a mesh transport's state, with a reason (another mesh or
-  program has the radio, and which; LoRa is off, airplane mode, no
-  region): it refuses. A message sent to it is kept and fails at once
-  with the reason, and nothing waits for it. It stays quiet when its
-  program stops. Messages still waiting when a transport goes quiet fail
-  too ("Switched to Meshtastic").
+- **quiet,** a mesh transport's state, with a reason, one of the codes
+  above: it refuses. A message sent to it is kept and fails at once with
+  the reason, and nothing waits for it. It stays quiet when its program
+  stops. Messages still waiting when a transport goes quiet fail too.
 
 Then:
 
@@ -195,8 +211,9 @@ Then:
     across a reset.
   - The transport reports each message as sent, delivered or failed.
   - When a transport's stream closes (its program restarted, or its
-    connection went), what it had taken becomes "not known to be sent" at
-    once; a report that comes after still says what became of it.
+    connection went), what it had taken and not reported on becomes "not
+    known to be sent" at once; a report that comes after still says what
+    became of it.
 - **A transport that is not running,** or waiting, leaves its messages
   queued (a quiet one refuses, above):
   Telephony's until it runs and has the network, an app's until the app
