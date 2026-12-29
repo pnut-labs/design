@@ -160,8 +160,11 @@ Then:
     to be read and deleted only, also after a restart, until a transport
     of that name registers again; its queued messages fail with
     "transport removed". The removal is answered once all of this is on
-    flash. Only the program that carries the transport may ask for it,
-    until Packages, which removes apps, gets a permission of its own.
+    flash. Two may ask for it: the program that carries the transport,
+    and Packages, for an app that it removes, whose program can no longer
+    ask. Packages gets the permission for it when it is built
+    ([RFC 0009](0009-packages.md)); until then no app can be removed, and
+    the program is the only one.
 - **Delivering.**
   - A transport hands Messages a message it received: the peer, the
     sender if any, the text, the time it was sent, and a key. It comes
