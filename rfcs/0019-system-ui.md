@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-27
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -277,12 +277,12 @@ The system UI draws, with the same building blocks:
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
   memory card ([RFC 0010](0010-file-layout.md)), shaking the phone
-  before a mesh identity is made (RFC 0039). A permission's sheet
-  has rules of its own (below, Permission sheets). An app's
-  Confirm with up to three answers (RFC 0037), a game's invitation, is
-  drawn by the system UI in the same layout, over the app's screen,
-  with the app's name in the heading: the system UI writes it, and the
-  app cannot remove it.
+  before a mesh identity is made (RFC 0039), or before the open app has
+  another key made (RFC 0037). A permission's sheet has rules of its own
+  (below, Permission sheets). An app's Confirm with up to three answers
+  (RFC 0037), a game's invitation, is drawn by the system UI in the same
+  layout, over the app's screen, with the app's name in the heading: the
+  system UI writes it, and the app cannot remove it.
 
 ### Permission sheets
 

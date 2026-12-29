@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -114,9 +114,12 @@ the owner registers its schema, if it fits the declaration.
   (RFC 0023); a read is answered from memory.
 - **Writes are gathered:** a burst of changes makes one write, a moment
   later, on the program's worker, since a littlefs commit is slow. So a
-  change is answered about a second before it is on the flash, and a
-  program that counts on the flash waits first, as before the first save
-  of a sealed key file ([RFC 0023](0023-service-library.md)).
+  change is answered about a second before it is on the flash.
+- **A secret that seals a key file** is the exception
+  ([RFC 0023](0023-service-library.md)): a new value is answered only
+  once it is on the flash, or with an error when it could not be
+  written. So no file is sealed with a secret that a power cut could
+  still take.
 
 ### Changes
 
@@ -226,6 +229,9 @@ To be measured:
   could not connect until the owner's first unlock after a restart.
 - **Keys unregistered,** any owner writing any key. Nothing to declare,
   but no screens could be drawn, and typos would make new settings.
+- **A sealing secret answered at once, as any other,** its owner waiting
+  some seconds before it seals the file. Nothing new in Settings, but a
+  write that failed or took longer would leave a file nobody can open.
 - **A reset that makes a new mesh identity,** the sealing secret gone
   with the rest. Nothing to mark, but a reset meant for a preset would
   make the owner a stranger to every friend's phone.

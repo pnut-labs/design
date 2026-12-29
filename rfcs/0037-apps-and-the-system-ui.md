@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-27
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -72,6 +72,7 @@ Failures).
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
 | **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
+| **Shake** | the screen that asks the owner to shake the phone, before the app has a key made that is meant to last (below, A shake for a key) |
 
 | To the app | When |
 |---|---|
@@ -82,6 +83,7 @@ Failures).
 | **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
 | **Result** | the answer to an intent the app sent |
 | **Permission** | the owner's answer to an Ask, or a change of it in Settings (below, Permissions) |
+| **Shaken** | how a Shake ended |
 | **Stop** | save and exit |
 
 **Who the app is.** An app's id is its service's name in the manager:
@@ -669,6 +671,26 @@ messages:
 - **Posting notifications** needs no Ask: an app's first post asks
   ([RFC 0020](0020-notifications.md)).
 
+### A shake for a key
+
+Before a key that is meant to last is made, the owner can be asked to
+shake the phone, and the movement joins the system's random numbers
+([RFC 0023](0023-service-library.md), Crypto). The screen is the
+system's own; how it goes is in [RFC 0039](0039-mesh.md) (What the owner
+sees). An app has two messages for it:
+
+- **Shake** asks for the screen, on a person's own key or tap, and names
+  what the key is for from the system's own list: the screen says it in
+  the system's words. The first is a mesh identity, for New identity in
+  Messages.
+- **Any open app may,** and no permission is asked: the app learns
+  nothing of the movement, and Back always leaves the screen.
+- **The reply comes at once:** the screen is coming; or it is not shown,
+  as on a device without a motion sensor that works, and the app has its
+  key made. While one is up, another is answered `busy`.
+- **Shaken** says how it ended: done, or skipped, and the app has its
+  key made; or cancelled, and it makes none.
+
 ### Moving between apps
 
 - **The system UI dispatches intents** (RFC 0008): it alone can start a
@@ -1148,6 +1170,10 @@ simulated radio, the transports and the contacts' nodes settled: RFC
   would serve one kind of invitation; an app's sheet with answers
   serves a calendar's invitations too. The invitation comes as a
   notification, which opens the app, on its own sheet.
+- **The shake asked for through the mesh layer,** which would say that
+  somebody wants an identity, for the system UI to hear. Nothing new for
+  apps, but the layer would have to remember a wish and what became of
+  it, and no other app could ask.
 - **An app kept warm not counted as opened again,** after Back on a
   permission's sheet, but only one that is started again. A short visit
   to another app would not bring the question back, but when it comes
