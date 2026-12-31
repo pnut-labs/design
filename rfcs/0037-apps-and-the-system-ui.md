@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -72,6 +72,7 @@ Failures).
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
 | **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
+| **Shake** | the screen that asks the owner to shake the phone, before the app has a key made that is meant to last (below, A shake for a key) |
 
 | To the app | When |
 |---|---|
@@ -82,6 +83,7 @@ Failures).
 | **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
 | **Result** | the answer to an intent the app sent |
 | **Permission** | the owner's answer to an Ask, or a change of it in Settings (below, Permissions) |
+| **Shaken** | how a Shake ended |
 | **Stop** | save and exit |
 
 **Who the app is.** An app's id is its service's name in the manager:
@@ -240,9 +242,9 @@ by hand (below, Sends nobody pressed for).
   so they raise no level (Versions, above).
 - **The quiet notice** is a new block of a Conversation, in place of its
   composer, while the conversation's network cannot send: one notice
-  for every quiet case, each with its own line (the other mesh is on,
-  another program, named, has the radio, LoRa is off, airplane mode, no
-  region), and an option to act on it, such as Switch. The messages
+  for every quiet case, each with its own line
+  ([RFC 0029](0029-messages.md) has the reasons), and an option to act
+  on it, such as Switch. The messages
   above it stay readable. Later, for positions: a status strip over a
   Conversation ("Sharing · every 10 min · till 18:00") and a card bubble
   (a position, with its distance and direction), each a new block, which
@@ -520,14 +522,15 @@ by hand (below, Sends nobody pressed for).
   3; Editor, Readout and Month with 4; Grid with 5; the headline, the
   chart and the header's tag with 6. A headline's Update and a chart's
   clock join level 6 rather than take one of their own, since no release
-  has it yet. Day is not built yet, so it has no level. A Detail's
+  has it yet. The Board, a Confirm's answers and a Form of 13 to 16 rows
+  came with 7. Day is not built yet, so it has no level. A Detail's
   level, the item Update and `submitted` are new fields, so they raise
   no level (Versions, above); a Confirm's answers are too, but come with
   the Board's (above). The levels follow the order in which the parts
   are built: a new template or block takes the next level when its code
   is merged, parts built together share one, and the numbers here follow
-  the code. The Board's code is not merged yet, and the Conversation's
-  quiet notice is not built, so they have none. A typed measure is a new
+  the code. The Conversation's quiet notice is not built, so it has
+  none. A typed measure is a new
   member of a value, so by the rule it raises no level, and an older
   system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
@@ -572,8 +575,11 @@ by hand (below, Sends nobody pressed for).
   ReadText by that serial, the system UI keeping that copy until the next
   `edited` or until the app is done. `edited` comes after a pause in
   typing (2 s, at most every 10 s), on Done, and before the Editor is
-  left, covered or hidden, or the app is stopped. An intent's or action's data larger than Welcome holds comes as
-  its first chunk and total size, and the app reads the rest with Read.
+  left, covered or hidden, or the app is stopped. An Editor the app marks
+  live tells of it as it is typed, at most every 0.5 s, for a page that
+  counts what was typed (the digits of a node's key). An intent's or
+  action's data larger than Welcome holds comes as its first chunk and
+  total size, and the app reads the rest with Read.
   RFC 0008's 4 KB for an intent's data stays, and can grow later.
 - **A Conversation keeps at most 30 bubbles:** older pages keep coming
   (`page needed`, older) and the newest held are dropped for them; moving
@@ -645,9 +651,10 @@ messages:
   until they next open the app.
 - **The owner opens an app** each time they bring it to the screen from
   Home, Menu, Recent apps or a notification, whether it starts then or
-  was kept warm. After a Back, the app's first Ask from then on brings
-  the sheet again; another Ask in the same visit does not. The app may
-  Ask at each need: the reply says whether a sheet is coming.
+  was kept warm. An app that another app opens (an intent) was not opened
+  by them. After a Back, the app's first Ask from then on brings the
+  sheet again; another Ask in the same visit does not. The app may Ask at
+  each need: the reply says whether a sheet is coming.
 - **Permission** brings the owner's answer to the sheet: allowed,
   denied, or not answered when they closed it with Back. It also comes
   when the owner changes the answer in Settings while the app runs.
@@ -663,6 +670,24 @@ messages:
   ([RFC 0009](0009-packages.md)), on the same sheets.
 - **Posting notifications** needs no Ask: an app's first post asks
   ([RFC 0020](0020-notifications.md)).
+
+### A shake for a key
+
+Before a key that is meant to last is made, the owner can be asked to
+shake the phone, and the movement joins the system's random numbers
+([RFC 0023](0023-service-library.md), Crypto). The screen is the
+system's own; how it goes is in [RFC 0039](0039-mesh.md) (What the owner
+sees). An app has two messages for it:
+
+- **Shake** asks for the screen. The first app to send it is Messages,
+  for New identity.
+- **Any open app may,** and no permission is asked: the app learns
+  nothing of the movement, and Back always leaves the screen.
+- **The reply comes at once:** the screen is coming; or it is not shown,
+  as on a device without a motion sensor that works, and the app has its
+  key made.
+- **Shaken** says how it ended: done, or skipped, and the app has its
+  key made; or cancelled, and it makes none.
 
 ### Moving between apps
 
@@ -805,8 +830,11 @@ hand: when the channel is busy, the mesh layer tries it again for about
   `/usr/share/locale/<language>/LC_MESSAGES/<app id>.mo` for built-in
   apps; plurals with `ngettext`. Strings with substitutions ("3 of 4")
   must be translated before they are filled in, which only the app can
-  do. The system UI translates its own: softkeys, pickers, its screens.
-  For WebAssembly apps the runtime translates, as RFC 0017 says.
+  do. The system UI translates its own: softkeys, pickers, its screens;
+  and what it shows of an app's manifest (RFC 0008), so that an app's
+  name is in the owner's language wherever the system writes it: Menu,
+  Settings, permission questions, notifications. For WebAssembly apps
+  the runtime translates, as RFC 0017 says.
 - **A change of language or region restarts the device:** Settings asks
   to confirm, then saves the change and restarts at once; cancelled,
   nothing changes. The device never runs with a change saved but not in
@@ -926,6 +954,8 @@ them, for installed native apps.
 | A text block; a chunk | 32 KB; 3 KB |
 | A Conversation's bubbles kept | 30 |
 | An Editor's text told after a pause; at most | 2 s; every 10 s |
+| A live Editor's text told, at most | every 0.5 s |
+| A Form's rows, at most | 16; 12 below catalogue level 7 |
 | A level's steps, at most | 20 |
 | A Grid's rows and columns; a cell's text, at most | 8 by 8; 4 characters |
 | A Board's rows and columns, at most | 8 by 8 |
@@ -1038,6 +1068,16 @@ their colours, the Board as built) changed others at once, in place:
 RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
 0038 and 0039, each where its part belongs.
 
+Its amendment of 2026-12-27 (no choice of links for an app, a Form's
+rows, an Editor told as it is typed) came with what building the
+simulated radio, the transports and the contacts' nodes settled: RFC
+0015, 0019, 0022, 0023, 0027, 0029, 0038 and 0039, in place.
+
+Its amendment of 2026-12-29 (a shake for any app's key, an app's name in
+the owner's language) came with what the mesh layer and MeshCore's
+provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
+0029, 0034, 0036, 0038 and 0039, in place.
+
 ## Rules it follows
 
 - **Layers** ([RFC 0004](0004-layers.md)): apps are above the system UI,
@@ -1136,6 +1176,10 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   would serve one kind of invitation; an app's sheet with answers
   serves a calendar's invitations too. The invitation comes as a
   notification, which opens the app, on its own sheet.
+- **The shake asked for through the mesh layer,** which would say that
+  somebody wants an identity, for the system UI to hear. Nothing new for
+  apps, but the layer would have to remember a wish and what became of
+  it, and no other app could ask.
 - **An app kept warm not counted as opened again,** after Back on a
   permission's sheet, but only one that is started again. A short visit
   to another app would not bring the question back, but when it comes
@@ -1198,3 +1242,15 @@ RFC 0008, 0009, 0015, 0017, 0019, 0020, 0023, 0027, 0032, 0034, 0035,
   draws the value empty. Options: they come with the headline's level,
   which the app checks; a number of their own in Welcome, as the icons
   have; or the rule stands, and an app that cannot tell sends text.
+- **What the shake's screen says for an app's key** (A shake for a key,
+  above). Its one sentence of why is written for a mesh identity
+  ([RFC 0039](0039-mesh.md)). Options for any other key: the app names
+  what the key is for from a list of the system's, and the screen says
+  it in the system's words (recommended: no app writes on a screen of
+  the system's); or the app gives the sentence. To be settled before a
+  second app asks for the shake.
+- **Whether a Shake needs a person's own key or tap,** as a send does
+  (Sends nobody pressed for, above). Options: it does, and one sent
+  without is refused (recommended: no app puts the screen up by
+  itself); or any open app's Shake brings the screen, since Back always
+  leaves it.

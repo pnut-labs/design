@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -40,6 +40,7 @@ Its NuttX driver offers only the accelerometer and the gyroscope today.
 | **Follow steps** | a stream of the count as it changes, until the caller ends it |
 | **Activity** | what the owner is doing: still, walking, running, on a bicycle, in a vehicle, or unknown; and a stream of its changes |
 | **Abilities** | what Motion can tell on this device: which `motion` fields it fills, and whether it counts steps, tells the activity and sees gestures |
+| **Shake** | while the owner shakes the device for a new key (below): a stream of how long it has moved so far and how long it has been still, never a reading. The accelerometer stays on while it is open; on a device without one that works, the call is refused, as not able |
 
 | Topic | Says | For |
 |---|---|---|
@@ -67,11 +68,12 @@ are asked for, at the slowest rate that serves every caller:
   service's, for games and tools. This changes RFC 0007, which gave
   Sensors the other sensors only.
 - **Random numbers take movement too:** whenever one of its sensors is on
-  while the device is used, and while its owner shakes it for a new mesh
-  identity ([RFC 0039](0039-mesh.md)), the readings are mixed into the
-  system's random numbers ([RFC 0023](0023-service-library.md), Crypto).
-  While that shake's screen is up, Motion and Sensors give apps nothing,
-  so that none sees what the identity is made of.
+  while the device is used, and while its owner shakes it for a new key,
+  first a mesh identity ([RFC 0039](0039-mesh.md)), the readings are
+  mixed into the system's random numbers
+  ([RFC 0023](0023-service-library.md), Crypto). While that shake's
+  screen is up, Motion and Sensors give apps nothing, so that none sees
+  what the key is made of.
 
 ### Steps
 
@@ -103,6 +105,7 @@ gestures drive them.
 | Still or moving, facing (`motion`) | nothing, for the app on screen; the permission to stay in the background, for one that is not |
 | Steps, activity | the **physical activity** permission ([RFC 0008](0008-runtime.md)), asked when first needed |
 | Gestures (`gestures`) | the system UI alone; apps never see them |
+| The shake (Shake) | `motion.shake`, a permission of the programs' table ([RFC 0007](0007-services.md)) that the system UI alone has; no sheet asks for it |
 | Abilities | nothing: it describes the device, not its owner |
 
 ### Where it runs

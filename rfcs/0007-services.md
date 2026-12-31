@@ -3,13 +3,13 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-03
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
 
-The services of pnut-os, what each owns, and the ten programs they are
-grouped into. The list covers the parts a device pnut-os runs on may
+The services of pnut-os, what each owns, and the thirteen programs they
+are grouped into. The list covers the parts a device pnut-os runs on may
 have, not only those of a device that exists today; a service whose
 hardware a device lacks is simply not started. What is specific to one
 device is kept in one service, Board.
@@ -32,7 +32,7 @@ under [`hardware/`](../hardware/).
 | Service | Owns | Optional |
 |---|---|---|
 | **Telephony** | the cellular modem and its control lines: calls, SMS, network state, mobile data, one or more SIMs or eSIMs, and satellite messaging where the modem offers it. Data runs through NuttX's `pppd` on a channel of the modem's link, which Telephony lends it | yes |
-| **Radio** | low-power packet radios: LoRa and other sub-GHz radios, 802.15.4 radios (Thread, Zigbee), ultra-wideband (UWB). It gives one caller at a time, such as a mesh app, a radio set up as it asks: the packets heard, and its own packets sent within the region's rules; it never lends the device ([RFC 0034](0034-radio.md)) | yes |
+| **Radio** | low-power packet radios: LoRa and other sub-GHz radios, 802.15.4 radios (Thread, Zigbee), ultra-wideband (UWB). It gives one caller at a time, such as a mesh's provider, a radio set up as it asks: the packets heard, and its own packets sent within the region's rules; it never lends the device ([RFC 0034](0034-radio.md)) | yes |
 | **Wi-Fi** | the Wi-Fi radio: scanning, known networks, connecting | yes |
 | **Bluetooth** | the Bluetooth radio, including links to audio devices such as headphones; their sound goes through Audio | yes |
 | **NFC** | the NFC radio | yes |
@@ -56,7 +56,8 @@ under [`hardware/`](../hardware/).
 | **Time** | the wall clock, the time zone, network time, and the timers that wake the device; RFC 0004 asks for exactly one keeper of them, so alarms live here |
 | **Notifications** | the notifications currently posted: services post them, the system UI shows them |
 | **Log** | logs kept across restarts; NuttX's own log is a ring in RAM |
-| **Messages** | one store for SMS and mesh messages; Telephony and mesh apps deliver into it |
+| **Messages** | one store for SMS and mesh messages; Telephony and the mesh layer deliver into it |
+| **Mesh** | the mesh layer: the nodes heard on the LoRa meshes, the channels, the owner's identities and keys there, and the data apps send over a mesh ([RFC 0039](0039-mesh.md)) |
 | **Contacts** | the address book and the call history |
 | **Packages** | installed apps, native and WebAssembly, and the permissions each has been granted |
 | **Storage** | apps' files and databases, and external storage: mounting it and preparing the apps' storage ([RFC 0011](0011-storage.md)) |
@@ -68,7 +69,7 @@ under [`hardware/`](../hardware/).
 |---|---|---|
 | Screens, touch, keys, keyboards, and other input: trackpads, trackballs, knobs, navigation keys, styluses | the system UI owns the screen and input (RFC 0004) | the system UI |
 | I/O expanders and shared buses | the kernel splits them into per-function devices (one per power rail, for example), each with its owner | the kernel |
-| Mesh protocols and other protocols over Radio | protocols, not devices | apps, or stacks decided in their own RFCs |
+| Mesh protocols and other protocols over Radio | protocols, not devices | a mesh's in its provider, a program of its own under the mesh layer (RFC 0039); others in apps, or stacks decided in their own RFCs |
 | Calendars, notes and the like | app data | apps, with Time for alarms |
 | `pppd`, `adbd`, NSH | NuttX programs | started by the manager |
 | The WebAssembly runtime | a program that runs apps | its own program |
@@ -181,6 +182,9 @@ an app starts, not on every call.
 | **network** | Wi-Fi, Network ([RFC 0031](0031-wifi.md)) |
 | **sensors** | Location, Motion, Sensors, Health |
 | **data** | Messages, Contacts, Packages, Storage |
+| **mesh** | Mesh |
+| **org.pnut.mesh.mc** | MeshCore's provider |
+| **org.pnut.mesh.mt** | Meshtastic's provider |
 | **media** | Audio, Camera, Haptics |
 | **security** | Security |
 | **ui** | the system UI |
@@ -270,9 +274,9 @@ Starting values, to be confirmed by measurement on each device:
 
 - **Board could become a junk drawer:** only its rule keeps parts that
   belong to a generic service out of it.
-- **Ten programs** cost ten tasks, their stacks and their workers;
-  where those stacks can live (internal RAM or PSRAM) is still to be
-  measured.
+- **Thirteen programs** cost thirteen tasks, their stacks and their
+  workers; where those stacks can live (internal RAM or PSRAM) is still
+  to be measured.
 - **Modules in one program share its fate:** a fault in one stops the
   others in the same program, so each program groups services that can
   sensibly fail together.

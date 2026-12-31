@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -67,7 +67,8 @@ for it (a setting, below):
   Meshtastic and Off, and one for each other program with `radio.lora`
   that is no part of the system, such as a raw LoRa or LoRaWAN app. The
   owner chooses there only: no app raises a sheet for it. The setting is
-  public, so the mesh layer and the providers read it.
+  public, so the mesh layer reads it, and tells each provider whether to
+  open the radio (RFC 0039).
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
@@ -101,6 +102,12 @@ Radio checks every packet before it is sent:
   packet over the sub-band's share is refused, with the seconds until it
   would fit (the error's `wait_s`, RFC 0023). The count is kept in memory
   only: after a restart it starts at zero.
+- **A packet nobody waits for,** such as an advert or another node's
+  packet passed on, is marked so by the program that sends it. Radio
+  refuses it, as it does one over the share, once it would take the
+  sub-band past half of its share (a guess), whatever used that half. So
+  there is always room for what the owner sends. It holds for every
+  program, also after the program restarted: the count is Radio's.
 
 The band plans (EU868 first; others as devices for them come) are a
 table in Radio, by name. The region is a setting, and **starts unset:**
@@ -228,6 +235,9 @@ kernel.
   other listens: worse for both than one that hears everything.
 - **Air time left to the protocols:** less in Radio, but one careless
   app would break the law for the device.
+- **Each protocol keeping its own automatic packets to half:** nothing
+  to mark, but each would have to know the law's share, and would forget
+  its count as it restarts.
 - **Mesh protocols only as WebAssembly apps,** as this RFC first said:
   each would come and be updated through the store, but nothing could
   run until the runtime, Packages and settings from a schema are built.

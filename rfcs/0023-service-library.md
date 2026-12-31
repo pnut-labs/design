@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-08
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -218,6 +218,12 @@ for its answer (below) counts it.
 
 - **Every request has a timeout,** 5 s unless the call says otherwise;
   a reply that comes later is dropped, and the caller got `timeout`.
+- **A stream given up before it opened** (cancelled, or timed out) is
+  ended at the service too: if the late answer says it was opened after
+  all, the client ends it at once. Until that answer comes or the
+  connection is lost, it counts among the client's calls under way. So
+  no service keeps what a stream took, such as the LoRa radio, for a
+  caller that has gone.
 - **When a service dies,** its connections drop (RFC 0005). The library
   reconnects with a growing delay, watching the service's state on the
   Service states topic, and tells the module when the connection is back,
@@ -380,7 +386,9 @@ random bytes (`pnut_random()`): the chip's generator, with more mixed in.
   keys, and a source that fails, or that somebody can foresee, takes
   nothing away.
 - **More for one key:** before the owner's mesh identity is made, the
-  phone also asks them to shake it (RFC 0039).
+  phone also asks them to shake it (RFC 0039). An app with a key meant
+  to last can have it ask the same
+  ([RFC 0037](0037-apps-and-the-system-ui.md)).
 
 WebAssembly apps get the same through the runtime later
 ([RFC 0008](0008-runtime.md)).
@@ -397,10 +405,9 @@ A program's keys in **one file**, sealed with XChaCha20-Poly1305 under
   the device's secrets are few (24 in all). The mesh layer's identities
   and private channel keys are the first; Passwords and the
   Authenticator ([RFC 0018](0018-authenticator.md)) may use it too.
-- **The first save waits** some seconds after a new secret is set:
-  Settings writes it to the flash about a second after it answers
-  (RFC 0025), and a power cut in between would leave a file whose secret
-  is lost.
+- **The first save waits for Settings' answer** to the new secret, which
+  comes once the secret is on the flash (RFC 0025): a power cut never
+  leaves a file whose secret is lost.
 - **Erased by Erase everything,** the factory reset
   ([RFC 0010](0010-file-layout.md)). A reset of the program's settings to
   their defaults leaves the secret, and so the keys (RFC 0025).

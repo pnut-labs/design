@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-23
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -205,10 +205,9 @@ system UI draws them:
 | **A canvas** | what must be drawn: maps, charts beyond a line and bars, simple games |
 
 - **A conversation's quiet notice** stands in for its composer while its
-  network cannot send (another mesh on, another program, named, with the
-  radio, LoRa off, airplane mode, no region), with the reason's line and
-  a key to act on it, such as Switch ([RFC 0039](0039-mesh.md),
-  RFC 0037).
+  network cannot send, for any of the reasons in
+  [RFC 0029](0029-messages.md), with the reason's line and a key to act
+  on it, such as Switch ([RFC 0039](0039-mesh.md), RFC 0037).
 - **A screen is a tree of blocks,** each with an id. An app changes a
   screen by sending only the blocks that changed.
 - **Events come back as events** (RFC 0005): a row opened, a value
@@ -277,12 +276,12 @@ The system UI draws, with the same building blocks:
 - **prompts and confirmations:** permissions, installs, the USB port,
   intents' choice of app (RFC 0008), the security key, preparing a
   memory card ([RFC 0010](0010-file-layout.md)), shaking the phone
-  before a mesh identity is made (RFC 0039). A permission's sheet
-  has rules of its own (below, Permission sheets). An app's
-  Confirm with up to three answers (RFC 0037), a game's invitation, is
-  drawn by the system UI in the same layout, over the app's screen,
-  with the app's name in the heading: the system UI writes it, and the
-  app cannot remove it.
+  before a mesh identity is made (RFC 0039), or before the open app has
+  another key made (RFC 0037). A permission's sheet has rules of its own
+  (below, Permission sheets). An app's Confirm with up to three answers
+  (RFC 0037), a game's invitation, is drawn by the system UI in the same
+  layout, over the app's screen, with the app's name in the heading: the
+  system UI writes it, and the app cannot remove it.
 
 ### Permission sheets
 
@@ -317,8 +316,9 @@ own. All of them follow the same rules:
   shortened, or it is one of those the last line of the hosts counts:
   "and 3 more", with the letter H at its end, as the answers have
   theirs. H, or a tap on that line, opens a list of all the hosts, those
-  on the sheet too. Back there returns to the sheet, with nothing
-  answered.
+  on the sheet too. A list of several pages says which one shows ("2/3"),
+  with S and W beside it, which turn them. Back there returns to the
+  sheet, with nothing answered.
 - **The answers** are Allow, Y, and Don't allow, N; notifications have a
   third (RFC 0020).
 - **No answer is highlighted when a sheet opens,** and Enter, E and the
@@ -344,9 +344,10 @@ own. All of them follow the same rules:
   (RFC 0015).
 - **Back answers nothing:** the app works without the permission, and
   the question comes again only when the owner next opens the app: each
-  time it is brought to the screen from Home, Menu, Recent apps or a
+  time they bring it to the screen from Home, Menu, Recent apps or a
   notification, kept in memory or not (RFC 0037, Permissions). The app's
-  next need in the same visit does not bring it.
+  next need in the same visit does not bring it, nor does another app
+  that opens it.
 - **In Settings,** an app's permissions are under Notifications, on the
   app's own page, until apps have pages of their own. Each permission
   the manifest names has a row with its answer (Allowed, Not allowed,

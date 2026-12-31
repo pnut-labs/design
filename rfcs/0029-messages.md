@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-22
+- **Last changed:** 2026-12-29
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -22,9 +22,9 @@ store grows (measured below).
 
 - **The store is named, but not designed.**
   [RFC 0007](0007-services.md) gives Messages "one store for SMS and mesh
-  messages; Telephony and mesh apps deliver into it", and
-  [RFC 0008](0008-runtime.md) and [RFC 0009](0009-packages.md) let an app
-  offer "a messaging transport". Nothing says:
+  messages", and [RFC 0008](0008-runtime.md) and
+  [RFC 0009](0009-packages.md) let an app offer "a messaging transport".
+  Nothing says:
   - what the store holds;
   - how a transport delivers into it, or takes what is to be sent;
   - how big it may grow, and how fast it writes;
@@ -74,12 +74,30 @@ store grows (measured below).
     the transport's reason.
   - **Delivered** says how: **acknowledged** (the other node's receipt)
     or **repeated** (another node passed it on, as on a Meshtastic
-    channel: not proof anyone read it). A mesh's failure reason is a
-    short code in the reason's 64 bytes (`no-answer`, `switched`,
-    `air-time`, `radio-busy`), which the system UI words in the owner's
-    language. After `switched` come a space and the name of the mesh or
-    the program that has the radio, cut at a whole character to fit
-    ("Switched to Meshtastic"). SMS's reasons stay as they are.
+    channel: not proof anyone read it).
+  - **Why a mesh's message failed** is a short code in the reason's 64
+    bytes, which the system UI words in the owner's language. SMS's
+    reasons stay as they are. The codes, those from `switched` on being
+    a quiet transport's reasons (below):
+
+    | Code | Why |
+    |---|---|
+    | `no-answer` | no receipt after its tries |
+    | `radio-busy` | the channel stayed busy |
+    | `air-time` | the hour's air time is used up |
+    | `not-sent` | it could not go for another cause, which the log names |
+    | `switched` | another mesh or program has the radio. After the code come a space and its name, cut at a whole character to fit ("Switched to Meshtastic") |
+    | `off` | LoRa is off |
+    | `airplane` | airplane mode |
+    | `no-region` | no region is confirmed |
+    | `no-identity` | the owner has no identity on this mesh yet |
+    | `keys-lost` | the owner's keys cannot be opened |
+    | `keys-newer` | a newer system wrote the owner's keys |
+
+  - **A failed message may still become delivered,** when its receipt
+    comes late (a mesh's, for 10 minutes: RFC 0039). Its mark changes,
+    and the conversation's "Couldn't send" goes, unless another of its
+    messages failed too.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. One exception: the mesh layer goes on with a missed check-in,
@@ -110,14 +128,14 @@ Each transport, when it registers, describes itself: a label
 text may hold for each kind of conversation (MeshCore: 160 bytes in a
 DM). It has a state, which it reports as it changes:
 
-- **ready:** it takes messages;
+- **ready:** it takes messages; while it has no stream open to take
+  them, it counts as waiting, and others are told so;
 - **waiting:** it cannot take them yet (no network), and they wait
   queued, as below;
-- **quiet,** a mesh transport's state, with a reason (another mesh or
-  program has the radio, and which; LoRa is off, airplane mode, no
-  region): it refuses. A message sent to it fails at once with the
-  reason, and nothing waits for it. Messages still waiting when a
-  transport goes quiet fail too ("Switched to Meshtastic").
+- **quiet,** a mesh transport's state, with a reason, one of the codes
+  above: it refuses. A message sent to it is kept and fails at once with
+  the reason, and nothing waits for it. It stays quiet when its program
+  stops. Messages still waiting when a transport goes quiet fail too.
 
 Then:
 
@@ -135,8 +153,18 @@ Then:
   - An app's transport comes from its manifest. Packages announces it
     at install (RFC 0009), and Messages asks Packages for the installed
     ones when it starts.
+  - A transport describes its group conversations again (kind, title,
+    public) at each registration: a store that an older firmware rewrote
+    may have lost what that firmware does not know.
   - When an app is removed, its transport goes. Its conversations stay,
-    read-only, and its queued messages fail with "transport removed".
+    to be read and deleted only, also after a restart, until a transport
+    of that name registers again; its queued messages fail with
+    "transport removed". The removal is answered once all of this is on
+    flash. Two may ask for it: the program that carries the transport,
+    and Packages, for an app that it removes, whose program can no longer
+    ask. Packages gets the permission for it when it is built
+    ([RFC 0009](0009-packages.md)); until then no app can be removed, and
+    the program is the only one.
 - **Delivering.**
   - A transport hands Messages a message it received: the peer, the
     sender if any, the text, the time it was sent, and a key. It comes
@@ -173,6 +201,9 @@ Then:
   - **Never another network by itself.** A message that failed stays
     failed on its transport. The owner may send it again, or send it
     over another (Send via SMS, for a contact with a number), by hand.
+    Sent again, it is the same message, in its old place in the
+    conversation. Messages cannot tell whose key asked: the program that
+    asks sees to it that it was the owner's (RFC 0037, `by_hand`).
   - The transport opens a stream, and Messages sends it what is queued,
     oldest first, as the transport gives credit
     ([RFC 0004](0004-layers.md), [RFC 0005](0005-communication.md)).
@@ -183,8 +214,9 @@ Then:
     across a reset.
   - The transport reports each message as sent, delivered or failed.
   - When a transport's stream closes (its program restarted, or its
-    connection went), what it had taken becomes "not known to be sent" at
-    once; a report that comes after still says what became of it.
+    connection went), what it had taken and not reported on becomes "not
+    known to be sent" at once; a report that comes after still says what
+    became of it.
 - **A transport that is not running,** or waiting, leaves its messages
   queued (a quiet one refuses, above):
   Telephony's until it runs and has the network, an app's until the app
@@ -201,10 +233,11 @@ Then:
   `messages`.
 - **A topic, `messages`,** says that a conversation changed. It gives the
   conversation's id, how many messages are unread in all, and whether
-  the store is full. It also lists the transports and their states, so
-  a screen can say "Meshtastic · off". It gives no text and no peer,
-  since any native code can read a topic (RFC 0005). Its messages are
-  numbered, so a reader sees one it missed.
+  the store is full. It also lists the transports, each with its name,
+  its state and, for a quiet one, the reason, so a screen can say
+  "Meshtastic · off". It gives no text and no peer, since any native
+  code can read a topic (RFC 0005). Its messages are numbered, so a
+  reader sees one it missed.
 - **Reading.**
   - Conversations come in their order, a page at a time.
   - A conversation's messages come a page at a time.
@@ -220,7 +253,8 @@ Then:
     a permission to read messages. To send over another transport, it
     needs a permission for that transport: sending SMS costs money. The
     permissions are named in Messages' `.proto` (RFC 0005); this RFC
-    fixes what each allows.
+    fixes what each allows. Which program carries which transport is a
+    permission too, one for each transport.
   - **A command typed in the developer's shell** may do what the system
     UI may, by the rule for the shell in [RFC 0025](0025-settings.md).
 - **Notifications.** Once Notifications exists, Messages posts one
@@ -287,6 +321,10 @@ Then:
   - statuses and marks of read are written as they come, not gathered,
     so a reset loses none. A message its transport had taken when the
     device reset shows as "not known to be sent".
+- **The firmware before can read the store.** A phone may go back to its
+  other image (RFC 0013), so a record gets new fields, and what an older
+  firmware must act on (a message gone) stays a record it knows. It may
+  show less: a long peer cut, a group without its title.
 - **littlefs commits an append whole when it syncs.** A record cut
   short, as by a crash between a write and its sync, fails its checksum
   when the logs are read at start, and its file is cut back to the last
@@ -340,7 +378,8 @@ Then:
     transport keeps the message, if it can (a mesh cannot: above).
   - **A group conversation keeps at most 300 messages** (a guess). Past
     that, its oldest are dropped first, read or not, so a busy public
-    channel cannot crowd out SMS.
+    channel cannot crowd out SMS. Which ones went is said in the write
+    that pushed them out, so they do not come back after a restart.
 - **The store has an interface of its own inside Messages,** so that
   another engine can replace the files later, such as SQLite where it
   writes fast, without a change to what transports and the system UI
