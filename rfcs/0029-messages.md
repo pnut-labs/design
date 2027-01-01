@@ -162,6 +162,11 @@ Then:
   - A transport describes its group conversations again (kind, title,
     public) at each registration: a store that an older firmware rewrote
     may have lost what that firmware does not know.
+  - What a transport describes before there is a conversation is
+    remembered while it is registered, in memory alone (as built). So the
+    conversation has its kind, its name and its public mark from its
+    first message on, whoever writes it. A deleted one that is begun
+    again has its name again.
   - When an app is removed, its transport goes. Its conversations stay,
     to be read and deleted only, also after a restart, until a transport
     of that name registers again; its queued messages fail with
@@ -418,6 +423,7 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 | messages in a page | 2, since a message is up to 1.5 KB and an answer at most 4080 bytes (RFC 0023); still 2 with 64-byte peers and senders (a guess, to check) |
 | the store's limit | 1 MB on the T-Deck Max |
 | transports at once | 8 |
+| peers described before they have a conversation | 128, for all transports together (as built) |
 | a group conversation | 300 messages (a guess) |
 
 ### The order of the work
