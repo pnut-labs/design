@@ -97,7 +97,7 @@ store grows (measured below).
     Messages has three of its own, for a text queued before its transport
     said what it takes, or sent again since (as built): `too-long`;
     `unsupported`, a group, for a transport that has none; and
-    `bad-text`, invisible or damaged characters.
+    `bad-text`, a damaged character or a control character.
   - **A failed message may still become delivered,** when its receipt
     comes late (a mesh's, for 10 minutes: RFC 0039). Its mark changes,
     and the conversation's "Couldn't send" goes. It stays while another
@@ -209,12 +209,12 @@ Then:
     message is stored, without waiting for the network.
   - Messages refuses a text longer than the transport's limit for that
     kind of conversation, whoever sends it.
-  - **A text with invisible or damaged characters** is refused the same
-    way, as it is sent, where the transport takes only clean texts. It
-    gets a code of its own, and nothing is stored. So the owner sees it
-    at once, and no text arrives altered. Signs without a width, which
-    emoji and some languages need, are not among the characters refused
-    (as built).
+  - **A text with a damaged or a control character** is refused the same
+    way, as it is sent, where the transport takes only clean texts
+    (above). It gets a code of its own, and nothing is stored. So the
+    owner sees it at once, and no text arrives altered. Signs without a
+    width, which emoji and some languages need, are taken, though nobody
+    sees them either.
   - **Never another network by itself.** A message that failed stays
     failed on its transport. The owner may send it again, or send it
     over another (Send via SMS, for a contact with a number), by hand.
@@ -459,9 +459,11 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 
 ## Alternatives
 
-- **A text with invisible or damaged characters sent as it is,** with a
-  sign in their place at the other side. Nothing to refuse, but the
-  sender would not know that it arrived altered.
+- **A text with a damaged or a control character sent as it is,** with a
+  sign in its place at the other side. Nothing to refuse, but the
+  sender would not know that it arrived altered. **Or every character
+  that nobody sees refused,** as in a channel's name: the joiners of
+  emoji, and of Persian and Indian words, could not be sent then.
 - **SQLite on internal flash,** this RFC's first proposal: seconds per
   delivery, and longer as the store grows (measured above).
 - **SQLite with each page in a small file of its own,** through a
