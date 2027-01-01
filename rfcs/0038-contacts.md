@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-18
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -84,12 +84,23 @@ form RFC 0039 leaves open). A MeshCore key is kept in small letters and
 shown in capitals. A link to a repeater or a room is taken as any node,
 until the mesh layer knows what kind of node it is.
 
+**A new contact made from a node heard** takes the name that node sends
+as its Show as, for the owner to keep or change. The app reads it from the
+mesh layer, by the node's id: the intent that brings the node has no name
+(RFC 0037). A name that is not readable (RFC 0039) is left out. The name
+in a link never goes in by itself: whoever wrote the link wrote that too.
+
 A contact is at most about 2 KB encoded, and fits one message of the
 service library's 4 KB ([RFC 0023](0023-service-library.md)). Up to
 **1000 contacts.** Fields the boards do not show (birthday, company,
 notes) are not kept: when CardDAV comes (below, Later), the fields a sync
 brings that the phone does not show are kept for it, in a field of their
 own.
+
+**A node's link** that Messages writes, for Share node and My link, has
+its name and its type. Share node does not wait for them: a link leaves
+out what is not known yet, and the phone that reads it learns both when it
+hears the node.
 
 ### Matching a number
 
@@ -113,8 +124,8 @@ own.
   conversations and notifications by contact. A name matches nothing: a
   new node that uses a contact's name, the one their own node sends or
   their Show as (compared without regard to capitals or to spaces around
-  it), is not theirs, and only that contact's node screen says
-  that there is one (RFC 0039).
+  it), is not theirs. Only that contact's page and their node's say that
+  there is one, and lead to this app's page with both keys (RFC 0039).
 
 ### The call history
 
@@ -144,7 +155,7 @@ own.
 | **Put** | A contact, whole: a new one (given its id), or one replaced. It carries the revision it was made from, and is refused if the contact changed since. |
 | **Edit** | Single fields of a contact (Show as, a number added, Favourite), named in a field mask, the rest untouched; for the Emergency contact switch, which changes My card from a contact's screen, and for Messages' Add to contacts. |
 | **Delete** | A contact. It also leaves My card's emergency contacts. |
-| **Find** | Contacts whose Show as or names hold a text, a page at a time; for Contacts' Sym and for Messages' To. |
+| **Find** | Contacts with a word in their Show as, first name or last name that begins with a text, whether in capitals or not; in List's order, a page at a time; for Contacts' Sym, for Messages' To, and wherever a list of contacts has a Find. |
 | **Match** | A number, or a mesh and a node's id, to a contact: its id and Show as, and whether more contacts share it. |
 | **Calls** | The call history, a page at a time, newest first. |
 | **Forget call** | One call, or all of them. |
@@ -174,6 +185,9 @@ typed so far), `contacts.calls` (the call history) and `contacts.write`
   notifications, its node table, whether a new node uses a contact's
   name, and whose data reaches an app: `contacts.read` alone, as
   Messages, so it may also search by the digits typed so far.
+- **Read, to name conversations and their notifications:** Messages'
+  service, by Match (RFC 0029): `contacts.read` alone. It gives a name on
+  only to a caller that has this permission too.
 - **Write:** the Phone and Contacts app and the system UI. Messages adds
   a contact through the Phone and Contacts app (below), not itself, a
   node too.
@@ -231,17 +245,19 @@ On RFC 0037's templates:
 - **Calls** (dialling, the call screen, a second call, the incoming call)
   are Telephony's and their own work: this RFC gives them names, and
   Recent.
-- **Pick a contact** and **Add to contacts** need RFC 0037's intents and
-  chain (its step 4): the part these need, the system UI dispatching an
-  intent from Messages to this app and its answer coming back, is built
-  with this app.
+- **Add to contacts** needs RFC 0037's intents and chain (its step 4).
+  The part it needs, the system UI dispatching an intent from Messages to
+  this app and its answer coming back, was not built with this app: it
+  comes with Messages by contact (below). **Pick a contact** waits for the
+  first app that asks for one: Messages does not.
 
 ### Messages, by contact
 
 Once Contacts exists, Messages (RFC 0029's app):
 
 - **Names conversations:** Show as and initials instead of the number;
-  an unknown number grouped as above.
+  an unknown number grouped as above; a node that is no contact's by the
+  name it sent and four digits of its id (RFC 0029).
 - **One conversation per contact:** the conversations of a contact's
   numbers and its LoRa nodes show as one, their messages in the order
   they were stored, which ids keep across conversations (RFC 0029). The
@@ -255,16 +271,42 @@ Once Contacts exists, Messages (RFC 0029's app):
     contact can have nodes on both meshes.
   - **Incoming mesh messages show their hops,** in a conversation that
     mixes networks too.
+  - **Deleting it deletes all of it,** of every network, and the question
+    says how many messages and which networks' they are. From the LoRa
+    view, where a mesh has a row of its own, only that mesh's go.
 - **A reply goes where the contact last wrote from:** their node on the
   active mesh, or the number, whichever of these they wrote from last.
   The send chip shows it, and changes it for the next message.
-- **A new message's recipient:** typing in To finds contacts as it is
-  typed (Messages reads Contacts), or takes a number; a key opens the
-  Phone and Contacts app's **pick a contact** to browse.
-- **Add to contacts** in an unknown number's options opens this app's
-  Edit, the number filled in, through the chain; back returns to the
-  thread. A node heard, from a thread or Nodes, is added the same way,
-  the node filled in.
+  To a contact who never wrote, it starts at the way the owner wrote
+  last, else at their node on the active mesh, else at their default
+  number.
+- **The ways offered** are the contact's numbers and their nodes on the
+  active mesh, never the quiet one's. From the LoRa view or from Nodes
+  they are their nodes on that mesh alone.
+  A tap on the chip lists them, and so does Send via in the thread's
+  Options, letter L, for who uses the keys only.
+  The chip has an arrow only where there is another way, and its counter
+  is that way's.
+- **A new message begins with the list of people,** Messages' own, its
+  Find open from the start (Messages reads Contacts). First come, while a
+  mesh is on, the contacts with a node there and the nodes heard nearby;
+  then every contact. Typing finds a name as it is typed, and three
+  digits or more are offered as a number. Then its page comes (next), and
+  pressing To there opens the list again. Every contact is in it, so no
+  key opens the Phone and Contacts app to browse.
+- **The page of a new message** has one line over its text, with To and
+  Via (RFC 0037). What was typed stays when either is changed.
+- **Add to contacts** in an unknown number's options opens the Phone and
+  Contacts app through the chain, on a list: "New contact", then the
+  owner's contacts, with Find. New contact is Edit with the number filled
+  in; a contact chosen gets the number beside what it has. Back returns
+  to the thread. A node heard, from a thread or Nodes, is added the same
+  way, and so is a number in Recent. One that a contact has already opens
+  that contact instead.
+  - **A contact picked there is saved at once,** with the number or the
+    node beside what it has. Its page then shows, the new line says "just
+    added", and Back returns to where the owner was. A contact with no
+    room for it is left as it is, and a sheet says so.
 - **A contact's notification** ([RFC 0020](0020-notifications.md)) shows
   Show as too.
 
@@ -285,10 +327,10 @@ alerts nobody today. Then:
 1. **The service with the Phone and Contacts app,** together: the
    `.proto`, the files and indexes, Match, the call history from
    Telephony, the `contacts` command; the app's Contacts, Recent,
-   contact, Edit and My card on the templates, and the part of the
-   intents and the chain that pick a contact and Add to contacts need.
+   contact, Edit and My card on the templates.
 2. **Messages by contact:** names, one conversation per contact, To's
-   search and the picker, Add to contacts.
+   list, Add to contacts, and the part of the intents and the chain that
+   it needs (step 1 was built without it).
 3. **Dial and calls** with Telephony's call work (RFC 0030's step 3).
 
 ## Rules it follows
@@ -300,8 +342,7 @@ alerts nobody today. Then:
   Contacts link SQLite directly": as Messages did (RFC 0029), for the
   same measured reason, a store of small files.
 - **It bends RFC 0037's order:** notifications come before Phone and
-  Contacts, and the part of step 4's intents that picking and adding a
-  contact need moves into step 3. RFC 0037 is changed to say so.
+  Contacts. RFC 0037 is changed to say so.
 - **Permissions:** contacts are personal data; only the built-in apps
   that need them read them whole, and other apps get one contact, the
   owner's pick (RFC 0008's intent).
@@ -317,12 +358,49 @@ alerts nobody today. Then:
   commit rewrites nearly the whole file, 12 s at 232 KB); a thousand
   contacts would be about that size.
 - **One file for all the contacts:** every change rewrites all of them.
+- **Share node only once its name and type are known:** no link with
+  something missing, but a contact's node that was never heard could not
+  be passed on.
 - **Contacts in Messages' store:** they would share a program already, but
   Phone, the system UI and the call history need them without Messages,
   and RFC 0007 makes them a service of their own.
+- **A new contact from a node without a name,** for the owner to type:
+  nothing from outside gets into the address book by itself, but the
+  owner has just picked that node by that very name.
 - **The last 500 calls, by count:** the owner chose the last 90 days; the
   cap above only guards against a flood.
+- **Add to contacts always making a new contact:** one press fewer for a
+  new person, but most people met on the mesh are in the list already (a
+  guess), and their node would go into Edit by hand, 64 digits of it.
+  **Or a new contact, with "Add to one you have" in its Options:** both
+  at hand, but the second is easily missed, and a person is then there
+  twice.
+- **Edit opened for the contact picked,** the number or the node filled
+  in, for Back to save: the owner sees all of it before it changes, but it
+  is a page more after a choice already made.
 - **One conversation per number:** the owner chose one per contact.
+- **Deleting a joined conversation asks which network's messages go:**
+  the SMS could stay when the mesh's go, but it is one question more for
+  what is one conversation on the screen.
+- **A reply always to the contact's default number,** however they wrote:
+  easy to foresee, but an SMS costs money, and somebody who wrote over the
+  mesh may be where there is no network.
+- **The default number for a contact who never wrote,** whatever nodes
+  they have: it always works where there is a network, but costs money
+  without a word, and the owner is not told that the mesh would do.
+- **The quiet mesh offered too:** the owner could write before switching,
+  but nothing waits for a quiet mesh (RFC 0039), so the message would fail
+  at once.
+- **Keys that go to the chip from the text,** Find held with S, in place
+  of Send via in the Options: shorter for who knows it, but nothing on the
+  screen says so.
+- **Find anywhere in a name,** not only where a word begins: nothing is
+  missed, but two letters would bring half the list.
+- **A new message's page first, its To empty,** and the list behind it:
+  the page is seen whole from the start, but it is one press more for
+  every message. **Or a key from To to this app's picker,** as this RFC
+  first said: one list of contacts for the whole system, but another app
+  to open and come back from, and no nodes heard in it.
 
 ## Costs and risks
 
@@ -340,6 +418,8 @@ alerts nobody today. Then:
 - **Matching by 9 digits** can join two numbers that differ only in their
   country code or a longer prefix. Rare for one owner's contacts; the
   number as typed is always shown, and full E.164 can replace it.
+- **A link without a name or a type** was not tried with MeshCore's own
+  app, which may not take it.
 - **A contact edited in two places** (Phone, then Messages' Add to
   contacts on the same contact) is refused by its revision, not lost.
 - **The call history** depends on Telephony's `call` topic: a call that

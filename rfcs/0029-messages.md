@@ -51,9 +51,15 @@ store grows (measured below).
     channel.
   - A conversation knows its transport and peer, how many messages it
     has, how many are unread, and the start of the newest text.
+  - Of its newest message it also knows whether that is the owner's, and
+    then its status, or, in a group, who wrote it; and it knows which
+    message was the newest that came in. So a list shows "You:", a
+    sender's name and a mark without reading a message, and an app knows
+    where a person wrote from last ([RFC 0038](0038-contacts.md)).
   - Its kind, direct or group (a mesh channel), its title (a channel's
-    name), and whether it is public (anyone may read it, as a mesh's
-    public channel), as its transport says.
+    name, or the one a mesh's node sent), and whether it is public
+    (anyone may read it, as a mesh's public channel), as its transport
+    says.
 - **Messages,** each in one conversation. A message has:
   - its direction, in or out;
   - its text;
@@ -61,6 +67,8 @@ store grows (measured below).
     sender, when it is not the peer;
   - the time the device stored it, by the device's clock;
   - the time it was sent, when the network gives it;
+  - for the owner's own, when it was last sent: sent again, it keeps its
+    place and the time it was stored;
   - for one that came over a mesh, its hops and its signal;
   - its status.
 - **The order is the order they were stored,** in a conversation and in
@@ -113,6 +121,12 @@ store grows (measured below).
   attachments, MMS among them, are not part of this RFC.
 - **Peers are shown as they came:** a number, or an address. Names come
   from Contacts, once it exists (RFC 0007).
+- **A mesh's node that is no contact's** is called by the name it sent,
+  with the first four digits of its id after it ("Juniper · 9D04"), in
+  the inbox, over its conversation and in its notification. Anybody can
+  give their node any name, a contact's too, so the digits say that the
+  owner has not saved this one. A contact's has its name alone. Nodes,
+  the list of all nodes heard, shows names alone, as it is drawn.
 
 ### Transports
 
@@ -128,10 +142,12 @@ A transport is a way messages travel. Its name is fixed:
   which the runtime vouches for.
 
 Each transport, when it registers, describes itself: a label
-("MeshCore"), an icon, a tag of up to 3 letters ("MC"), and the most a
-text may hold for each kind of conversation (MeshCore: 160 bytes in a
-DM). It may also say that it takes only clean texts: valid UTF-8, with no
-control character but the new line (as built). A mesh's transport says
+("MeshCore"), an icon, a tag ("MC"), and the most a text may hold for
+each kind of conversation (MeshCore: 160 bytes in a DM). A tag is up to 3
+plain Latin letters or digits, which is all a row has room for
+([RFC 0037](0037-apps-and-the-system-ui.md)); any other is not drawn. A
+transport may also say that it takes only clean texts: valid UTF-8, with
+no control character but the new line (as built). A mesh's transport says
 so, SMS does not. It has a state, which it reports as it changes:
 
 - **ready:** it takes messages; while it has no stream open to take
@@ -256,11 +272,30 @@ Then:
   code can read a topic (RFC 0005). Its messages are numbered, so a
   reader sees one it missed.
 - **Reading.**
-  - Conversations come in their order, a page at a time.
+  - Conversations come in their order, a page at a time, or one alone, by
+    its transport and peer.
   - A conversation's messages come a page at a time.
+  - Several conversations, up to 16, can be read as if they were one, in
+    the order their messages were stored, which their ids keep: a
+    contact's joined ones (RFC 0038).
   - Marking a conversation read, up to the newest message shown, so
     that one that came since stays unread (pnut-labs/pnut-os#51).
   - Deleting a message or a whole conversation.
+- **Whose a conversation is,** Messages asks Contacts (Match, RFC 0038):
+  by the number for SMS, by the mesh and the id for a node. A group is
+  nobody's. It gives the contact and their Show as with each
+  conversation, and one contact's conversations can be asked for alone.
+  - **Only a caller that may read contacts itself** (`contacts.read`) is
+    given them. To any other both are empty, and it cannot ask for one
+    contact's conversations. So who may read messages does not learn who
+    the contacts are.
+  - **It keeps the answers in memory,** and asks again when Contacts'
+    topic moves. An answer that did not come is "not known yet", never
+    "nobody", so nobody is offered as new who is in the list already.
+  - **Notifications are titled by that name.** "Couldn't send" has the
+    button "Send via SMS" where the contact has a number and the message
+    was not an SMS (RFC 0039). Nothing goes before a person presses it
+    ([RFC 0020](0020-notifications.md)).
 - **Who may.**
   - **The system UI** may do all of it.
   - **A transport** may deliver into its own conversations, take its own
@@ -329,7 +364,7 @@ Then:
   `.proto`) and a checksum. There are four kinds:
   - a message, with all it has (above);
   - a status: sending, sent, delivered or failed, with a failure's
-    reason;
+    reason, and when;
   - read: the conversation is read up to a message;
   - deleted: a message is.
 - **Every write is on flash before Messages answers,** in about a tenth
@@ -464,6 +499,10 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
   sender would not know that it arrived altered. **Or every character
   that nobody sees refused,** as in a channel's name: the joiners of
   emoji, and of Persian and Indian words, could not be sent then.
+- **A stranger's node called by its name alone:** shorter, but one named
+  as a contact is would stand in the inbox just as that contact does.
+  **Or with its digits only where the name is a contact's:** shorter for
+  the others, but that is a warning, and any stranger could cause it.
 - **SQLite on internal flash,** this RFC's first proposal: seconds per
   delivery, and longer as the store grows (measured above).
 - **SQLite with each page in a small file of its own,** through a
@@ -485,8 +524,14 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 - **Each transport keeps its own messages.** The system UI would merge
   them, and every transport would build a store. RFC 0007 chose one
   store already.
+- **The app merging a contact's conversations itself.** Nothing new here,
+  but up to 18 calls and about 55 KB each time a thread opens, against 3
+  calls and no memory (worked out, not measured).
 - **No limit,** filling the system partition. Then a full store would
   also stop the settings and the log from being written.
+- **Each app asking Contacts for the names it shows.** Messages would
+  know no names, but a notification needs one while no app runs, and an
+  inbox would ask up to 200 times.
 
 ## Costs and risks
 

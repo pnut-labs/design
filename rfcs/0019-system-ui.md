@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-05
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -166,14 +166,21 @@ UI suggests this map; a device's description may name its own instead
 | **E, Enter** | the primary action | E types; Enter confirms a one-line field and moves to the next item, or starts a new line |
 | **Find held, with W, A, S, D** | as W, A, S, D | arrows: the cursor, and past the text's edge the neighbouring item |
 | **Find held, with Q; with E** | back; the primary action | leaving the field, its text kept; the screen's primary action |
-| **Find tapped** | find, in the screen's list | — |
+| **Find tapped** | find, in the screen's list; where the app answers it, what is typed is told to the app (RFC 0037) | — |
 
 - **Arrow keys and a navigation's centre,** where the device has them, do
   what W, A, S, D and E do, while typing too.
 - **The letters a map steers with** (W, A, S, D, Q and E in this one) are
   never given to commands, so an option's letter never moves the screen.
+- **A plain Confirm that deletes** (RFC 0037), such as the one before a
+  conversation goes, is the exception to Enter and E: there they do
+  nothing. It is confirmed by the left function key, by a tap, or by Alt
+  and Enter, and has no primary action.
+  It is the same for a plain Confirm that deletes nothing.
 - **Backspace only deletes** while typing, even in an empty field: held,
-  it would otherwise delete the text and then leave the screen.
+  it would otherwise delete the text and then leave the screen. Find's
+  field is the exception: pressed anew on an empty one, never held on,
+  Backspace closes it.
 - **A Board's typed line** (RFC 0037) is a text field that keeps the
   keys while the board is shown and its cursor hidden, though the owner
   counts as typing only while it holds text. W, A, S, D, Q and E type,
@@ -196,7 +203,7 @@ system UI draws them:
 
 | Building blocks | For |
 |---|---|
-| **Lists** | rows with a title, details, an icon, a value, a mark, a switch, a tag of up to 3 letters; a row greyed, as a quiet network's is; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
+| **Lists** | rows with a title, details, an icon, a value, a mark, a switch, a tag of up to 3 plain letters or digits; a row greyed, as a quiet network's is; a heading between rows; long lists are fetched a page at a time ([RFC 0005](0005-communication.md)) |
 | **Forms** | text, numbers, choices, dates and times, switches |
 | **Text and images** | text with simple styling, pictures, progress |
 | **Headlines and charts** | the one value a screen is about, large, with its icon; values over time as a line and bars, moved through by the system UI ([RFC 0037](0037-apps-and-the-system-ui.md)) |
@@ -269,7 +276,9 @@ The system UI draws, with the same building blocks:
   (RFC 0008). Until screens are drawn from schemas, the system's own
   pages are written by hand, as Wi-Fi's are, Settings › LoRa and each
   built-in mesh provider's among them; an installed mesh provider has
-  no settings screen until then;
+  no settings screen until then. An app may have one of the system's
+  pages opened over itself, on a person's own press in it, and Back
+  returns to the app (RFC 0037, A page of Settings, from an app);
 - the **store** (RFC 0009);
 - **Diagnostics,** which may open the LoRa radio while LoRa is off
   (RFC 0034);
@@ -369,9 +378,15 @@ own. All of them follow the same rules:
   the status bar (above). Each icon comes in the small sizes of rows and
   headers, and at 44 px for a headline. The set carries a number, so an
   app can tell whether a name will draw.
-- **Fonts:** one default family, covering Latin, Cyrillic and Greek
-  (RFC 0017), and signs that apps' texts use, such as Chess's ♟
-  (RFC 0039), chosen with the visual design.
+- **Fonts:** one default family, covering Latin and Cyrillic now (as
+  built) and Greek next (RFC 0017), and signs that apps' texts use, such
+  as Chess's ♟ (RFC 0039), chosen with the visual design.
+- **A character the fonts do not have** shows as one "�", in a name or a
+  text from outside: an emoji, one made of several too, or a letter of
+  another script. Two kinds still show as their bytes: a character that
+  is invisible or turns the writing, as on a permission's sheet (above);
+  and, in the name of a Wi-Fi network, every character that is missing,
+  since there the name is all there is to go by.
 - **Changing the theme** takes effect at once: the system UI and open
   apps' screens are drawn again. A change of language or region restarts
   the device (RFC 0037).
@@ -411,6 +426,10 @@ own. All of them follow the same rules:
 - **A permission closed with Back asked for again each time the app needs
   it.** Nothing to remember, but an owner who said neither yes nor no
   would be asked over and over.
+- **A missing character shown as its bytes,** as first built. Never the
+  same twice, but a row is half full of them after one emoji. **Or an
+  emoji left out:** tidy, but two different names would look the same,
+  and nothing would say that something is missing.
 
 ## Costs and risks
 
@@ -420,6 +439,9 @@ own. All of them follow the same rules:
   is the way out, and costs a redraw each time.
 - **Fonts take flash** for every size and script; whether to render them
   from outlines at run time instead is to be measured.
+- **A name in a script the fonts lack** is a row of the same sign, and
+  two such names of one length look alike. Who it is, the number or the
+  key tells.
 - **The 44 px icons take flash too:** about 10 KB for the whole set,
   measured on the built set.
 - **A screen changed in place, left open with nothing pressed,** keeps

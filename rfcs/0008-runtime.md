@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-04
-- **Last changed:** 2026-12-23
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -233,7 +233,8 @@ two ways:
   (`x-scheme-handler/https`). The project defines the
   system's verbs; apps can add their own, with reverse-DNS names. Each app
   lists in its manifest the kinds it handles, each with one of its
-  actions.
+  actions. A native app has no actions to name: there the verb and the
+  type say what is asked ([RFC 0037](0037-apps-and-the-system-ui.md)).
 
 **Which app handles a kind** is chosen as XDG's `xdg-open` does on Linux:
 
@@ -243,6 +244,9 @@ two ways:
 3. otherwise the only installed app that handles it;
 4. otherwise the system UI asks the owner, with "always use this", which
    becomes the owner's choice.
+
+Until two apps handle the same kind, the third rule is enough, and it
+alone is built first (RFC 0037).
 
 When a default app is removed, the next rule applies. The list of
 defaults is a text file like XDG's `mimeapps.list`, with one kind per
@@ -286,7 +290,7 @@ Starting values, to be measured on each device:
 | Wake timers | at most once a minute |
 | Scheduled runs | at most every 15 minutes, 10 s each |
 | Crashes in a row before an app is disabled | 3 |
-| An intent's or action's data | 4 KB |
+| An intent's or action's data | 4 KB; for native apps' first intents 512 bytes (RFC 0037) |
 
 The previous system measured WAMR 2.1.0's interpreter at 89 KB of code and
 about 160 KB of memory for each running app.
@@ -314,7 +318,7 @@ without breaking older readers.
 | **Permissions** | each, posting notifications too, with the app's reasons, 1 to 3, shown as bullets when the owner is asked ([RFC 0019](0019-system-ui.md)). A reason finishes the system's sentence, so it starts with a small letter and has no full stop and no line break; it is at most 40 characters in English, and a longer translation wraps or is cut. The SDK's tool refuses a permission named without a reason. The Internet's with the hosts the app talks to, at most 8, or "any" ([RFC 0015](0015-network.md)); location's, approximate or precise ([RFC 0035](0035-location.md)); LoRa's and mesh data's, whether the app may answer other phones by itself ([RFC 0039](0039-mesh.md)) |
 | **Hardware** | what it **needs**: without it the app is not installed and does not start (a mesh app without a LoRa radio); what it **can use**: without it the app runs with that part off, and asks the runtime what is present (a music player without a network). Names come from Board's description |
 | **Actions** | each with its id, label and export, and whether other apps may call it |
-| **Intents it handles** | each verb and type, with the action that handles it |
+| **Intents** | those it handles: each verb and type, with the action that handles it, but for a native app, which has none; and the kinds it sends (RFC 0037) |
 | **Background work** | staying in the background, scheduled runs and their interval, and later whether a run needs a link already up; each with its reasons, as a permission's |
 | **What it offers the system** | a messaging transport (Messages), widgets, notification channels; what they show is designed in the system UI's and Notifications' RFCs |
 | **Pictures** | the picture sets its Boards draw ([RFC 0037](0037-apps-and-the-system-ui.md)): each a name, its file (one strip of square cells), the cell's size in pixels, a letter for each cell, and whether the set keeps its colours in a dark theme |
@@ -365,7 +369,8 @@ The package file that carries the manifest, the module, the icon, the
 picture sets and the catalogues is designed in the Packages RFC.
 
 **Native apps' manifests** (RFC 0037) carry the same entries for the
-network's hosts, location, scheduled runs and picture sets. The Internet
+network's hosts, location, scheduled runs, picture sets and intents, the
+last without an action. The Internet
 permission's sheet names the hosts, and counts those it has no room for;
 the library's fetch helper keeps to them
 ([RFC 0023](0023-service-library.md)). Whether and how the entries for
