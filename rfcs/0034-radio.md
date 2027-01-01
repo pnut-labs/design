@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -133,13 +133,14 @@ Until the LoRa driver can check whether somebody is sending, a build
 sends without the check, and says so in its log. The driver's part comes
 before any mesh program sends.
 
-What follows a refusal is the caller's. On a mesh (RFC 0039), a message
-that did not go out is marked "Radio busy" in Messages, to be sent again
-by hand; a DM's later try counts as used, and a receipt waits for the
-sender's next try. Only a missed check-in, armed by hand, goes on
-without a key: the mesh layer orders it again, about once a minute for
-about 10 minutes, and its provider asks Radio anew each time. Each is a
-new send, refused like any other while the channel is busy.
+What follows a refusal is the caller's. On a mesh (RFC 0039), a DM or a
+channel's text has three tries. One that finds the channel busy counts as
+used, and the mesh's provider goes on with the next by itself. Only when
+the channel was busy at all three is the message marked "Radio busy" in
+Messages, to be sent again by hand. A receipt waits for the sender's next
+try. A missed check-in, armed by hand, goes on for longer: the mesh layer
+orders it again, about once a minute for about 10 minutes. To Radio, each
+of these is a new send, refused like any other while the channel is busy.
 
 Later, for Diagnostics and any radio app: the noise floor, a packet's
 time on the air, and taking the radio back from a provider while

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -83,7 +83,7 @@ store grows (measured below).
     | Code | Why |
     |---|---|
     | `no-answer` | no receipt after its tries |
-    | `radio-busy` | the channel stayed busy |
+    | `radio-busy` | the channel was busy at each of its tries |
     | `air-time` | the hour's air time is used up |
     | `not-sent` | it could not go for another cause, which the log names |
     | `switched` | another mesh or program has the radio. After the code come a space and its name, cut at a whole character to fit ("Switched to Meshtastic") |
