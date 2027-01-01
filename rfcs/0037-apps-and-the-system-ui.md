@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-16
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -72,7 +72,7 @@ Failures).
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
 | **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
-| **Shake** | the screen that asks the owner to shake the phone, before the app has a key made that is meant to last (below, A shake for a key) |
+| **Shake** | the screen that asks the owner to shake the phone, before the app has a key made that is meant to last; and what the key is for (below, A shake for a key) |
 
 | To the app | When |
 |---|---|
@@ -681,8 +681,15 @@ sees). An app has two messages for it:
 
 - **Shake** asks for the screen. The first app to send it is Messages,
   for New identity.
+- **The app picks what the key is for** from a list of the system's: a
+  mesh identity, a new key, a new password. The screen says it in the
+  system's words, in the owner's language. No app writes on a screen of
+  the system's.
 - **Any open app may,** and no permission is asked: the app learns
   nothing of the movement, and Back always leaves the screen.
+- **Only after a person's own key or tap in that app,** as for a send
+  (below, Sends nobody pressed for). One press counts for about 10 s, and
+  brings one shake (as built). A Shake without one is refused (`denied`).
 - **The reply comes at once:** the screen is coming; or it is not shown,
   as on a device without a motion sensor that works, and the app has its
   key made.
@@ -972,6 +979,7 @@ them, for installed native apps.
 | A sleep-screen line, later | 24 bytes |
 | Apps in a chain | 3 |
 | Apps kept warm | 1 |
+| A person's own key or tap counts for a Shake | about 10 s |
 | A key's window; a live field's echo | 0.5 s; 0.5 s, and a Board's line at each key, one unanswered |
 | Nothing drawn after opening an app | 0.7 s |
 | An app's answer inside a key's window | 200 ms |
@@ -1180,6 +1188,15 @@ provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
   somebody wants an identity, for the system UI to hear. Nothing new for
   apps, but the layer would have to remember a wish and what became of
   it, and no other app could ask.
+- **The app writing what the shake's screen says** of its own key. It
+  could say more exactly what the key is for, but an app would then write
+  on a screen of the system's.
+- **A Shake at any time while the app is open,** since Back always leaves
+  the screen. One rule fewer, but an app could put the screen up by
+  itself.
+- **A press that counts for a Shake however long ago it was.** No time to
+  measure, but the screen could come minutes after the press, or after a
+  call that covered the app.
 - **An app kept warm not counted as opened again,** after Back on a
   permission's sheet, but only one that is started again. A short visit
   to another app would not bring the question back, but when it comes
@@ -1242,15 +1259,3 @@ provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
   draws the value empty. Options: they come with the headline's level,
   which the app checks; a number of their own in Welcome, as the icons
   have; or the rule stands, and an app that cannot tell sends text.
-- **What the shake's screen says for an app's key** (A shake for a key,
-  above). Its one sentence of why is written for a mesh identity
-  ([RFC 0039](0039-mesh.md)). Options for any other key: the app names
-  what the key is for from a list of the system's, and the screen says
-  it in the system's words (recommended: no app writes on a screen of
-  the system's); or the app gives the sentence. To be settled before a
-  second app asks for the shake.
-- **Whether a Shake needs a person's own key or tap,** as a send does
-  (Sends nobody pressed for, above). Options: it does, and one sent
-  without is refused (recommended: no app puts the screen up by
-  itself); or any open app's Shake brings the screen, since Back always
-  leaves it.
