@@ -690,6 +690,8 @@ sees). An app has two messages for it:
 - **Only after a person's own key or tap in that app,** as for a send
   (below, Sends nobody pressed for). One press counts for about 10 s, and
   brings one shake (as built). A Shake without one is refused (`denied`).
+  Under a call the screen waits to be seen, but no longer than the press
+  counts: then it ends as cancelled (as built).
 - **The reply comes at once:** the screen is coming; or it is not shown,
   as on a device without a motion sensor that works, and the app has its
   key made.
