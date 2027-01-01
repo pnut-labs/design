@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-06
-- **Last changed:** 2026-12-23
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -92,6 +92,11 @@ refused. The owner can change the importance of every channel:
 | **Normal** | sound or vibration |
 | **Quiet** | in the list and the status bar, without sound |
 | **Silent** | in the list only |
+
+**In Settings › Notifications** the apps stand in the order of the names
+shown. An app's page lists its channels in the owner's language, when the
+app brings translations ([RFC 0017](0017-i18n.md)). An app that has no
+channel has no heading for them.
 
 ### Asking whether an app may post
 

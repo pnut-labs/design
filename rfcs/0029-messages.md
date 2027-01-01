@@ -278,7 +278,8 @@ Then:
   notification for each conversation with unread messages, in a group of
   its own ([RFC 0020](0020-notifications.md)). It clears it when the
   conversation is read. It also tells the owner when the store is full
-  and a delivery was refused. Until Notifications exists, the topic and
+  and a delivery was refused, in a notification whose title is in the
+  owner's language too. Until Notifications exists, the topic and
   the log are all there is.
   - **Channels:** "New messages" (Normal) for SMS and mesh DMs; "LoRa
     channels" (Quiet) for mesh group conversations; "Couldn't send";

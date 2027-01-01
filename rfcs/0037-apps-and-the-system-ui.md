@@ -840,8 +840,14 @@ hand: when the channel is busy, the mesh layer tries it again for about
   do. The system UI translates its own: softkeys, pickers, its screens;
   and what it shows of an app's manifest (RFC 0008), so that an app's
   name is in the owner's language wherever the system writes it: Menu,
-  Settings, permission questions, notifications. For WebAssembly apps
-  the runtime translates, as RFC 0017 says.
+  Settings, permission questions, notifications. So are the kinds of
+  notifications it sends (its channels, RFC 0020), for any app that
+  brings translations. For WebAssembly apps the runtime translates, as
+  RFC 0017 says.
+- **A sentence of the system's with an app's name** is written so that it
+  is right for any name. In Polish it begins with "Aplikacja" ("app"),
+  then the name: a name may be a plural, and the verb would have to
+  follow it.
 - **A change of language or region restarts the device:** Settings asks
   to confirm, then saves the change and restarts at once; cancelled,
   nothing changes. The device never runs with a change saved but not in
@@ -1086,6 +1092,12 @@ the owner's language) came with what the mesh layer and MeshCore's
 provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
 0029, 0034, 0036, 0038 and 0039, in place.
 
+Its amendment of 2027-01-01 (what the shake's screen says for an app's
+key, and when an app may ask for it; the kinds of notifications in the
+owner's language) came with the answers to what building the mesh layer
+and the shake's screen left open: RFC 0020, 0029, 0034, 0036 and 0039, in
+place.
+
 ## Rules it follows
 
 - **Layers** ([RFC 0004](0004-layers.md)): apps are above the system UI,
@@ -1128,6 +1140,9 @@ provider need before they are built: RFC 0007, 0019, 0023, 0025, 0028,
   takes both, and the system UI draws only what differs anyway.
 - **The system UI translating apps' strings.** Possible, but strings
   with substitutions must be translated before they are filled in.
+- **An app's name alone at the head of a Polish sentence too.** Shorter,
+  but with a plural name, such as Messages' or Reminders', the verb would
+  be wrong.
 - **An event when the language changes, or restarting only the apps.**
   No restart of the device, but every program, or every app, must handle
   the change correctly, for a change made rarely.
