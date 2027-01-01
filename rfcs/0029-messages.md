@@ -100,8 +100,8 @@ store grows (measured below).
     `bad-text`, invisible or damaged characters.
   - **A failed message may still become delivered,** when its receipt
     comes late (a mesh's, for 10 minutes: RFC 0039). Its mark changes,
-    and the conversation's "Couldn't send" goes, unless another of its
-    messages failed too.
+    and the conversation's "Couldn't send" goes. It stays while another
+    message there is failed, an old one too.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. One exception: the mesh layer goes on with a missed check-in,
