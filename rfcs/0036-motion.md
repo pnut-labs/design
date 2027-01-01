@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-11-13
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -40,7 +40,7 @@ Its NuttX driver offers only the accelerometer and the gyroscope today.
 | **Follow steps** | a stream of the count as it changes, until the caller ends it |
 | **Activity** | what the owner is doing: still, walking, running, on a bicycle, in a vehicle, or unknown; and a stream of its changes |
 | **Abilities** | what Motion can tell on this device: which `motion` fields it fills, and whether it counts steps, tells the activity and sees gestures |
-| **Shake** | while the owner shakes the device for a new key (below): a stream of how long it has moved so far and how long it has been still, never a reading. The accelerometer stays on while it is open; on a device without one that works, the call is refused, as not able |
+| **Shake** | while the owner shakes the device for a new key (below): a stream of how long it has moved so far and how long it has been still, never a reading. The accelerometer stays on while it is open, 2 minutes at most; on a device without one that works, the call is refused, as not able |
 
 | Topic | Says | For |
 |---|---|---|
@@ -74,6 +74,12 @@ are asked for, at the slowest rate that serves every caller:
   ([RFC 0023](0023-service-library.md), Crypto). While that shake's
   screen is up, Motion and Sensors give apps nothing, so that none sees
   what the key is made of.
+- **A shake ends after 2 minutes:** Motion ends the stream and says that
+  its time is over, which is no failure. The screen asks again at once,
+  if it still needs it. Between the two, apps may hear for a moment that
+  the device moves, never a reading (as built).
+- **A few steps may be counted** while the device is shaken. They stay in
+  the day's count.
 
 ### Steps
 
@@ -135,6 +141,9 @@ event loop: the hub sends only changes.
   would sit in two places with two rules.
 - **Everything behind one permission:** simpler to ask, but a level in a
   game would need the same grant as a record of someone's walks.
+- **A shake that goes on until its caller ends it:** nothing to ask
+  again, but a screen that forgot it would keep the accelerometer on, and
+  tell apps nothing of how the device moves, until its program ends.
 
 ## Costs and risks
 

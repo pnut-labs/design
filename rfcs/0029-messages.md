@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Author:** Mateusz Pianka
 - **Created:** 2026-10-30
-- **Last changed:** 2026-12-29
+- **Last changed:** 2027-01-01
 - **Supersedes / superseded by:** —
 
 ## Summary
@@ -83,7 +83,7 @@ store grows (measured below).
     | Code | Why |
     |---|---|
     | `no-answer` | no receipt after its tries |
-    | `radio-busy` | the channel stayed busy |
+    | `radio-busy` | the channel was busy at each of its tries |
     | `air-time` | the hour's air time is used up |
     | `not-sent` | it could not go for another cause, which the log names |
     | `switched` | another mesh or program has the radio. After the code come a space and its name, cut at a whole character to fit ("Switched to Meshtastic") |
@@ -94,10 +94,14 @@ store grows (measured below).
     | `keys-lost` | the owner's keys cannot be opened |
     | `keys-newer` | a newer system wrote the owner's keys |
 
+    Messages has three of its own, for a text queued before its transport
+    said what it takes, or sent again since (as built): `too-long`;
+    `unsupported`, a group, for a transport that has none; and
+    `bad-text`, a damaged character or a control character.
   - **A failed message may still become delivered,** when its receipt
     comes late (a mesh's, for 10 minutes: RFC 0039). Its mark changes,
-    and the conversation's "Couldn't send" goes, unless another of its
-    messages failed too.
+    and the conversation's "Couldn't send" goes. It stays while another
+    message there is failed, an old one too.
   - After a restart, a message left sending is **not known to be
     sent**. It is not sent again on its own; the owner can send it
     again. One exception: the mesh layer goes on with a missed check-in,
@@ -126,7 +130,9 @@ A transport is a way messages travel. Its name is fixed:
 Each transport, when it registers, describes itself: a label
 ("MeshCore"), an icon, a tag of up to 3 letters ("MC"), and the most a
 text may hold for each kind of conversation (MeshCore: 160 bytes in a
-DM). It has a state, which it reports as it changes:
+DM). It may also say that it takes only clean texts: valid UTF-8, with no
+control character but the new line (as built). A mesh's transport says
+so, SMS does not. It has a state, which it reports as it changes:
 
 - **ready:** it takes messages; while it has no stream open to take
   them, it counts as waiting, and others are told so;
@@ -156,6 +162,11 @@ Then:
   - A transport describes its group conversations again (kind, title,
     public) at each registration: a store that an older firmware rewrote
     may have lost what that firmware does not know.
+  - What a transport describes before there is a conversation is
+    remembered while it is registered, in memory alone (as built). So the
+    conversation has its kind, its name and its public mark from its
+    first message on, whoever writes it. A deleted one that is begun
+    again has its name again.
   - When an app is removed, its transport goes. Its conversations stay,
     to be read and deleted only, also after a restart, until a transport
     of that name registers again; its queued messages fail with
@@ -198,6 +209,12 @@ Then:
     message is stored, without waiting for the network.
   - Messages refuses a text longer than the transport's limit for that
     kind of conversation, whoever sends it.
+  - **A text with a damaged or a control character** is refused the same
+    way, as it is sent, where the transport takes only clean texts
+    (above). It gets a code of its own, and nothing is stored. So the
+    owner sees it at once, and no text arrives altered. Signs without a
+    width, which emoji and some languages need, are taken, though nobody
+    sees them either.
   - **Never another network by itself.** A message that failed stays
     failed on its transport. The owner may send it again, or send it
     over another (Send via SMS, for a contact with a number), by hand.
@@ -261,7 +278,8 @@ Then:
   notification for each conversation with unread messages, in a group of
   its own ([RFC 0020](0020-notifications.md)). It clears it when the
   conversation is read. It also tells the owner when the store is full
-  and a delivery was refused. Until Notifications exists, the topic and
+  and a delivery was refused, in a notification whose title is in the
+  owner's language too. Until Notifications exists, the topic and
   the log are all there is.
   - **Channels:** "New messages" (Normal) for SMS and mesh DMs; "LoRa
     channels" (Quiet) for mesh group conversations; "Couldn't send";
@@ -406,6 +424,7 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 | messages in a page | 2, since a message is up to 1.5 KB and an answer at most 4080 bytes (RFC 0023); still 2 with 64-byte peers and senders (a guess, to check) |
 | the store's limit | 1 MB on the T-Deck Max |
 | transports at once | 8 |
+| peers described before they have a conversation | 128, for all transports together (as built) |
 | a group conversation | 300 messages (a guess) |
 
 ### The order of the work
@@ -440,6 +459,11 @@ keeps its log level in Settings ([RFC 0026](0026-log.md)).
 
 ## Alternatives
 
+- **A text with a damaged or a control character sent as it is,** with a
+  sign in its place at the other side. Nothing to refuse, but the
+  sender would not know that it arrived altered. **Or every character
+  that nobody sees refused,** as in a channel's name: the joiners of
+  emoji, and of Persian and Indian words, could not be sent then.
 - **SQLite on internal flash,** this RFC's first proposal: seconds per
   delivery, and longer as the store grows (measured above).
 - **SQLite with each page in a small file of its own,** through a
