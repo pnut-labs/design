@@ -42,6 +42,7 @@ each on its own, cannot both listen at once.
 | **Send** | a packet, on the open radio's configuration; answered once it is on the air, or refused (below) |
 | **Configure** | changes the open radio's configuration, between packets |
 | **Close** | gives the radio back, ending the stream |
+| **Check** | says whether a packet of a given size may be sent with a given configuration, in the owner's region or, with none set, in the plan Radio would suggest; its time on the air, the sub-band's share of an hour, and the most power allowed there. Nothing is opened, changed or sent |
 
 A topic, **`radio`**, says for each radio whether it is open, by whom,
 how it listens, and the air time used in the last hour, for the status
@@ -55,6 +56,11 @@ bar and the settings.
   ratio and when it ended. The stream uses credit
   ([RFC 0004](0004-layers.md)): a caller that stops reading loses the
   oldest packets, never stalls the radio.
+- **Check is for every program:** it says nothing of the owner. Settings
+  asks it before it keeps a channel of the owner's own numbers or another
+  power ([RFC 0039](0039-mesh.md)), so that nothing is kept that Radio
+  would refuse to send; and it shows the time a message takes. It is
+  worked out by the same code as a send's own check.
 
 ### One network at a time
 
@@ -66,9 +72,14 @@ for it (a setting, below):
   `off`. Settings › LoRa writes it, with a row each for MeshCore,
   Meshtastic and Off, and one for each other program with `radio.lora`
   that is no part of the system, such as a raw LoRa or LoRaWAN app. The
-  owner chooses there only: no app raises a sheet for it. The setting is
-  public, so the mesh layer reads it, and tells each provider whether to
-  open the radio (RFC 0039).
+  owner chooses there, or with the key of the notice in a quiet thread of
+  Messages, Turn on or Switch (RFC 0039), which the system UI carries
+  out. No other app chooses, and none raises a sheet for it. An app may
+  have Settings › LoRa opened over itself, on a person's own press in it,
+  and there the owner chooses
+  ([RFC 0037](0037-apps-and-the-system-ui.md)). The setting is public, so
+  the mesh layer reads it, and tells each provider whether to open the
+  radio (RFC 0039).
 - **The caller check:** Radio knows its caller by its program
   ([RFC 0023](0023-service-library.md)), and opens the LoRa radio only
   for a caller with the `radio.lora` permission; while the choice names
@@ -120,6 +131,10 @@ table in Radio, by name. The region is a setting, and **starts unset:**
   the mobile network's country waits until Telephony publishes it
   ([RFC 0030](0030-telephony.md) does not yet); until then the
   suggestion is the plan that matches the radio's band.
+- **Confirmed for each mesh:** `radio.region` is one setting for every
+  mesh, so it cannot say for which of them the owner chose. Each provider
+  keeps that in a setting of its own, and sends nothing before it
+  (RFC 0039).
 
 ### Sending when the channel is clear
 
@@ -142,9 +157,8 @@ try. A missed check-in, armed by hand, goes on for longer: the mesh layer
 orders it again, about once a minute for about 10 minutes. To Radio, each
 of these is a new send, refused like any other while the channel is busy.
 
-Later, for Diagnostics and any radio app: the noise floor, a packet's
-time on the air, and taking the radio back from a provider while
-Diagnostics runs.
+Later, for Diagnostics and any radio app: the noise floor, and taking the
+radio back from a provider while Diagnostics runs.
 
 ### Listening
 
@@ -190,8 +204,11 @@ per-radio settings are named by the radio's kind as Board names kinds
 
 An external antenna fitted but not chosen detunes the internal one (by
 about 15 dB on the first device): the setting switches the antenna line
-Board's description names (the switch is Radio's, RFC 0024), and the
-system UI asks when the radio is first used.
+Board's description names (the switch is Radio's, RFC 0024). The owner
+sets it in Settings › LoRa: that page's Options have "Use external
+antenna", and then "Use internal antenna" to go back, and the label at
+the right of its header says which one is set. The phone never asks: most
+owners never fit one (a guess), and whoever does looks for it.
 
 ### Who may use a radio
 
@@ -236,6 +253,8 @@ kernel.
   other listens: worse for both than one that hears everything.
 - **Air time left to the protocols:** less in Radio, but one careless
   app would break the law for the device.
+- **Settings knowing the region's rules itself,** in place of Check: no
+  call, but the law in two places, one of them bound to fall behind.
 - **Each protocol keeping its own automatic packets to half:** nothing
   to mark, but each would have to know the law's share, and would forget
   its count as it restarts.
@@ -248,11 +267,21 @@ kernel.
   nothing to confirm, but the design's first start never assumes the
   region; the owner confirms it.
 - **An app asking for the LoRa radio on a sheet,** which writes the
-  owner's choice: one step fewer, but the choice would then be made in
-  two places.
+  owner's choice: one step fewer, but one answer to an app's question
+  would take the radio from the owner's mesh, away from the page that
+  shows who has it. The notice in a quiet thread is a second place too,
+  but Messages', where the owner meets a network that is off.
+- **The region alone to say that the owner confirmed it:** no setting
+  more, but the second mesh would take the first one's region as its own,
+  and a region set in the developer's shell would count as the owner's.
 - **Sending on a channel still busy after the wait,** as if the check
   had passed: no refusal to handle, but the packet would collide with
   the one on the air.
+- **Asking for the antenna when the radio is first used,** as this RFC
+  first said: whoever has fitted one could not miss it, but everybody
+  else gets one page more before their first message. **Or a row on the
+  LoRa page:** in sight of all, but with a row for each mesh the page no
+  longer fits one screen.
 - **The hour's air time kept on flash:** the count would outlast a
   restart, at the cost of a write for every packet sent.
 
@@ -268,6 +297,8 @@ kernel.
   error keeps within the law.
 - **A restart forgets the hour's air time:** a phone that sent much just
   before one could send more than the hour's share in that hour.
+- **An external antenna fitted and forgotten in Settings** costs about
+  15 dB, and only Settings › LoRa says which one is set.
 - **The shared SPI bus:** a packet is a few hundred bytes; a screen
   refresh may delay it a little, not lose it.
 - **Waiting for a clear channel** delays a send by up to 4 s in a busy

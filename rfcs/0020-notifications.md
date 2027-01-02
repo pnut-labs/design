@@ -55,6 +55,13 @@ Little, since screens are small:
 
 What of it is shown, and where, is the visual design's choice.
 
+**A press says whether a person made it.** An app opened by a press on
+its notification, or told of one while it runs, learns whether a
+person's own key or tap made that press ([RFC 0027](0027-input.md)): one
+from the developer's shell did not. An app that sends something on it, as
+Messages does on "Send via SMS", sends only on a person's
+([RFC 0037](0037-apps-and-the-system-ui.md)).
+
 **A service's own action.** A service that posts a notification marks a
 keyed action as its own when what it changes is the service's, as the
 check-in is the mesh layer's. Notifications hands a press on it, with

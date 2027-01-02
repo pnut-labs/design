@@ -61,27 +61,29 @@ Failures).
 | From the app | Does |
 |---|---|
 | **Open** | the first message: the app's id, the catalogue level it was built for, what it can do (a canvas, images) |
-| **Show** | a whole screen: an id the app chooses, a template, its content, the focused item, the header's tag; or a sheet over the screen |
-| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, headline or chart, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; a Grid's cells and status line; a Board's squares, marks, labels and line |
+| **Show** | a whole screen: an id the app chooses, a template, its content, the focused item, the header's tag, and whether its Options are each row's own (below, The screen); or a sheet over the screen |
+| **Update** | changes to the screen on top: a row's title, detail, value or mark; a Detail's item, headline or chart, in place; a field's text; a switch; the rows of a range; the middle softkey's label, or whether it is enabled; the title; the header's tag; progress; the options of a row, when they were asked for; a Grid's cells and status line; a Board's squares, marks, labels and line |
 | **Rows** | a page of rows the system UI asked for, naming the screen and the first row |
 | **Text** | a long text block for an Editor, written down in chunks |
 | **ReadText** | the owner's text an Editor told of (`edited`), read back in chunks by its serial |
 | **Bubbles** | a page of a Conversation's bubbles the system UI asked for, or an empty one |
 | **Read** | the next chunk of the launch's data |
-| **Close** | leave: the app is done, or back was pressed on its first screen |
+| **Close** | leave: the app is done, or back was pressed on its first screen; with the answer, when another app's intent asked for one |
 | **Resume** | the app's resume token (below), at most 512 bytes |
 | **Intent** | another app, explicitly or by kind (RFC 0008) |
+| **Settings** | a page of Settings over the app, or what a choice there does (below, A page of Settings, from an app) |
 | **Ask** | a permission its manifest names, just before the app first needs it (below, Permissions) |
 | **Shake** | the screen that asks the owner to shake the phone, before the app has a key made that is meant to last; and what the key is for (below, A shake for a key) |
 
 | To the app | When |
 |---|---|
-| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the owner's units and decimal sign, the 12- or 24-hour clock, the theme; the catalogue level, the icon set's number and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size, and the resume token |
+| **Welcome** | the answer to Open: the kind of screen, rows per page, text limits, the languages in order, the region, the owner's units and decimal sign, the 12- or 24-hour clock, the theme; the catalogue level, the icon set's number and, for WebAssembly apps, the host API level; the launch's reason (opened, action, intent, result, resumed, scheduled run, background start), its data's first chunk and total size (an intent's come in Called, and a result's in Result), and the resume token |
 | **The template's events** | below, Templates |
 | **Back** | the owner pressed back |
 | **Shown** | the app is on top again, after another app or a system screen; it answers with Show of its current screen, inside the key's window when it is still running |
 | **Page needed** | rows from a given one, for a list; older bubbles, or the newest back, for a Conversation |
-| **Result** | the answer to an intent the app sent |
+| **Called** | another app's intent: who sent it, the verb, the type and the data (below, Moving between apps) |
+| **Result** | the answer to an intent the app sent, once the other app has left; empty when nothing came of it |
 | **Permission** | the owner's answer to an Ask, or a change of it in Settings (below, Permissions) |
 | **Shaken** | how a Shake ended |
 | **Stop** | save and exit |
@@ -187,6 +189,19 @@ Layers, bottom to top:
 - **Options** belong to the screen: the app gives the list, with a letter
   for each and submenus; the system UI opens and closes it, and sends the
   option chosen.
+  - **Options that differ by row,** for any List, Detail or
+    Conversation: a message that failed can be tried again, the one above
+    it cannot. The app says so with the screen. Opening the Options is
+    then told to it, with the row, and it answers with that row's options
+    within 200 ms, so that they come in the key's own redraw (below,
+    E-paper). Until they come the screen stays as it is, and every key
+    works. An answer is dropped once the focus has moved or a sheet has
+    opened, and one later than 3 s is an answer owed (below, Failures).
+    With no row focused, as in a composer, the screen's own options open
+    at once.
+  - **Over a message's options** stand "Options" and the message's first
+    words, cut to the line, so that the owner sees which one they are
+    for. The system UI has the text, so this is so in every Conversation.
 - **The header** of every app screen carries the app's icon, from the
   system's icon set and named in the app's manifest, never chosen per
   screen; the title is the screen's, set by the app ("New message"), and
@@ -206,11 +221,14 @@ Layers, bottom to top:
 The design canvas's templates, with the events each sends, and the
 catalogue level each came with (below). Focus moves, paging through rows
 already sent, Find over loaded rows, and opening and closing Options are
-the system UI's, never sent; a Board's cursor is the system UI's too,
+the system UI's, never sent, but for Options that are each row's own
+(above), whose opening is told; a Board's cursor is the system UI's too,
 but told to the app (below).
 
 Every input and text event carries **`by_hand`**: true only when a
-person's own key or tap made it (RFC 0027). A key from the developer's
+person's own key or tap made it (RFC 0027). So does a press on one of the
+app's notifications, in Welcome for an app it starts, and in the event
+that tells an app already running (RFC 0020). A key from the developer's
 shell, or an event the system UI makes with no key in hand (a draw, a
 timer's echo), is not by hand; a field left unset reads false. **An app
 never places a call, answers one, sends tones or sends a message on an
@@ -219,13 +237,13 @@ by hand (below, Sends nobody pressed for).
 
 | Template | For | Events to the app |
 |---|---|---|
-| **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, page needed, find (past 200 rows), back |
-| **Detail** (with options and submenus, levels, a headline and a chart) | a contact, an event, a reminder; a volume; a forecast | row opened, option chosen, value changed (a level stepped, a chart's window moved), back |
+| **List** (with views) | inboxes, contacts, recents, notes, files | row opened, option chosen, options asked for, page needed, find (past 200 rows, or where the app answers it), back |
+| **Detail** (with options and submenus, levels, a headline and a chart) | a contact, an event, a reminder; a volume; a forecast | row opened, option chosen, options asked for, value changed (a level stepped, a chart's window moved), back |
 | **Form** | a new event, a timer, an alarm | value changed, text (submitted, or the row left), row opened, back |
-| **Conversation** (with a quiet notice) | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, back |
-| **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in); read-only: middle action, back |
+| **Conversation** (with a quiet notice) | a thread of messages, a USSD session | text submitted, page needed (older, or the newest back), option chosen, options asked for, the way a message goes pressed, middle action (the notice's), back |
+| **Editor** | a message, a note; read-only, a long text in pages | edited (after a pause, on Done, before leaving), back (with whether it was typed in), the line over the text pressed; read-only: middle action, back |
 | **Choice** (sheet or screen) | one of several | choice made; back, or cancelled as a sheet |
-| **Confirm** (sheet) | deleting, leaving with changes; an invitation, with up to three answers | confirmed, or the answer chosen; cancelled |
+| **Confirm** (sheet) | deleting, leaving with changes; something only told, with Back alone; an invitation, with up to three answers | confirmed, or the answer chosen; cancelled |
 | **Empty** | nothing yet | middle action, option chosen, back |
 | **Busy** (sheet or screen) | waiting, copying | cancelled |
 | **Date; Time** (sheets) | a day, a time | date chosen; time set; cancelled |
@@ -235,20 +253,69 @@ by hand (below, Sends nobody pressed for).
 | **Grid** | a board's game, a table of short values | move, cell chosen, middle action, option chosen, back |
 | **Board** | a game of pieces on squares: chess, draughts, reversi | square chosen, move (from and to), cursor moved, text (at each key, or submitted), middle action, option chosen, back |
 
-- **A row's tag and a greyed row,** for any List: a tag of up to 3
-  letters beside a row's title, such as a network's ("MC", "MT"), and a
-  row drawn greyed, such as a conversation whose network is quiet
-  ("Meshtastic · off"), which still opens. Both are new fields of a row,
-  so they raise no level (Versions, above).
-- **The quiet notice** is a new block of a Conversation, in place of its
-  composer, while the conversation's network cannot send: one notice
-  for every quiet case, each with its own line
-  ([RFC 0029](0029-messages.md) has the reasons), and an option to act
-  on it, such as Switch. The messages
-  above it stay readable. Later, for positions: a status strip over a
+- **A row's tag,** for any List: up to 3 plain Latin letters or digits
+  in a frame at the row's right end, with the time to its left, such as a
+  network's ("MC", "MT"). No other letters: a List's message has no room
+  for more bytes (below, Whole screens, then changes). An app with a
+  network of its own marks its rows with its tag. In place of a tag, a
+  row may have the small icon of the way its message went: SMS, chat or
+  LoRa. An app's own icon there, as the board has it, waits: a List has
+  no room for its name.
+- **A row's mark,** for the owner's own last message: sending, delivered,
+  read or failed, as under a message.
+- **A title too wide for its place** is cut before its last " · ", and
+  what follows stays whole where it has 8 characters or fewer: "Ridge Hut
+  Sh... · 2B91". It is so for any app, in a row, in the header, in a
+  banner and in the notification centre.
+- **A greyed row,** for any List, is one whose content is there to be
+  read but is quiet, such as a conversation whose network is off. It is
+  not a disabled one: it opens, the focus stops on it, and its options
+  work. The words say it too, in a heading over it or in the row
+  ("Meshtastic · off"), since not every screen has a grey.
+  On a screen of two colours the row is drawn as any other, but for the
+  frame of its tag, which is dotted, as keys that do nothing are on the
+  call screens.
+- **A heading between rows,** for any List: a row that only names those
+  under it. The focus, a tap and the options pass over it, and a Show
+  that focuses one is refused (`invalid`). In a List with headings a page
+  is as many rows as its height holds, and a heading is never the last
+  thing on one. A List without any is laid out as before.
+- **These parts of a row** are new fields, which by themselves raise no
+  level (Versions, above), but they are announced with level 8 (below).
+- **Find that the app answers,** for any List: for more rows than the
+  system UI keeps, or for rows looked up as they are typed. A field takes
+  the title's place, opened by Find, or open from the start where the app
+  says so. What is typed is told live; the app answers with a Show of the
+  same screen with other rows, and the typed text stays. Find held with W
+  or S moves the focus, and Enter opens the row focused. Backspace
+  on an empty field closes it, and so does Find held with Q, which keeps
+  the text. Backspace held on never does: it deletes, and ends at the
+  empty field ([RFC 0019](0019-system-ui.md)). In a field open from the
+  start, both are Back, and so is the right softkey.
+- **The quiet notice** is a block of a Conversation, in place of its
+  composer, while the conversation's network cannot send: one notice for
+  every quiet case, each with its own heading and up to 4 lines of text
+  ([RFC 0029](0029-messages.md) has the reasons). Its key is the screen's
+  middle action, such as Switch, or there is none. The focus starts on
+  it; W goes up to the messages, which stay readable, and S comes back.
+  While a message is focused, Enter and E open that message, and the
+  middle softkey stays the notice's. When a notice gives way to the
+  composer, or the composer to a notice, the draft is kept.
+- **Later, for positions:** a status strip over a
   Conversation ("Sharing · every 10 min · till 18:00") and a card bubble
   (a position, with its distance and direction), each a new block, which
   takes a level when it is built.
+- **The way a message goes,** where there is more than one: the
+  composer's chip then has an arrow, and a tap on it is told to the app.
+  A page that begins a message, an Editor, may have one line over its
+  text for it: to whom, and by which network, with its icon. That line is
+  one thing to press, and W from the text's first line goes onto it. What
+  it offers then is the app's own sheet or list. A name too long for the
+  line is cut, so that the network stays whole.
+- **In a Detail,** an item may open another page of the app's: while it
+  is focused, the middle softkey reads Open. A Detail without a chart may
+  end in a note, one or two sentences at its foot. It is drawn only where
+  the items leave room for all of it, so an app says nothing there alone.
 - **Readout** is new to the catalogue: large monospaced lines, a hint, an
   optional row of keys for touch, letter keys typing digits. A running
   time is a typed value the system UI counts itself from its start, and
@@ -491,6 +558,19 @@ by hand (below, Sends nobody pressed for).
   - **The manifest** grows by about 0.1 KB for each set. The system UI
     reads one as long as the format allows: 2.7 KB with 8 hosts and the
     reasons as lists, before the picture sets.
+- **A plain Confirm,** one without answers of its own, that deletes
+  something or does what cannot be undone is confirmed by its left
+  softkey alone: that key, a tap on it, or Alt and Enter. Enter and E do
+  nothing, and the middle softkey is empty. So an Enter pressed for
+  something else deletes nothing. (As built so far, Enter and E confirm
+  too, and Alt and Enter does not; both change.)
+  - **Every other plain Confirm is answered the same way,** whatever it
+    asks and whichever app asks it: an Enter pressed for something else
+    agrees to nothing either.
+- **A Confirm with Back alone** tells something and asks nothing, such as
+  that a contact has 4 nodes already: its right softkey reads Back, the
+  other two are empty. Enter and E close it as Back does, since there is
+  nothing to agree to. The app is told that it was cancelled.
 - **A Confirm with answers,** for any app: a sheet with a heading, a
   body and up to three answers (a game's invitation: Accept, Decline,
   Later; a calendar's). Each answer has the letter the app gives it,
@@ -529,8 +609,13 @@ by hand (below, Sends nobody pressed for).
   the Board's (above). The levels follow the order in which the parts
   are built: a new template or block takes the next level when its code
   is merged, parts built together share one, and the numbers here follow
-  the code. The Conversation's quiet notice is not built, so it has
-  none. A typed measure is a new
+  the code. What the mesh's screens need is level 8, all of it: a row's
+  tag and mark, greyed rows, headings, Find that the app answers, options
+  that differ by row, the quiet notice, the line over an Editor's text, a
+  Detail's note, a Confirm with Back alone. Welcome says 8 only once the
+  last of them is drawn. An app from elsewhere that finds a lower number
+  says in the header's tag why a thread is quiet, since the notice would
+  be missing. A typed measure is a new
   member of a value, so by the rule it raises no level, and an older
   system UI draws such a value empty (Open questions).
 - **Waiting:** Calendar's week, images in apps (the image block, detail
@@ -549,15 +634,19 @@ by hand (below, Sends nobody pressed for).
 - **A message stays at most 4 KB** ([RFC 0023](0023-service-library.md)). A row is about 150 bytes
   within the limits the visual design sets (title, detail, value, icon,
   time), so twenty rows fit one message.
+- **A List is full.** With the parts above a row is up to 159 bytes, and
+  the largest List's Show comes to 4,063 of the 4,080 bytes a message's
+  body may take. One more field in each row, a yes or no even,
+  does not fit twenty rows. The largest Detail's Show comes to 4,017
+  bytes, a Conversation's to about 3,980. All three are worked out by
+  hand from the fields; the build checks them (RFC 0023).
 - **A headline is at most about 0.3 KB, a chart about 1.3 KB** (48
   points of a line and of bars, 6 notes), so a Detail of 12 items, a
   headline and a chart comes to about 3.1 KB, and its Show to about
   3.9 KB of the 4,080 bytes a message's body may take. A second chart
   would not fit, hence one per Detail. A typed measure takes no more
-  room than a row's text value, so twenty rows still fit; with the
-  header's tag, the largest Show stays a Conversation's, about 3,970
-  bytes (3,942 today), which leaves about 110 bytes. A Board is at most
-  about 480 bytes, a chess screen about 200 to 300, so it changes
+  room than a row's text value, so twenty rows still fit. A Board is at
+  most about 480 bytes, a chess screen about 200 to 300, so it changes
   neither the largest Show nor the largest Update. These sizes come
   from a draft of the `.proto`; the build checks each message's largest
   encoding against the limit (RFC 0023).
@@ -578,9 +667,10 @@ by hand (below, Sends nobody pressed for).
   left, covered or hidden, or the app is stopped. An Editor the app marks
   live tells of it as it is typed, at most every 0.5 s, for a page that
   counts what was typed (the digits of a node's key). An intent's or
-  action's data larger than Welcome holds comes as its first chunk and
-  total size, and the app reads the rest with Read.
-  RFC 0008's 4 KB for an intent's data stays, and can grow later.
+  action's data larger than an event holds comes as its first chunk and
+  total size, and the app reads the rest with Read. RFC 0008's 4 KB for
+  an intent's data stays, and can grow later; until Read is built, an
+  intent holds 512 bytes (below, Moving between apps).
 - **A Conversation keeps at most 30 bubbles:** older pages keep coming
   (`page needed`, older) and the newest held are dropped for them; moving
   past the newest held asks for the newest back (`page needed`, newer),
@@ -618,6 +708,10 @@ by hand (below, Sends nobody pressed for).
   costs a second; none is a hang (below, Failures).
 - **Home is always the system's:** the key map's way Home (on a keyboard,
   Alt and Backspace held) never asks the app; the app becomes *behind*.
+- **A key that closed one of the system's screens** does nothing more
+  until it is let go. Else a Back held down would repeat into the app
+  beneath, which would take it for presses of the owner's own
+  (`by_hand`).
 - **The primary action is the app's** (the middle softkey; with two
   function keys, the steering's E and Enter, RFC 0019): it gives the
   label, enables or disables it ("Send" with no text), and handles it.
@@ -708,9 +802,36 @@ sees). An app has two messages for it:
   closes, A is on top again, started with its resume token if it was
   stopped. A chain holds 3 apps; a fourth drops the oldest, and back from
   the first then goes Home.
-- **Results** come to the caller as an event, or, if it had to be started
-  again, in its Welcome: the reason *result*, the result as the launch's
-  data, and its resume token.
+- **An app is in a chain once,** since an app is one program. Asked for
+  while it is in the chain already, it is not started again: it is told
+  what is asked now, and an answer it still waited for comes empty.
+  - **The chain is cut back to it:** the apps above it leave, and it
+    shows what is asked on top of its own screens, so Back goes on
+    through them. Say a node in Messages leads to its contact in Phone,
+    and from there a message in Messages again: Back then shows the node,
+    where the owner was, and not the contact.
+- **What is asked comes as an event,** Called: after Shown in an app kept
+  warm, after Welcome, with the reason *intent*, in one started for it. An
+  app with something typed in it first keeps that, as on Back, and then
+  does what is asked: nothing asked is dropped.
+- **Results** come to the caller as an event too, after Shown, or, if it
+  had to be started again, after its Welcome, which has the reason
+  *result* and its resume token. An empty one says that nothing came of
+  it.
+- **At most 512 bytes** of data go with an intent or its answer at first,
+  in that one event. None of the kinds below needs more.
+- **Refused** is an intent from an app that is not the open one, one of a
+  kind its manifest does not say it sends, and one that no app handles.
+  So is one without a person's own key or tap in that app in the last 10 s,
+  as for a page of Settings: no app brings another up by itself. The app
+  it opens waits for the owner's own press before it sends, calls or
+  saves.
+- **What an intent says is not taken on trust.** The app opened takes ids
+  from it, and no names: it reads a contact's name from Contacts and a
+  node's from the mesh layer, and checks there whatever else it is told.
+  So no app can write words of its own onto another's page.
+- **One app handles each kind for now.** The choice between two (RFC
+  0008) is built with the second app that handles one.
 - **Opening an app from Menu or Home** starts a new chain; the app open
   before is kept warm or stopped (above, The life cycle).
 - **Recent apps** lists recent chains, each brought back by starting its
@@ -720,6 +841,64 @@ sees). An app has two messages for it:
   `text/plain` (Messages), picking a contact (Contacts), viewing a time
   (Calendar), viewing a file by its type (Files, then whoever handles
   it); `geo:` with Maps, later.
+- **A file picked in Files,** for any app: the verb `pick`, the type
+  `x-pnut/file`, and the endings wanted. Files opens, shows only such
+  files, and answers with the path of the one chosen, or with nothing. A
+  path is for native apps, which open any file themselves. A WebAssembly
+  app would need the file lent with the answer;
+  [RFC 0011](0011-storage.md) lends one with the intent only, so that
+  comes with the runtime.
+  - **The system UI may send `pick`** for one of its own pages, such as
+    the one that adds a channel by a link (RFC 0039): the app that picks
+    comes on top as for an app, its answer goes to that page, and Back
+    from it shows the page again. No other kind is the system UI's to
+    send.
+- **Kinds for a person,** since a number alone cannot say a contact or a
+  LoRa node. Their type is `x-pnut/person`, and their data is one small
+  message: a contact's id, a number, a mesh and a node's id there, each
+  where it is known.
+
+  | Verb | The app opened | Given | Answers with |
+  |---|---|---|---|
+  | `add` | Phone and Contacts: Add to contacts | a number or a node | the contact, or nothing |
+  | `view` | Phone and Contacts: a contact's page | a contact | — |
+  | `compare` | Phone and Contacts: two keys to compare, or the contact's page where the mesh layer does not name that node (RFC 0039) | a contact, and the other node's mesh and id | — |
+  | `write` | Messages: a message to them | a contact, a number or a node | — |
+
+### A page of Settings, from an app
+
+An app may need something that is set in Settings: a mesh without a
+region, LoRa turned off. It names one of the system's pages, and that
+page comes over the app, as the notification centre does; Back returns to
+the app. Settings is no app, so this is no intent, and no chain.
+
+| Page | Opens | Pressed by the app's own key |
+|---|---|---|
+| LoRa, for a mesh | Settings › LoRa | turns that mesh on. Where something is missing, the region or the identity, the page comes and goes on from there |
+| A mesh's region | the presets; choosing one returns too | — |
+| A mesh's settings | its page | — |
+| One of its channels | that channel's page | — |
+| The app's own | its permissions and notifications | — |
+| Airplane mode | no page yet | asks "Turn off airplane mode?", and turns it off |
+
+- **Any app may have any of these pages opened,** LoRa's too, with no
+  permission: a page only shows, and what is changed there the owner
+  changes.
+- **Only the open app, on a person's own key or tap in it:** within about
+  10 s of one, as for a Shake. Any other time it is refused (`denied`), so
+  no app brings a page up by itself.
+- **Pressed** is for a key of the app's that says what it does, such as
+  Turn on in a quiet thread: the owner gets that, and not a page to do it
+  on.
+  - **For LoRa it chooses the mesh for the owner,** so it needs
+    `mesh.manage` (RFC 0039), which the system UI and Messages have and no
+    sheet asks for. No other app turns LoRa on.
+  - **For airplane mode it is every app's:** the owner answers on the
+    system's own sheet.
+- **A page that the device or the build does not have** is refused as
+  such, and the app shows its screen again without that key.
+- **The app is told only that its wish was taken.** What came of it, it
+  sees on the topics, as everybody does.
 
 ### When an app is not open
 
@@ -815,6 +994,10 @@ hand: when the channel is busy, the mesh layer tries it again for about
   region: a time (as a clock, a short date, relative, a date and time), a
   number (with decimals and a unit from a small list), a duration, a
   size. An app sends text only where no type fits.
+- **The time in a row** is as short as it can be: today the clock, for the
+  six days before it the weekday, then the day and the month ("25 Dec")
+  for the last twelve months, over New Year too, and only for what is
+  older the year alone.
 - **A typed measure** is a temperature, a speed, a length or a pressure,
   sent in metric units with its decimals (which unit for each:
   [RFC 0017](0017-i18n.md)'s Open questions), wherever a template shows
@@ -910,7 +1093,7 @@ too:
 
 | Failure | What the system UI does |
 |---|---|
-| **An answer owed is late** (a first screen, a page of rows or bubbles, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
+| **An answer owed is late** (a first screen, a page of rows or bubbles, a row's options, back; a square chosen, a move, a drag or a Text of the line on a Board; a move on a Grid) | after the key's window, it draws what it has; after 3 s, a screen of the system UI's own: "Waiting for *app*…" with Cancel, which closes the app; after 10 s, in its place: "*app* isn't responding", with Wait (another 10 s) or Close. Either goes once the answer comes. Full screens, not sheets: the app's screen may not exist yet, and a hung app's screen is not the owner's to act on |
 | **There is no memory for a Show** | the Show is refused, and the screen before it stays, whatever its template; the app may show it again, or something smaller. On a Board, pictures there is no memory for are left out, and tried again with the app's next board |
 | **Events cannot be sent** for 3 s (the app stopped reading), or Open never comes after a start (10 s) | closes the connection, asks Service states to stop the app, and takes its screen off (RFC 0004: a client that stays behind is disconnected) |
 | **The connection closes** (the app exited or crashed) | the app leaves the chain at once; the app before it, or Home, shows; logged with the app's id; no dialog. An app that crashes 3 times in a row is disabled, as RFC 0008 says, until the owner turns it on again |
@@ -982,12 +1165,18 @@ them, for installed native apps.
 | A chart per Detail; its points; its notes | 1; 48; 3 per window, in at most two windows, so 6 in all |
 | A chart's own clock: a zone's name; an offset | 39 bytes; UTC−12 to UTC+14, in whole quarters of an hour |
 | The header's tag | 16 bytes of text, a time, or both |
-| A row's tag | 3 letters |
+| A row's tag | 3 plain letters or digits |
+| A quiet notice's heading; its text | 64 bytes; 192 bytes, on up to 4 lines |
+| A Detail's note | 128 bytes |
+| The line over an Editor's text: to whom; by which network | 32 bytes; 16 bytes |
+| What is typed into a Find the app answers, told at most | every 0.5 s |
 | Icon sizes | 11 to 20 px, and 44 px |
 | A sleep-screen line, later | 24 bytes |
 | Apps in a chain | 3 |
+| An intent's data; its answer | 512 bytes each at first; 4 KB once Read is built (RFC 0008) |
+| Kinds of intent an app handles; sends | 6; 6 |
 | Apps kept warm | 1 |
-| A person's own key or tap counts for a Shake | about 10 s |
+| A person's own key or tap counts for a Shake, or for a page of Settings | about 10 s |
 | A key's window; a live field's echo | 0.5 s; 0.5 s, and a Board's line at each key, one unanswered |
 | Nothing drawn after opening an app | 0.7 s |
 | An app's answer inside a key's window | 200 ms |
@@ -1025,8 +1214,10 @@ them, for installed native apps.
    answers,** first for Chess, a native built-in app; before them,
    background jobs in the library (RFC 0023) and clearing ghosts on
    screens changed in place (RFC 0019).
-10. **A row's tag, greyed rows and the quiet notice,** first for
-    Messages' LoRa view and threads (RFC 0039); later the status strip
+10. **The parts the mesh's screens need** (RFC 0039), for any app: a
+    row's tag and mark, greyed rows, headings, Find that the app answers,
+    options that differ by row, the quiet notice, the way a message goes,
+    a Detail's note. First for Messages and Phone. Later the status strip
     and the card bubble, with positions.
 
 ### Changes to other RFCs
@@ -1100,6 +1291,12 @@ owner's language) came with the answers to what building the mesh layer
 and the shake's screen left open: RFC 0020, 0029, 0034, 0036 and 0039, in
 place.
 
+Its second amendment of that day (the parts of a List, a Detail, a
+Conversation and an Editor that the mesh's screens need, a Confirm that
+Enter does not answer, the first intents) came with the design of the
+mesh's screens: RFC 0008, 0017, 0019, 0020, 0029, 0034, 0038 and 0039, in
+place.
+
 ## Rules it follows
 
 - **Layers** ([RFC 0004](0004-layers.md)): apps are above the system UI,
@@ -1127,6 +1324,15 @@ place.
   work anyway, and the shape of a screen's history is lost.
 - **Back pops at once, unless a screen is marked to ask first.** One
   redraw per back without a round trip, but two rules for back.
+- **A held Back going on into the app** beneath a system screen, as built.
+  Out of several screens with one press, but the app is left, or drops
+  something, by a press that was meant for the screen above it.
+- **Enter and E confirming a Confirm that deletes,** as first built.
+  Nothing to learn, but one Enter too many deletes a conversation.
+- **Only what deletes or cannot be undone kept from Enter,** every other
+  Confirm answered by it, as the boards' own rule reads. One key quicker
+  there, but the app has to say which Confirm is which, in a field of its
+  own, and the owner meets two rules for one sheet.
 - **The system UI assigning command letters** from the app's suggestions.
   Never a clash, but the same command's letter could differ between
   menus.
@@ -1142,6 +1348,8 @@ place.
   takes both, and the system UI draws only what differs anyway.
 - **The system UI translating apps' strings.** Possible, but strings
   with substitutions must be translated before they are filled in.
+- **The year alone for every row before New Year,** as built. Right for
+  most of a year, but in January it says nothing of last month.
 - **An app's name alone at the head of a Polish sentence too.** Shorter,
   but with a plural name, such as Messages' or Reminders', the verb would
   be wrong.
@@ -1150,11 +1358,29 @@ place.
   the change correctly, for a change made rarely.
 - **Bringing the chain back after the system UI restarts.** The owner
   keeps their place, but Home is simpler and a restart is rare.
+- **Back after a circle of apps going to the one that asked last,** the
+  contact in the example, and from there Home. It shows first what came
+  just before, but the node, where the owner began, is lost.
+- **`tel:` and `sms:` links for a contact or a node too.** No new kinds,
+  but a link holds a number, and a contact with a node alone has none.
+- **An intent's 4 KB from the first.** No limit to lift later, but the
+  chunks have to be built before the first kind works, and no kind needs
+  them yet.
+- **A short list of the card's files,** drawn by each page that wants one.
+  No other app to open, but each would look through the card itself, and
+  show less of it than Files does.
 - **The runtime decoding and re-encoding apps' messages.** Twice the
   work, and fields it does not know are lost.
 - **Widgets given through the connection, kept by the system UI.** No
   shared files, but the app or a service must reach the system UI for
   each change, and the system UI must save what it was given.
+- **A page of Settings as a kind of intent.** One call fewer, but Settings
+  is no app: it has no place in a chain and gives no answer, and no
+  intent does anything for the owner by itself.
+- **LoRa's pages for apps with `mesh.manage` alone.** No other app could
+  lead the owner there, but that guards nothing, since a page changes
+  nothing by itself, and an app for the mesh could not help with a
+  missing region.
 - **A chart on the canvas.** Any drawing, but the canvas waits for shared
   memory (above), and each app would draw its own axes and handle the
   keys. A chart block costs part of one message and no drawing in the
@@ -1172,8 +1398,33 @@ place.
 - **A headline above a List.** A List's page is fixed at six rows, so a
   block above it would change the size of every page; a Detail scrolls
   items of any height.
+- **Every row's options sent with the screen.** Nothing to ask the app
+  for, but a List's message is full, and most rows' options are never
+  opened.
+- **One list of options for the screen and its rows.** Nothing new, but in
+  a thread the same letter means the conversation in one and the message
+  in the other (I for its details, X to delete it).
+- **Letters of any script in a row's tag.** A network could be named in
+  its own, but 3 of them may take 12 bytes, in each of twenty rows.
+- **A greyed row in half its dots,** on a screen of two colours. Seen at
+  once, but hard to read, and the row is there to be read. **Or told by
+  the heading over it alone:** nothing to draw, but a row at the top of
+  the next page would look like any other. The dotted frame is small, and
+  a row without a tag has only the words. The dotted frame is also what a
+  disabled control has; the row differs in that the focus stops on it.
+- **Find over the loaded rows alone.** Nothing for an app to answer, but
+  it finds nothing past the 200th row.
+- **Backspace never closing a Find,** as in every other field that is
+  typed in. One rule, but who opened the field by mistake would have to
+  know a chord to leave it.
+- **Every title cut at its end.** One rule fewer, but a long name would
+  push out the digits that tell whose it is, and an app cannot cut it
+  itself, since it does not know the width.
 - **New icons raising the catalogue level.** One number to check, but a
   level would no longer say which templates and blocks there are.
+- **A level for each of the parts the mesh's screens need.** An app could
+  use the first before the last is built, but the system's own apps come
+  with the same firmware and check none, and no other app exists yet.
 - **A board game on the Grid.** No new template, but the Grid sends
   each steering key to the app as a move, keeps only the last one made
   meanwhile, and takes a drag for a swipe; a Board's cursor is the
@@ -1255,10 +1506,12 @@ place.
   each; one unanswered at a time keeps it bounded.
 - **Picture sets make manifests longer:** about 0.1 KB for each set,
   which the system UI reads into memory whole each time it needs one.
-- **The quiet notice in a Conversation's Show:** the largest Show is a
-  Conversation's, with about 110 bytes left of a message; the notice
-  stands in for the composer, and its size is to be measured against
-  that.
+- **A List's Show is full:** 17 bytes of a message are left. What a row
+  has to say next takes its room from what it says now, or a page asks
+  for fewer rows.
+- **Options that differ by row** wait for the app. One that is slow costs
+  a second redraw, and the owner sees nothing for a moment after the key:
+  an app keeps in memory what they need.
 - **Sends armed by hand** go out while nobody presses a key: each is
   shown and stopped where it was armed, and an exchange is bounded by
   the app's hourly cap.
